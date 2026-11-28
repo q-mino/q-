@@ -37,6 +37,13 @@ export {
   type TheViewsWords,
 } from './view_link/index.ts'
 export {
+  the_key_of_the_theme,
+  the_scheme_of,
+  the_theme_on_the_page,
+  type AScheme,
+  type ThePageOfTheTheme,
+} from './theme/index.ts'
+export {
   the_qr_of,
   the_svg_of,
   the_texts_seen,

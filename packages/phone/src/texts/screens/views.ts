@@ -11,5 +11,7 @@ export const views = {
   the_extensions: 'estensioni',
   what_happened: 'cosa-e-successo',
   the_server: 'server',
+  // [Q, C, provisional: A to confirm] (WEB-32).
+  the_theme: 'tema',
   the_introduction: 'introduzione',
 } satisfies TheViewsWords

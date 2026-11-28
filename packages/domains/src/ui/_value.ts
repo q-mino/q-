@@ -70,7 +70,7 @@ export type where_it_goes = z.output<typeof where_it_goes>
 /**
  * What a gesture asks of her node (UI-3), a value of `user`'s: an activity,
  * its id drawn by the rendering at the gesture (DOM-12, WEB-5); a draft kept
- * or dropped; the face she acts as. The rendering hands each to the use case
+ * or dropped; the face she acts as; the theme of the app. The rendering hands each to the use case
  * of `user` of its name; `ui` invokes nothing (ADP-7).
  *
  * @see {@link value.what_it_asks}

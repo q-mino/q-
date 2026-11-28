@@ -19,3 +19,17 @@ export const change_face = usecase.change_face
  * @see {@link usecase.the_active_face}
  */
 export const the_active_face = usecase.the_active_face
+
+/**
+ * She chooses the theme of the app.
+ *
+ * @see {@link usecase.choose_a_theme}
+ */
+export const choose_a_theme = usecase.choose_a_theme
+
+/**
+ * The theme she chose.
+ *
+ * @see {@link usecase.the_theme}
+ */
+export const the_theme = usecase.the_theme

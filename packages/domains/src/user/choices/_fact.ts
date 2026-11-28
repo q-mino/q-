@@ -27,3 +27,21 @@ export const the_active_face_has_been_changed_again =
 export type the_active_face_has_been_changed_again = z.output<
   typeof the_active_face_has_been_changed_again
 >
+
+/**
+ * The theme has been chosen: the app is drawn in it from now on (USR-10).
+ *
+ * @see {@link fact.the_theme_has_been_chosen}
+ */
+export const the_theme_has_been_chosen =
+  fact.the_theme_has_been_chosen.brand<'user/choices/fact/the_theme_has_been_chosen'>()
+export type the_theme_has_been_chosen = z.output<typeof the_theme_has_been_chosen>
+
+/**
+ * The theme has been chosen again as the one it is: nothing changes (DOM-6).
+ *
+ * @see {@link fact.the_theme_has_been_chosen_again}
+ */
+export const the_theme_has_been_chosen_again =
+  fact.the_theme_has_been_chosen_again.brand<'user/choices/fact/the_theme_has_been_chosen_again'>()
+export type the_theme_has_been_chosen_again = z.output<typeof the_theme_has_been_chosen_again>

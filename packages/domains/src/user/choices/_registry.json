@@ -8,7 +8,7 @@
       "shapes": {
         "schema": {
           "direction": "carried",
-          "schema": { "type": "string", "enum": ["the_active_face"] }
+          "schema": { "type": "string", "enum": ["the_active_face", "the_theme"] }
         }
       }
     },
@@ -20,7 +20,7 @@
           "schema": {
             "type": "object",
             "properties": {
-              "choice": { "type": "string", "enum": ["the_active_face"] },
+              "choice": { "type": "string", "enum": ["the_active_face", "the_theme"] },
               "face": { "type": "string", "minLength": 1, "maxLength": 128 },
               "since": {
                 "type": "string",
@@ -29,6 +29,37 @@
               }
             },
             "required": ["choice", "face", "since"],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    "user/choices/value/a_theme": {
+      "kind": "value",
+      "shapes": {
+        "schema": {
+          "direction": "carried",
+          "schema": { "type": "string", "enum": ["like_the_phone", "roano", "lavagna"] }
+        }
+      }
+    },
+    "user/choices/value/the_theme": {
+      "kind": "value",
+      "shapes": {
+        "schema": {
+          "direction": "carried",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "choice": { "type": "string", "enum": ["the_active_face", "the_theme"] },
+              "theme": { "type": "string", "enum": ["like_the_phone", "roano", "lavagna"] },
+              "since": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\.\\d{3}(?:Z))$"
+              }
+            },
+            "required": ["choice", "theme", "since"],
             "additionalProperties": false
           }
         }
@@ -45,7 +76,7 @@
               "active_face": {
                 "type": "object",
                 "properties": {
-                  "choice": { "type": "string", "enum": ["the_active_face"] },
+                  "choice": { "type": "string", "enum": ["the_active_face", "the_theme"] },
                   "face": { "type": "string", "minLength": 1, "maxLength": 128 },
                   "since": {
                     "type": "string",
@@ -77,6 +108,51 @@
         }
       }
     },
+    "user/choices/fact/the_theme_has_been_chosen": {
+      "kind": "fact",
+      "shapes": {
+        "schema": {
+          "direction": "read",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "the_theme": {
+                "type": "object",
+                "properties": {
+                  "choice": { "type": "string", "enum": ["the_active_face", "the_theme"] },
+                  "theme": { "type": "string", "enum": ["like_the_phone", "roano", "lavagna"] },
+                  "since": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\.\\d{3}(?:Z))$"
+                  }
+                },
+                "required": ["choice", "theme", "since"],
+                "additionalProperties": false
+              }
+            },
+            "required": ["the_theme"],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    "user/choices/fact/the_theme_has_been_chosen_again": {
+      "kind": "fact",
+      "shapes": {
+        "schema": {
+          "direction": "read",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "theme": { "type": "string", "enum": ["like_the_phone", "roano", "lavagna"] }
+            },
+            "required": ["theme"],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
     "user/choices/predicate/this_face_is_the_active_one": {
       "kind": "predicate",
       "shapes": {
@@ -91,6 +167,22 @@
         }
       }
     },
+    "user/choices/predicate/this_theme_is_the_chosen_one": {
+      "kind": "predicate",
+      "shapes": {
+        "schema": {
+          "direction": "carried",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "theme": { "type": "string", "enum": ["like_the_phone", "roano", "lavagna"] }
+            },
+            "required": ["theme"],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
     "user/choices/selection/choice/the_choice_is_this_one": {
       "kind": "selection",
       "shapes": {
@@ -98,7 +190,9 @@
           "direction": "carried",
           "schema": {
             "type": "object",
-            "properties": { "choice": { "type": "string", "enum": ["the_active_face"] } },
+            "properties": {
+              "choice": { "type": "string", "enum": ["the_active_face", "the_theme"] }
+            },
             "required": ["choice"],
             "additionalProperties": false
           }
@@ -134,6 +228,39 @@
         }
       }
     },
+    "user/choices/command/another_theme": {
+      "kind": "command",
+      "shapes": {
+        "schema": {
+          "direction": "carried",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "theme": { "type": "string", "enum": ["like_the_phone", "roano", "lavagna"] }
+            },
+            "required": ["theme"],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    "user/choices/command/choose_a_theme": { "kind": "command" },
+    "user/choices/command/choose_a_theme_input": {
+      "kind": "command",
+      "shapes": {
+        "schema": {
+          "direction": "read",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "theme": { "type": "string", "enum": ["like_the_phone", "roano", "lavagna"] }
+            },
+            "required": ["theme"],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
     "user/choices/query/the_active_face": { "kind": "query" },
     "user/choices/query/the_active_face_input": {
       "kind": "query",
@@ -144,8 +271,20 @@
         }
       }
     },
+    "user/choices/query/the_theme": { "kind": "query" },
+    "user/choices/query/the_theme_input": {
+      "kind": "query",
+      "shapes": {
+        "schema": {
+          "direction": "read",
+          "schema": { "type": "object", "properties": {}, "additionalProperties": false }
+        }
+      }
+    },
     "user/choices/usecase/change_face": { "kind": "usecase" },
     "user/choices/usecase/the_active_face": { "kind": "usecase" },
+    "user/choices/usecase/choose_a_theme": { "kind": "usecase" },
+    "user/choices/usecase/the_theme": { "kind": "usecase" },
     "user/choices/version/choices": { "kind": "version" }
   }
 }

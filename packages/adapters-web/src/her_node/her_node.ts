@@ -11,6 +11,7 @@ import type { Fenced, TheKernelsTraced } from '@q-mino/adapters-common'
 import type * as ui_value from '@q-mino/domains/ui/_value.ts'
 import type * as user_value from '@q-mino/domains/user/_value.ts'
 import type * as activities_value from '@q-mino/domains/user/activities/_value.ts'
+import type * as choices_value from '@q-mino/domains/user/choices/_value.ts'
 
 /** A ticket of hers, ready (`my_ticket`, with its secret: the ticket shown, BND-8), and its link (WEB-1), which its QR draws (WEB-2). */
 export interface HerTicket {
@@ -36,6 +37,8 @@ export interface HerNode {
   readonly her_faces: () => Promise<readonly ui_value.a_face_seen[]>
   /** The face she acts as, none before she chose one (USR-6). */
   readonly the_active_face: () => Promise<string | undefined>
+  /** The theme she chose, none if she chose none: the app drawn as the phone's (USR-10). */
+  readonly the_theme: () => Promise<choices_value.a_theme | undefined>
   /** Her contacts (`my_bonds`). */
   readonly her_contacts: () => Promise<readonly ui_value.a_contact_seen[]>
   /** A contact's card (`a_bond`), none once removed. */

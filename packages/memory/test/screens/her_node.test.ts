@@ -320,7 +320,7 @@ describe('her node, over a phone of the stack', () => {
     expect(await anna.her.her_faces()).toEqual([{ face: 'F_a', name: 'Anna' }])
   })
 
-  test('a draft kept, read and dropped; the face she acts as, changed', async () => {
+  test('a draft kept, read and dropped; the face she acts as, changed; the theme, chosen', async () => {
     const anna = await anna_with_her_face(await a_story())
     const purpose = { for: 'the_name_of_my_first_face' } as const
     expect(await anna.her.a_draft(purpose)).toBeUndefined()
@@ -331,6 +331,10 @@ describe('her node, over a phone of the stack', () => {
     expect(await anna.her.the_active_face()).toBeUndefined()
     await anna.her.asks({ asks: 'to_change_face', face: 'F_a' })
     expect(await anna.her.the_active_face()).toBe('F_a')
+    // The theme (USR-10): none before she chooses one, then hers.
+    expect(await anna.her.the_theme()).toBeUndefined()
+    await anna.her.asks({ asks: 'to_choose_a_theme', theme: 'lavagna' })
+    expect(await anna.her.the_theme()).toBe('lavagna')
     // What `user` does not take is thrown, for the screens to tell: a text longer than a draft holds.
     await expect(
       anna.her.asks({ asks: 'to_keep_a_draft', for: purpose, text: 'A'.repeat(1025) }),

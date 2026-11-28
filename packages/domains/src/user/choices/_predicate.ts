@@ -16,3 +16,12 @@ import * as predicate from './predicate.ts'
 export const this_face_is_the_active_one =
   predicate.this_face_is_the_active_one.brand<'user/choices/predicate/this_face_is_the_active_one'>()
 export type this_face_is_the_active_one = z.output<typeof this_face_is_the_active_one>
+
+/**
+ * This theme is the one she chose (none chosen, none is).
+ *
+ * @see {@link predicate.this_theme_is_the_chosen_one}
+ */
+export const this_theme_is_the_chosen_one =
+  predicate.this_theme_is_the_chosen_one.brand<'user/choices/predicate/this_theme_is_the_chosen_one'>()
+export type this_theme_is_the_chosen_one = z.output<typeof this_theme_is_the_chosen_one>

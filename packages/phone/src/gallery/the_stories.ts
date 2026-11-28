@@ -22,6 +22,7 @@ import * as slot from './stories/slot.stories.tsx'
 import * as the_app from './stories/screens/the_app.stories.tsx'
 import * as the_first_face from './stories/screens/the_first_face.stories.tsx'
 import * as the_server from './stories/screens/the_server.stories.tsx'
+import * as the_theme from './stories/screens/the_theme.stories.tsx'
 import * as the_introduction from './stories/screens/the_introduction.stories.tsx'
 import * as my_contacts from './stories/screens/my_contacts.stories.tsx'
 import * as a_contact from './stories/screens/a_contact.stories.tsx'
@@ -51,6 +52,7 @@ const the_screens = [
   an_extension,
   a_page,
   what_happened,
+  the_theme,
   the_strip,
 ]
 

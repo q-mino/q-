@@ -15,6 +15,7 @@ import {
   type ThePartsOfTheApp,
 } from '@q-mino/adapters-web/screens'
 import type * as ui_value from '@q-mino/domains/ui/_value.ts'
+import type * as choices_value from '@q-mino/domains/user/choices/_value.ts'
 import { options, render } from 'preact'
 import { expect, vi } from 'vitest'
 import { texts } from '../../src/texts/index.ts'
@@ -180,6 +181,8 @@ export const opens_the_app = (wiring: {
   readonly the_relay_s_public_configuration?: string
   /** The parts the app carries (K-3); none by default. */
   readonly the_parts?: ThePartsOfTheApp
+  /** The page wears the theme she chose (WEB-32), as the composition root gives it; none by default. */
+  readonly wears_the_theme?: (theme: choices_value.a_theme | undefined) => void
 }): TheAppOpened => {
   const root = document.createElement('div')
   document.body.append(root)
@@ -197,6 +200,7 @@ export const opens_the_app = (wiring: {
         ? {}
         : { the_relay_s_public_configuration: wiring.the_relay_s_public_configuration })}
       {...(wiring.the_parts === undefined ? {} : { the_parts: wiring.the_parts })}
+      {...(wiring.wears_the_theme === undefined ? {} : { wears_the_theme: wiring.wears_the_theme })}
       texts={
         wiring.words === undefined ? texts.screens : { ...texts.screens, extensions: wiring.words }
       }

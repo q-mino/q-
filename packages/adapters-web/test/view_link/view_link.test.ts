@@ -25,6 +25,7 @@ const words: TheViewsWords = {
   the_extensions: 'extensions',
   what_happened: 'what-happened',
   the_server: 'server',
+  the_theme: 'theme',
   the_introduction: 'introduction',
 }
 const fragment_of = the_fragment_of_a_view(words)
@@ -50,6 +51,7 @@ const a_view: fc.Arbitrary<ui_value.a_screen> = fc.oneof(
     { screen: 'the_extensions' },
     { screen: 'what_happened' },
     { screen: 'the_server' },
+    { screen: 'the_theme' },
     { screen: 'the_introduction', read: 'again' },
   ),
   a_bond.map((bond): ui_value.a_screen => ({ screen: 'a_contact', bond })),
@@ -199,5 +201,6 @@ describe("a view's link", () => {
       on_its_screen,
     ])
     expect(the_way_to_a_view({ screen: 'the_server' })).toEqual([home, { screen: 'the_server' }])
+    expect(the_way_to_a_view({ screen: 'the_theme' })).toEqual([home, { screen: 'the_theme' }])
   })
 })

@@ -33,6 +33,7 @@ const the_glyph_of: Readonly<Record<my_contacts_value.an_entry, AGlyph>> = {
   what_happened: 'history',
   the_introduction: 'book_open',
   the_server: 'info',
+  the_theme: 'sun_moon',
 }
 
 export const MyContacts = (props: { texts: MyContactsTexts }) => {

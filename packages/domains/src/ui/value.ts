@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { date_time } from '../library/index.ts'
-import { activities, user } from './_scope_value.ts'
+import { activities, choices, user } from './_scope_value.ts'
 
 // The words of the screens shared by them (UI-1..UI-5; V2, ADP-7, D76): where
 // she is, where a gesture takes her, what a gesture asks of her node (a value
@@ -72,6 +72,8 @@ export const a_screen = z.discriminatedUnion('screen', [
   z.strictObject({ screen: z.literal('the_server') }),
   /** The introduction: three cards that tell what Cumino is, read the first time after her first face or again from the menu (UI-6). */
   z.strictObject({ screen: z.literal('the_introduction'), read: how_the_introduction_is_read }),
+  /** The theme the app is drawn in, chosen from the menu (USR-10, WEB-32). */
+  z.strictObject({ screen: z.literal('the_theme') }),
 ])
 
 /** The screens she opened, the last the one shown; back goes to the one before (UI-1). */
@@ -88,7 +90,7 @@ export const where_it_goes = z.discriminatedUnion('goes', [
 /**
  * What a gesture asks of her node (UI-3), a value of `user`'s: an activity,
  * its id drawn by the rendering at the gesture (DOM-12, WEB-5); a draft kept
- * or dropped; the face she acts as. The rendering hands each to the use case
+ * or dropped; the face she acts as; the theme of the app. The rendering hands each to the use case
  * of `user` of its name; `ui` invokes nothing (ADP-7).
  */
 export const what_it_asks = z.discriminatedUnion('asks', [
@@ -104,6 +106,7 @@ export const what_it_asks = z.discriminatedUnion('asks', [
   }),
   z.strictObject({ asks: z.literal('to_drop_a_draft'), for: a_draft_for }),
   z.strictObject({ asks: z.literal('to_change_face'), face: user.value.a_face }),
+  z.strictObject({ asks: z.literal('to_choose_a_theme'), theme: choices.value.a_theme }),
 ])
 
 /** What a screen asked, as it keeps it: its activity's id, drawn at the gesture, and when (UI-3). */

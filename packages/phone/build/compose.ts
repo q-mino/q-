@@ -461,8 +461,9 @@ export const compose = (out: string, build: TheBuild): AComposition => {
     const info = join(out, 'phone', 'src', 'build_info.js')
     if (!existsSync(info)) throw new Error('the app does not import build_info.ts')
     writeFileSync(info, `export const the_build = ${JSON.stringify(build, null, 2)};\n`)
-    for (const icon of readdirSync(join(the_phone, 'public'))) {
-      copyFileSync(join(the_phone, 'public', icon), join(out, icon))
+    // The icons, and the page's script that wears the theme before the first paint (WEB-32).
+    for (const file of readdirSync(join(the_phone, 'public'))) {
+      copyFileSync(join(the_phone, 'public', file), join(out, file))
     }
     writeFileSync(join(out, 'manifest.webmanifest'), JSON.stringify(the_manifest(build), null, 2))
     const starts = pages.map((page) => the_start_of(graph, page.main))

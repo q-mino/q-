@@ -11,6 +11,7 @@ import * as the_handshake_at_a_distance from '../../src/ui/the_handshake_at_a_di
 import * as the_handshake_in_person from '../../src/ui/the_handshake_in_person/_dsl.ts'
 import * as the_introduction from '../../src/ui/the_introduction/_dsl.ts'
 import * as the_server from '../../src/ui/the_server/_dsl.ts'
+import * as the_theme from '../../src/ui/the_theme/_dsl.ts'
 import * as what_happened from '../../src/ui/what_happened/_dsl.ts'
 import type * as a_contact_value from '../../src/ui/a_contact/_value.ts'
 import type * as an_extension_value from '../../src/ui/an_extension/_value.ts'
@@ -407,6 +408,7 @@ describe('ui, the screens of stage 1 (part 16.2)', () => {
       'what_happened',
       'the_introduction',
       'the_server',
+      'the_theme',
     ] as const
     expect(
       my_contacts.what_it_shows(open.state, {
@@ -1432,6 +1434,35 @@ describe('ui, the screens of stage 1 (part 16.2)', () => {
     )
     expect(from_the_menu.goes).toEqual({ goes: 'to_a_screen', screen: { screen: 'the_server' } })
   })
+  test('the theme is the phone’s until she chooses one, each chosen asked of her node; she stays, back goes back', () => {
+    const at_the_start = the_theme.at_the_start()
+    expect(the_theme.what_it_shows(at_the_start, {}).themes).toEqual([
+      { theme: 'like_the_phone', chosen: true },
+      { theme: 'roano', chosen: false },
+      { theme: 'lavagna', chosen: false },
+    ])
+    expect(the_theme.what_it_shows(at_the_start, { chosen: 'lavagna' }).themes).toEqual([
+      { theme: 'like_the_phone', chosen: false },
+      { theme: 'roano', chosen: false },
+      { theme: 'lavagna', chosen: true },
+    ])
+    for (const theme of ['like_the_phone', 'roano', 'lavagna'] as const) {
+      expect(the_theme.after(at_the_start, { happens: 'she_chooses', theme })).toEqual({
+        state: {},
+        asks: [{ asks: 'to_choose_a_theme', theme }],
+        goes: { goes: 'nowhere' },
+      })
+    }
+    expect(the_theme.after(at_the_start, { happens: 'she_goes_back' }).goes).toEqual({
+      goes: 'back',
+    })
+    const from_the_menu = my_contacts.after(
+      { menu: 'open' },
+      { happens: 'she_chooses', entry: 'the_theme' },
+    )
+    expect(from_the_menu.goes).toEqual({ goes: 'to_a_screen', screen: { screen: 'the_theme' } })
+  })
+
   test('the introduction is read once after the first face, on to the server, skippable, and again from the menu, back where she was', () => {
     const first = the_introduction.at_the_start('the_first_time')
     expect(the_introduction.what_it_shows(first)).toEqual({

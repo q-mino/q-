@@ -54,7 +54,7 @@ type ARead<use_case> =
       ) => ReturnType<zz.ReadUseCasePort<query, never, false>>
     : never
 
-/** The ports of `user` the screens' gestures and reads reach (USR-1..USR-6), as the domain's use cases type them. */
+/** The ports of `user` the screens' gestures and reads reach (USR-1..USR-6, USR-10), as the domain's use cases type them. */
 export interface TheUsersPorts {
   readonly ask_for_an_activity: ACommand<typeof activities_usecase.ask_for_an_activity>
   readonly an_activity: ARead<typeof activities_usecase.an_activity>
@@ -64,6 +64,8 @@ export interface TheUsersPorts {
   readonly a_draft: ARead<typeof drafts_usecase.a_draft>
   readonly change_face: ACommand<typeof choices_usecase.change_face>
   readonly the_active_face: ARead<typeof choices_usecase.the_active_face>
+  readonly choose_a_theme: ACommand<typeof choices_usecase.choose_a_theme>
+  readonly the_theme: ARead<typeof choices_usecase.the_theme>
 }
 
 /**
@@ -206,6 +208,7 @@ const the_paths = {
   keep_a_draft: 'user/drafts/usecase/keep_a_draft',
   drop_a_draft: 'user/drafts/usecase/drop_a_draft',
   change_face: 'user/choices/usecase/change_face',
+  choose_a_theme: 'user/choices/usecase/choose_a_theme',
 } as const
 
 /** Whether they have her yet, in the screens' words. */
@@ -421,6 +424,12 @@ export const her_node_over = (wiring: HerNodesWiring): HerNode => {
           wiring.user.change_face(as_the_user(the_paths.change_face, input), input),
         )
       }
+      case 'to_choose_a_theme': {
+        const input = { theme: what.theme }
+        return what_user_did(
+          wiring.user.choose_a_theme(as_the_user(the_paths.choose_a_theme, input), input),
+        )
+      }
     }
   }
 
@@ -518,6 +527,7 @@ export const her_node_over = (wiring: HerNodesWiring): HerNode => {
       ).map(a_face_seen),
     the_active_face: async () =>
       (await the_entries_of_user(wiring.user.the_active_face(now(), {})))[0]?.face,
+    the_theme: async () => (await the_entries_of_user(wiring.user.the_theme(now(), {})))[0]?.theme,
     her_contacts,
     a_contact: async (bond) => {
       const [card] = await the_entries_of_self(

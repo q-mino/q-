@@ -29,3 +29,26 @@ export const change_face = command.change_face
  */
 export const change_face_input = command.change_face.input
 export type change_face_input = z.output<typeof change_face_input>
+
+/**
+ * This theme is not the one she chose: none is chosen, or another.
+ *
+ * @see {@link command.another_theme}
+ */
+export const another_theme = command.another_theme
+export type another_theme = z.output<typeof another_theme>
+
+/**
+ * Anna chooses Lavagna, the dark theme, whatever her phone's; later as the phone's again. The same theme again changes nothing.
+ *
+ * @see {@link command.choose_a_theme}
+ */
+export const choose_a_theme = command.choose_a_theme
+
+/**
+ * The input of `choose_a_theme`, declared inline.
+ *
+ * @see {@link command.choose_a_theme}
+ */
+export const choose_a_theme_input = command.choose_a_theme.input
+export type choose_a_theme_input = z.output<typeof choose_a_theme_input>
