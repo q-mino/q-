@@ -13,6 +13,8 @@
       'body'
       'gestures';
     grid-template-rows: auto auto 1fr auto;
+    /* One column, the screen's width and never its content's (a line too long is cut, not the page widened). */
+    grid-template-columns: minmax(0, 1fr);
     min-block-size: var(--screen-height);
     /* As wide as where it is, up to a text's measure: a container's inline size is not its content's. */
     inline-size: 100%;

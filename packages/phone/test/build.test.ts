@@ -72,6 +72,19 @@ describe('the app’s policy', () => {
   })
 })
 
+describe('the page’s viewport (WEB-31)', () => {
+  test('as wide as the phone, never zoomed, resized by the keyboard', () => {
+    const viewport = /<meta\s+name="viewport"\s+content="([^"]*)"/.exec(the_page())?.[1] ?? ''
+    expect(viewport.split(/,\s*/)).toEqual([
+      'width=device-width',
+      'initial-scale=1.0',
+      'maximum-scale=1.0',
+      'user-scalable=no',
+      'interactive-widget=resizes-content',
+    ])
+  })
+})
+
 describe('the relay a channel declares (REL-8)', () => {
   afterEach(() => {
     vi.unstubAllEnvs()
