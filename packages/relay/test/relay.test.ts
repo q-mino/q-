@@ -168,6 +168,81 @@ describe('the HTTP interface, through the desk (MBX-9)', () => {
   })
 })
 
+describe('the readers reminded (REL-9)', () => {
+  const D_c = 'hash-of-carla-collect-secret'
+
+  test('collects their phones let go while they wait end at the next reminder, their readers freed', async () => {
+    const relay = await a_relay(':memory:', '2026-11-28T09:00:00.000Z')
+    const http = over_http(relay.http)
+    const reminders = relay.reminders()
+    await lines_of(await http.deposits(a_deposit('anna-deposit-1')))
+    // As a phone's collector at each pass (WEB-6, STK-3), read through to the
+    // live part (as Node's server pulls it): then let go.
+    const many = 50
+    for (let each = 0; each < many; each += 1) {
+      const collect = reading(await http.collects(a_collect(), R_b))
+      expect(await collect.next()).toMatchObject({ event: 'snapshot', total: 1 })
+      expect(await collect.next()).toMatchObject({ event: 'caught_up' })
+      await quiet()
+      await collect.let_go()
+    }
+    await quiet()
+    expect(relay.storage.readers_waiting()).toBe(many)
+    // A deposit for another mailbox: each reader reads Bruno's again, finds
+    // nothing new, and waits again; nothing reaches a stream let go.
+    await lines_of(await http.deposits(a_deposit('anna-deposit-2', E2, D_c)))
+    await quiet()
+    expect(relay.storage.readers_waiting()).toBe(many)
+    await relay.pass('2026-11-28T09:00:10.000Z')
+    expect(relay.storage.readers_waiting()).toBe(0)
+    await reminders.stop()
+    relay.storage.close()
+  })
+
+  test('a collect that stays open is told caught_up again at each reminder, and its facts as before', async () => {
+    const relay = await a_relay(':memory:', '2026-11-28T09:00:00.000Z')
+    const http = over_http(relay.http)
+    const reminders = relay.reminders()
+    const bruno = reading(await http.collects(a_collect(), R_b))
+    expect(await bruno.next()).toMatchObject({ event: 'snapshot', entries: [], total: 0 })
+    const caught_up = await bruno.next()
+    expect(caught_up).toMatchObject({ event: 'caught_up' })
+    await relay.pass('2026-11-28T09:00:10.000Z')
+    expect(await bruno.next()).toEqual(caught_up)
+    // A fact of another mailbox moves the log, not Bruno's stream.
+    await lines_of(await http.deposits(a_deposit('anna-deposit-1', E1, D_c)))
+    await relay.pass('2026-11-28T09:00:20.000Z')
+    const again = await bruno.next()
+    expect(again).toMatchObject({ event: 'caught_up' })
+    expect(again).not.toEqual(caught_up)
+    relay.at('2026-11-28T09:00:25.000Z')
+    await lines_of(await http.deposits(a_deposit('anna-deposit-2', E2)))
+    expect(await bruno.next()).toMatchObject({
+      event: 'fact',
+      entry: { deposited_at: '2026-11-28T09:00:25.000Z', envelope: E2 },
+    })
+    await bruno.let_go()
+    await relay.pass('2026-11-28T09:00:30.000Z')
+    expect(relay.storage.readers_waiting()).toBe(0)
+    await reminders.stop()
+    relay.storage.close()
+  })
+
+  test('a deposit is answered as before, its readers freed with it', async () => {
+    const relay = await a_relay(':memory:', '2026-11-28T09:00:00.000Z')
+    const http = over_http(relay.http)
+    const reminders = relay.reminders()
+    await relay.pass('2026-11-28T09:00:10.000Z')
+    expect(await lines_of(await http.deposits(a_deposit('anna-deposit-1')))).toEqual([
+      kept_at('2026-11-28T09:00:10.000Z'),
+    ])
+    await relay.pass('2026-11-28T09:00:20.000Z')
+    expect(relay.storage.readers_waiting()).toBe(0)
+    await reminders.stop()
+    relay.storage.close()
+  })
+})
+
 describe('the room on the disk (REL-3) and what the relay says of itself (REL-4)', () => {
   test('a disk with too little room refuses a deposit before any tree hears it; a collect still answers', async () => {
     const relay = await a_relay()

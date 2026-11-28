@@ -9,7 +9,8 @@
 #   - the user `deploy` (no password, `admin`'s keys, a sudo of two commands)
 #     and the releases' folder, /opt/cumino-relay;
 #   - SSH by key only, no root; the journal kept a week; no LLMNR; a swap file;
-#   - the relay's unit (cumino-relay.service) and Caddy's Caddyfile.
+#   - the relay's unit (cumino-relay.service), Caddy's Caddyfile, and a
+#     drop-in that starts Caddy again when it falls (caddy-restart.conf).
 #
 # The firewall is Lightsail's (22, 80, 443); nothing else listens but on
 # loopback. [Q, C, 25 Nov 2026]
@@ -115,6 +116,10 @@ caddy validate --adapter caddyfile --config "$here/Caddyfile" >/dev/null 2>&1 ||
 if put "$here/Caddyfile" /etc/caddy/Caddyfile 0644; then
   systemctl enable caddy >/dev/null 2>&1
   systemctl reload-or-restart caddy
+fi
+# Caddy started again when it falls (REL-9): a drop-in on Debian's unit.
+if put "$here/caddy-restart.conf" /etc/systemd/system/caddy.service.d/restart.conf 0644; then
+  systemctl daemon-reload
 fi
 
 say "done: node $(/opt/node/bin/node --version), caddy $(caddy version | cut -d' ' -f1), relay $(systemctl is-active cumino-relay.service || true)"

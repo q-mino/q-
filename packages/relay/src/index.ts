@@ -187,8 +187,50 @@ export const relay = (storage: TheRelaysStorage) => async (world: World) => {
         clock: world.clock,
         elapsed: world.elapsed,
       }),
+    /**
+     * The reminders of the readers, started (REL-9): every
+     * `a_live_collect_is_heard_every`, by the time that passes, each reader
+     * waiting with nothing new is told `caught_up` again; until stopped.
+     */
+    reminders: () => {
+      let stop: () => void = () => undefined
+      const stopped = new Promise<'stopped'>((stops) => {
+        stop = () => {
+          stops('stopped')
+        }
+      })
+      const reminding = (async () => {
+        for (;;) {
+          const woke = await Promise.race([
+            stopped,
+            world.elapsed(a_live_collect_is_heard_every).then((): 'reminded' => 'reminded'),
+          ])
+          if (woke === 'stopped') return
+          storage.remind_the_readers()
+        }
+      })()
+      return {
+        stop: async (): Promise<void> => {
+          stop()
+          await reminding
+        },
+      }
+    },
   }
 }
+
+/**
+ * How often a reader waiting with nothing new is reminded (REL-9)
+ * [Q, C, 28 Nov 2026]: every 10 seconds, a third of the longest a phone
+ * waits for the relay's next bytes (WEB-6), so that a collect that stays
+ * open is heard in time over a slow network, and one its phone let go ends
+ * within two reminders: one written, which tells the proxy before the relay
+ * that nobody reads it any more, and one at which its stream ends. Rejected:
+ * the client's 30 seconds (heard too late, on the edge); one second (the
+ * same line ten times as often, on every collect open, for an end nine
+ * seconds sooner).
+ */
+export const a_live_collect_is_heard_every = 10_000
 
 /** The relay, as its configurator wires it. */
 export type Relay = Awaited<ReturnType<ReturnType<typeof relay>>>
