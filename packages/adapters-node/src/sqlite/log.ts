@@ -2,7 +2,9 @@
 // position, which SQLite never gives twice (AUTOINCREMENT), with the
 // operation that recorded it; the first position the log still keeps, since
 // the relay forgets what it discarded (MBX-8); the facts from a position,
-// then each new one, as the oracle's cell gives them (MBX-7).
+// then each new one, as the oracle's cell gives them (MBX-7); and, to a
+// reader waiting with nothing new, `caught_up` again when the relay reminds
+// it (REL-9).
 
 import type { DatabaseSync } from 'node:sqlite'
 import * as zz from '@q-mino/domains/library'
@@ -27,25 +29,44 @@ export const the_logs_tables = `
 /** A position of the store, from SQLite's count. */
 const position_at = (count: number): zz.position => zz.position.parse(String(count))
 
-/** Who waits for the next fact or entry, woken once each is committed. */
+/**
+ * What woke a reader waiting for the next fact or entry (REL-9): a write
+ * committed, or the relay's reminder to a reader with nothing new.
+ */
+export type Woken = 'by_a_write' | 'by_the_reminder'
+
+/**
+ * Who waits for the next fact or entry: each reader that has caught up,
+ * woken once, and waiting no longer after it, by the next write committed
+ * or by the relay's reminder (REL-9); and how many wait now.
+ */
 export interface Waiting {
-  readonly next: () => Promise<void>
+  readonly next: () => Promise<Woken>
   readonly wake: () => void
+  readonly remind: () => void
+  readonly how_many: () => number
 }
 
 /** The waiting of a storage: every reader of a stream that has caught up. */
 export const waiting = (): Waiting => {
-  let waiting: (() => void)[] = []
+  let waiting: ((woken: Woken) => void)[] = []
+  const woken_all = (by: Woken): void => {
+    const woken = waiting
+    waiting = []
+    for (const wake of woken) wake(by)
+  }
   return {
     next: () =>
-      new Promise<void>((woken) => {
+      new Promise<Woken>((woken) => {
         waiting.push(woken)
       }),
     wake: () => {
-      const woken = waiting
-      waiting = []
-      for (const wake of woken) wake()
+      woken_all('by_a_write')
     },
+    remind: () => {
+      woken_all('by_the_reminder')
+    },
+    how_many: () => waiting.length,
   }
 }
 
@@ -77,9 +98,13 @@ export const the_log = (database: DatabaseSync, waits: Waiting) => {
   /**
    * The facts after a position, once there is one. A reader that the
    * relay's forgetting overtook, the next fact it needs no longer kept, is
-   * told `position_unavailable` (DOM-17).
+   * told `position_unavailable` (DOM-17). A reader reminded while it waits
+   * is told `caught_up` again, at the position it has read up to, once the
+   * facts after it are given (REL-9): a sign of life on the stream it feeds,
+   * and a moment at which its consumer, if it let it go, ends it.
    */
   async function* live(after: zz.position): AsyncGenerator<zz.LogEvent> {
+    let woken: Woken = 'by_a_write'
     for (;;) {
       if (Number(after) + 1 < kept_from()) {
         yield { event: 'position_unavailable' }
@@ -87,27 +112,37 @@ export const the_log = (database: DatabaseSync, waits: Waiting) => {
       }
       const given = facts_from(Number(after) + 1)
       const last = given.at(-1)
-      if (last === undefined) {
-        await waits.next()
+      if (last !== undefined) {
+        yield* given.map(as_event)
+        after = last.position
         continue
       }
-      yield* given.map(as_event)
-      after = last.position
+      if (woken === 'by_the_reminder') yield { event: 'caught_up', position: after }
+      woken = await waits.next()
     }
+  }
+  /**
+   * The facts kept from a position, then `caught_up` where the log was when
+   * they were read, which it returns; or `position_unavailable`, and none.
+   * Read in one go: nothing writes between the two reads (one process,
+   * synchronous). A generator of its own, so that the facts read are let go
+   * once given, not held in the live reader's frame for its whole life (REL-9).
+   */
+  function* kept_from_a_position(start: number): Generator<zz.LogEvent, zz.position | undefined> {
+    if (start < kept_from()) {
+      yield { event: 'position_unavailable' }
+      return undefined
+    }
+    const kept = facts_from(start)
+    const at = position()
+    yield* kept.map(as_event)
+    yield { event: 'caught_up', position: at }
+    return at
   }
   const log: zz.FactLog = (from) => {
     async function* from_the_log(): AsyncGenerator<zz.LogEvent> {
-      const start = from === undefined ? 1 : Number(from)
-      if (start < kept_from()) {
-        yield { event: 'position_unavailable' }
-        return
-      }
-      // Read in one go: nothing writes between the two reads (one process, synchronous).
-      const kept = facts_from(start)
-      const at = position()
-      yield* kept.map(as_event)
-      yield { event: 'caught_up', position: at }
-      yield* live(at)
+      const at = yield* kept_from_a_position(from === undefined ? 1 : Number(from))
+      if (at !== undefined) yield* live(at)
     }
     return from_the_log()
   }

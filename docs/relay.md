@@ -94,6 +94,8 @@ Every answer allows any origin (CORS, MBX-9): a page served anywhere, a fork's i
 
 The machine has 512 MB, the relay at most 320 MB (`MemoryMax`, REL-7). Measured on the laptop (28 Nov 2026, INV-8): the relay's build is about 100 MB resident at its start and 150–165 MB after its first hundred leaves and pages with their QR (the code's first use; a second hundred adds nothing). The stand keeps nothing in memory: a page is drawn for its request and kept nowhere.
 
+Its heap is at most 192 MB (`--max-old-space-size`): under pressure the relay stops on its own and systemd starts it again in two seconds, before the machine runs out of memory; Caddy, if it ever stops, is started again in five (REL-9). A collect left open hears the relay at least every 10 seconds (`caught_up` again, MBX-9), and one its phone let go is let go by the relay within about 20 seconds: until 28 Nov 2026 the relay kept every collect a phone let go, and fell on its memory every 80 minutes.
+
 ## For the operator
 
 The machine and its deploy are in [`deploy/relay/`](../deploy/relay/): `deploy.sh` (from a clean checkout of a pushed commit: `deploy/relay/deploy.sh`; `rollback`, `status`, `provision`), `provision.sh` (the machine made ready, idempotent), `activate.sh` (a release made current, with the rollback), `smoke.sh` (the relay asked as a phone would, and the stand's page and count, taking no link), the systemd unit and the Caddyfile. The rules: REL-7.

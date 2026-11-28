@@ -5,12 +5,13 @@
 // database is on), checked before any request (CFG-2); its HTTP interface
 // served by Node's HTTP server on 127.0.0.1, with the stands of its settings,
 // their inviters' signatures checked on libsodium (INV-5, INV-6), (`@hono/node-server`'s listener,
-// WEB-7's), the executor of the deposits' waits started, and the relay asked
-// to forget what is past (MBX-8) at its start and every hour. Its stop: no
-// more connections taken, every open one let go (a collect that stays open,
-// MBX-9, and a deposit in flight, which its phone tries again as the same
-// operation, PST-11), the forgetting and the executor stopped, the database
-// closed. [Q, C, 25 Nov 2026]
+// WEB-7's), the executor of the deposits' waits started, the readers'
+// reminders started (REL-9), and the relay asked to forget what is past
+// (MBX-8) at its start and every hour. Its stop: no more connections taken,
+// every open one let go (a collect that stays open, MBX-9, and a deposit in
+// flight, which its phone tries again as the same operation, PST-11), the
+// forgetting, the reminders and the executor stopped, the database closed.
+// [Q, C, 25 Nov 2026; the reminders 28 Nov 2026]
 
 import { createServer, type Server } from 'node:http'
 import { dirname } from 'node:path'
@@ -122,6 +123,7 @@ export const the_relay_started =
       })
       const origin = await listening(server, settings.port)
       const waits = the_relay.waits()
+      const reminders = the_relay.reminders()
       const forgets = (): void => {
         storage.forget_what_is_past(the_clock.now())
       }
@@ -132,6 +134,7 @@ export const the_relay_started =
         stops: async () => {
           await closed(server)
           clearInterval(forgetting)
+          await reminders.stop()
           await waits.stop()
           storage.close()
         },

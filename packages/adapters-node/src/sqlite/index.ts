@@ -265,6 +265,17 @@ export const the_relays_storage = (location: string) => {
         facts.forget(Number(before))
       })
     },
+    /**
+     * Every reader waiting with nothing new reminded (REL-9): a reader of the
+     * log is told `caught_up` again, at the position it has read up to, so
+     * that a collect that stays open is heard, and one let go ends; a reader
+     * of the outbox reads again and waits again.
+     */
+    remind_the_readers: (): void => {
+      waits.remind()
+    },
+    /** How many readers wait now for the next write (REL-9): a measure, for the tests. */
+    readers_waiting: (): number => waits.how_many(),
     /** The database closed: the relay stops. */
     close: (): void => {
       database.close()

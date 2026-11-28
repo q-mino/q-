@@ -222,8 +222,10 @@ const shown_by = (authorization: string | undefined): Shown => {
 
 /**
  * The events of a port, one JSON a line, pulled as the phone reads them; let
- * go, the port's stream is let go too. A collect waiting for the next fact is
- * let go when it comes: the storage wakes every reader at each fact.
+ * go, the port's stream is let go too. A stream waiting for its next event
+ * ends at the next one it gives (an async generator takes `return` only
+ * between two events): a collect that stays open, at the latest at the next
+ * `caught_up` of the relay's reminders, every ten seconds (REL-9).
  */
 const ndjson = (events: AsyncIterable<unknown>): ReadableStream<Uint8Array> => {
   const iterator = events[Symbol.asyncIterator]()
