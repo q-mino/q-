@@ -122,6 +122,7 @@ describe('her contacts', () => {
       ['what_happened', words.what_happened.title],
       ['the_introduction', words.the_introduction.title],
       ['the_server', words.the_server.title],
+      ['the_theme', words.the_theme.title],
     ]
     for (const [entry, title] of entries) {
       opened?.closes()

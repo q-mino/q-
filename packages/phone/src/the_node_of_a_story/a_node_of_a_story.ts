@@ -19,11 +19,14 @@ import * as zz from '@q-mino/domains/library'
 import type * as ui_value from '@q-mino/domains/ui/_value.ts'
 import type * as user_value from '@q-mino/domains/user/_value.ts'
 import * as activities_value from '@q-mino/domains/user/activities/_value.ts'
+import type * as choices_value from '@q-mino/domains/user/choices/_value.ts'
 
 /** What the node of test reads, in the screens' words. */
 export interface WhatTheNodeHolds {
   readonly faces: readonly ui_value.a_face_seen[]
   readonly the_active_face: string | undefined
+  /** The theme she chose (USR-10); none, as the phone's. */
+  readonly the_theme?: choices_value.a_theme
   readonly contacts: readonly ui_value.a_contact_seen[]
   readonly cards: readonly ui_value.a_contact_card[]
   readonly tickets: readonly HerTicket[]
@@ -157,11 +160,15 @@ export const a_node_of_test = (
       case 'to_change_face':
         held = { ...held, the_active_face: what.face }
         return
+      case 'to_choose_a_theme':
+        held = { ...held, the_theme: what.theme }
+        return
     }
   }
   const node: HerNode = {
     her_faces: () => Promise.resolve(held.faces),
     the_active_face: () => Promise.resolve(held.the_active_face),
+    the_theme: () => Promise.resolve(held.the_theme),
     her_contacts: () => Promise.resolve(held.contacts),
     a_contact: (bond) => Promise.resolve(held.cards.find((card) => card.bond === bond)),
     her_ticket: (bond) =>

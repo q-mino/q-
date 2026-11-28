@@ -87,6 +87,65 @@
     justify-items: start;
   }
 
+  /*
+   * The theme (WEB-32): the three themes, one under the other, each as tall
+   * as a thumb at least, its radio before its name, what it is under it; the
+   * one chosen edged in the cumin.
+   */
+  .screen [data-part='themes'] {
+    display: grid;
+    gap: var(--space-2);
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .screen [data-part='themes'] > legend {
+    margin-block-end: var(--space-2);
+    padding: 0;
+    color: var(--ink-soft);
+  }
+
+  .screen [data-part='theme'] {
+    display: grid;
+    grid-template-areas:
+      'radio name'
+      'radio detail';
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: var(--space-3);
+    align-items: center;
+    min-block-size: var(--tap);
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--roan-line);
+    border-radius: var(--radius-m);
+    background: var(--paper-raised);
+    cursor: pointer;
+  }
+
+  .screen [data-part='theme']:has(> input:checked) {
+    border-color: var(--cumin);
+  }
+
+  .screen [data-part='theme'] > input {
+    grid-area: radio;
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    margin: 0;
+    accent-color: var(--cumin);
+  }
+
+  .screen [data-part='theme'] > [data-part='name'] {
+    grid-area: name;
+    font-weight: var(--weight-strong);
+  }
+
+  .screen [data-part='theme'] > [data-part='detail'] {
+    grid-area: detail;
+    color: var(--ink-soft);
+    font-size: var(--text-s);
+  }
+
   /* The corner of a page: who has the screen, held at its top end while she scrolls. */
   .screen > [data-part='body'] > .corner {
     position: sticky;

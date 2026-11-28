@@ -150,6 +150,17 @@ export const the_glyphs = {
     { shape: 'line', x1: '14', x2: '14', y1: '11', y2: '17' },
   ],
   check: [{ shape: 'path', d: 'M20 6 9 17l-5-5' }],
+  sun_moon: [
+    { shape: 'path', d: 'M12 8a2.83 2.83 0 0 0 4 4 4 4 0 1 1-4-4' },
+    { shape: 'path', d: 'M12 2v2' },
+    { shape: 'path', d: 'M12 20v2' },
+    { shape: 'path', d: 'm4.9 4.9 1.4 1.4' },
+    { shape: 'path', d: 'm17.7 17.7 1.4 1.4' },
+    { shape: 'path', d: 'M2 12h2' },
+    { shape: 'path', d: 'M20 12h2' },
+    { shape: 'path', d: 'm6.3 17.7-1.4 1.4' },
+    { shape: 'path', d: 'm19.1 4.9-1.4 1.4' },
+  ],
   x: [
     { shape: 'path', d: 'M18 6 6 18' },
     { shape: 'path', d: 'm6 6 12 12' },

@@ -10,6 +10,7 @@
 import { signal } from '@preact/signals'
 import * as ui from '@q-mino/domains/ui/_dsl.ts'
 import type * as ui_value from '@q-mino/domains/ui/_value.ts'
+import type * as choices_value from '@q-mino/domains/user/choices/_value.ts'
 import type { JSX } from 'preact'
 import { useEffect, useRef } from 'preact/hooks'
 import { Gesture, Notice, Strip, Why } from '../design/index.ts'
@@ -47,6 +48,7 @@ import { TheHandshakeAtADistance } from './the_handshake_at_a_distance.tsx'
 import { TheHandshakeInPerson } from './the_handshake_in_person.tsx'
 import { TheIntroduction } from './the_introduction.tsx'
 import { TheServer } from './the_server.tsx'
+import { TheTheme } from './the_theme.tsx'
 import { WhatHappened } from './what_happened.tsx'
 
 /** What the screens are wired to, by the composition root (step 25) or a test. */
@@ -90,6 +92,13 @@ export interface TheScreensWiring {
    * slot and page is drawn as the app's fault.
    */
   readonly the_parts?: ThePartsOfTheApp
+  /**
+   * The page wears the theme she chose (USR-10, WEB-32), none if she chose
+   * none: read from her node at the start and at each of its changes. The
+   * composition root gives the page's (`the_theme_on_the_page`); without it
+   * the page keeps its own (the gallery's frames, the tests).
+   */
+  readonly wears_the_theme?: (theme: choices_value.a_theme | undefined) => void
 }
 
 /** No part carried: every slot and page drawn as the app's fault (WEB-23). */
@@ -305,6 +314,24 @@ export const TheScreens = (props: TheScreensWiring) => {
       })
     })
   }, [])
+  // The theme the page wears (WEB-32), read again at each change of her
+  // node; only the last read started is worn; a read that fails changes
+  // nothing (the screens tell their own faults).
+  useEffect(() => {
+    const wears = props.wears_the_theme
+    if (wears === undefined) return
+    let latest = 0
+    return root.changes.subscribe(() => {
+      latest += 1
+      const this_read = latest
+      props.node.the_theme().then(
+        (theme) => {
+          if (this_read === latest) wears(theme)
+        },
+        () => undefined,
+      )
+    })
+  }, [])
   useEffect(() => {
     root.the_link.value = props.a_link
     const stops = props.node.when_it_changes(root.changed)
@@ -348,6 +375,8 @@ export const TheScreens = (props: TheScreensWiring) => {
         )
       case 'the_introduction':
         return <TheIntroduction texts={props.texts.the_introduction} screen={screen} />
+      case 'the_theme':
+        return <TheTheme texts={props.texts.the_theme} />
     }
   }
   // The focus to the title of the screen shown, at each move of the way

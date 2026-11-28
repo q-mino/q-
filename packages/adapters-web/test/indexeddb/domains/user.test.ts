@@ -210,6 +210,35 @@ test('a draft kept and dropped, her face changed: each office its store, one ord
   expect(String(await opened.position())).toBe('5')
 })
 
+test('the theme chosen, its own record beside her face (USR-10): chosen, the same again, read back', async () => {
+  const { opened, user, when, sent_as } = await annas_node()
+  const theme = { theme: 'lavagna' } as const
+  const choose = (operation: string) =>
+    all(
+      user.choose_a_theme(sent_as('user/choices/usecase/choose_a_theme', theme)(operation), theme),
+    )
+  expect(await all(user.the_theme(when(), {}))).toMatchObject([
+    { event: 'snapshot', entries: [], total: 0 },
+  ])
+  expect(await choose('op-1')).toMatchObject([
+    { outcome: 'applied', branch: 'another_theme_so_it_is_chosen', position: '1' },
+  ])
+  expect(await choose('op-2')).toMatchObject([
+    { outcome: 'applied', branch: 'the_same_theme_so_nothing_changes', position: '2' },
+  ])
+  expect(await all(user.the_theme(when(), {}))).toMatchObject([
+    {
+      event: 'snapshot',
+      entries: [{ choice: 'the_theme', theme: 'lavagna', since: '2026-11-21T10:00:00.000Z' }],
+    },
+  ])
+  // Her face is another record: none chosen.
+  expect(await all(user.the_active_face(when(), {}))).toMatchObject([
+    { event: 'snapshot', entries: [], total: 0 },
+  ])
+  expect(String(await opened.position())).toBe('2')
+})
+
 test('her face as an older test release kept it, its instant with an offset, is a record out of its form (WEB-8)', async () => {
   const { opened, user, when } = await annas_node()
   // The record as the build of 22 Nov 2026 wrote it: `date_time` then took an offset, now only `Z`.

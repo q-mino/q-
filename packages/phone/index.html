@@ -11,9 +11,20 @@
       name="viewport"
       content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content"
     />
-    <!-- The bar's colour by theme (PWA-7): Roano's paper, Lavagna's slate. -->
-    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fbf8f3" />
-    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1b2023" />
+    <!-- The bar's colour by theme (PWA-7): Roano's paper, Lavagna's slate; each named by its
+         scheme, so that the theme she chose sets its media (WEB-32). -->
+    <meta
+      name="theme-color"
+      data-scheme="light"
+      media="(prefers-color-scheme: light)"
+      content="#fbf8f3"
+    />
+    <meta
+      name="theme-color"
+      data-scheme="dark"
+      media="(prefers-color-scheme: dark)"
+      content="#1b2023"
+    />
     <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png" />
     <link rel="manifest" href="./manifest.webmanifest" />
@@ -21,6 +32,9 @@
     <!-- Roano and Lavagna (WEB-26): the page declares both schemes, so that a browser that darkens
          pages by itself (Chrome's "darken websites", Brave, Opera) leaves it to its own dark theme. -->
     <meta name="color-scheme" content="light dark" />
+    <!-- The theme she chose, worn before the page is first drawn (WEB-32): a script of the
+         page's origin, not a module, so that it runs before the first paint. -->
+    <script src="./the_theme.js"></script>
     <link rel="stylesheet" href="./adapters-web/src/design/styles/reset.css" />
     <link rel="stylesheet" href="./adapters-web/src/design/styles/tokens.css" />
     <link rel="stylesheet" href="./adapters-web/src/design/styles/layout.css" />

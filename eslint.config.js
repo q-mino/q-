@@ -91,7 +91,13 @@ export default defineConfig(
       parserOptions: {
         // The root's TypeScript files are in a project of their own (`tsconfig.config.json`, EXT-11).
         projectService: {
-          allowDefaultProject: ['*.js', '*.cjs', '*.mjs', 'scripts/*.mjs'],
+          allowDefaultProject: [
+            '*.js',
+            '*.cjs',
+            '*.mjs',
+            'scripts/*.mjs',
+            'packages/phone/public/*.js',
+          ],
         },
         tsconfigRootDir: import.meta.dirname,
       },
@@ -100,6 +106,15 @@ export default defineConfig(
   {
     files: ['**/*.js', '**/*.cjs', '**/*.mjs'],
     extends: [tseslint.configs.disableTypeChecked],
+  },
+  {
+    // The page's script that wears the theme before the first paint (WEB-32): a classic script
+    // of the browser, not a module.
+    files: ['packages/phone/public/*.js'],
+    languageOptions: {
+      sourceType: 'script',
+      globals: { document: 'readonly', localStorage: 'readonly' },
+    },
   },
   {
     files: ['**/*.cjs'],

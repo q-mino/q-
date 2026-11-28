@@ -4,7 +4,7 @@
 
 import { _ui, type value } from './_scope_dsl.ts'
 
-/** The menu, in its order: the two handshakes, the extensions, what happened, the introduction and the server (both read again, UI-5, UI-6). */
+/** The menu, in its order: the two handshakes, the extensions, what happened, the introduction and the server (both read again, UI-5, UI-6), the theme (USR-10). */
 const the_menu: readonly value.an_entry[] = [
   'the_handshake_in_person',
   'the_handshake_at_a_distance',
@@ -12,6 +12,7 @@ const the_menu: readonly value.an_entry[] = [
   'what_happened',
   'the_introduction',
   'the_server',
+  'the_theme',
 ]
 
 /** The screen of an entry of the menu: the introduction read again (UI-6). */

@@ -33,6 +33,7 @@ import type * as boundary from '@q-mino/boundary'
 import * as zz from '@q-mino/domains/library'
 import type { Bytes, Primitives } from '@q-mino/domains/seals/safe/_dsl.ts'
 import type * as activities_value from '@q-mino/domains/user/activities/_value.ts'
+import type * as choices_value from '@q-mino/domains/user/choices/_value.ts'
 import type * as drafts_value from '@q-mino/domains/user/drafts/_value.ts'
 import { a_manifest } from '@q-mino/domains/user/_value.ts'
 import type * as user_value from '@q-mino/domains/user/_value.ts'
@@ -537,6 +538,16 @@ const a_node = async (story: Story, start: Start, factory: AFactory) => {
       ),
     /** The face she acts as, if she has chosen one. */
     the_active_face: async () => entries_of(await all(user.the_active_face(when(), {})))[0],
+    /** She chooses the theme of the app (USR-10): its events. */
+    chooses_a_theme: (theme: choices_value.a_theme) =>
+      all(
+        user.choose_a_theme(
+          sent_as('user/choices/usecase/choose_a_theme', { theme }, the_scope_of_the_user)(),
+          { theme },
+        ),
+      ),
+    /** The theme she chose, if she chose one. */
+    the_theme: async () => entries_of(await all(user.the_theme(when(), {})))[0],
     /** `user`'s executor's return as a story sends it (USR-3): an end, under an operation of the effect's scope. */
     ends: (activity_id: string, how_it_ended: activities_value.how_it_ended) => {
       const input = { activity_id, how_it_ended }

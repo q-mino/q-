@@ -3,7 +3,7 @@
 // Each office is its own store, by its path: the activities she asked
 // (`['state', 'activity', activity_id]`), her drafts (`['state', 'draft',
 // draft_id]`), her active face (`['state', 'active_face']`, one record with
-// no id). Its predicates read the keys they name in their office's store,
+// no id), the theme she chose (`['state', 'theme']`, one record, USR-10). Its predicates read the keys they name in their office's store,
 // its facts' writes put in it only, and its reads read by range and select
 // in memory, as the oracle does: each office's ports over its own store.
 
@@ -28,7 +28,7 @@ import type { activity_id } from '@q-mino/domains/user/activities/_id.ts'
 import type { draft_id } from '@q-mino/domains/user/drafts/_id.ts'
 import { activity_card } from '@q-mino/domains/user/activities/_value.ts'
 import { a_draft } from '@q-mino/domains/user/drafts/_value.ts'
-import { the_active_face } from '@q-mino/domains/user/choices/_value.ts'
+import { the_active_face, the_theme } from '@q-mino/domains/user/choices/_value.ts'
 import { the_activity_is_in_progress } from '@q-mino/domains/user/activities/_dsl.ts'
 import {
   an_activity,
@@ -43,7 +43,9 @@ import {
 } from '@q-mino/domains/user/drafts/_usecase.ts'
 import {
   change_face,
+  choose_a_theme,
   the_active_face as the_active_face_use_case,
+  the_theme as the_theme_use_case,
 } from '@q-mino/domains/user/choices/_usecase.ts'
 import { execute_in, recorded_in, the_operators, type Fragment, type Write } from '../command.ts'
 import type { TheNodesStorage } from '../node.ts'
@@ -79,8 +81,9 @@ const the_drafts_records = the_records_of_a_domain(drafts_path)
 const a_draft_s = (id: draft_id) => the_drafts_records.a('draft', id)
 const every_draft = the_drafts_records.every('draft')
 
-/** The record of the choices: her active face, one record with no id. */
+/** The records of the choices: her active face, the theme she chose, each one record with no id. */
 const the_active_face_s = the_records_of_a_domain(choices_path).a('active_face')
+const the_theme_s = the_records_of_a_domain(choices_path).a('theme')
 
 /** A fact that changes nothing (DOM-6): it reads and puts nothing. */
 const nothing = (): Write => ({ reads: [], puts: () => [] })
@@ -233,7 +236,7 @@ const drafts_writes: zz.FactWrites<zz.FactsIn<typeof drafts_fact>, Write> = {
   'user/drafts/fact/a_draft_has_been_dropped_again': nothing,
 }
 
-// The choices (USR-6).
+// The choices (USR-6, USR-10).
 
 const choices_fragments: zz.PredicateFragments<
   zz.PredicatesIn<typeof choices_predicate>,
@@ -241,6 +244,8 @@ const choices_fragments: zz.PredicateFragments<
 > = {
   'user/choices/predicate/this_face_is_the_active_one': (p) =>
     on_a_record(the_active_face)(the_active_face_s, (choice) => choice?.face === p.face),
+  'user/choices/predicate/this_theme_is_the_chosen_one': (p) =>
+    on_a_record(the_theme)(the_theme_s, (choice) => choice?.theme === p.theme),
 }
 
 const choice_selection: zz.Algebra<
@@ -251,6 +256,41 @@ const choice_selection: zz.Algebra<
   predicate: {
     'user/choices/selection/choice/the_choice_is_this_one': (p) => () => (choice) =>
       choice.choice === p.choice,
+  },
+}
+
+/** The theme's candidates are of their own kind: its read has its own selection, as its own ports. */
+const theme_selection: zz.Algebra<
+  zz.SelectionsIn<typeof choice_selections>,
+  Selection<the_theme>
+> = {
+  ...selection_operators<the_theme>(),
+  predicate: {
+    'user/choices/selection/choice/the_choice_is_this_one': (p) => () => (choice) =>
+      choice.choice === p.choice,
+  },
+}
+
+const theme_sources: {
+  readonly the_theme: zz.QuerySource<
+    zz.FieldsOf<typeof choices_query.the_theme>,
+    Source<the_theme>,
+    Field<the_theme>
+  >
+} = {
+  the_theme: {
+    from: {
+      reads: [the_theme_s],
+      candidates: (records) => {
+        const choice = parsed(the_theme)(records.of(the_theme_s))
+        return choice === undefined ? [] : [choice]
+      },
+    },
+    fields: {
+      choice: () => (choice) => choice.choice,
+      theme: () => (choice) => choice.theme,
+      since: () => (choice) => choice.since,
+    },
   },
 }
 
@@ -283,6 +323,11 @@ const choices_writes: zz.FactWrites<zz.FactsIn<typeof choices_fact>, Write> = {
     puts: () => [set(the_active_face_s, active_face)],
   }),
   'user/choices/fact/the_active_face_has_been_changed_again': nothing,
+  'user/choices/fact/the_theme_has_been_chosen': ({ the_theme }) => ({
+    reads: [],
+    puts: () => [set(the_theme_s, the_theme)],
+  }),
+  'user/choices/fact/the_theme_has_been_chosen_again': nothing,
 }
 
 /** The command use cases of `activities`: the screens' (`ask_for_an_activity`) and the executor's return (`end_an_activity`, DOM-14). */
@@ -348,7 +393,7 @@ export const user_ports_on_the_node_s_database =
       ...zz.command_use_case_ports({
         registry: choices_registry,
         versions,
-        use_cases: { change_face },
+        use_cases: { change_face, choose_a_theme },
       })({
         algebra: { predicate: choices_fragments, ...the_operators },
         write: choices_writes,
@@ -362,6 +407,17 @@ export const user_ports_on_the_node_s_database =
       })({
         algebra: { ...choice_selection, after },
         sources: choice_sources,
+        read: choices_reads.read,
+        page: choices_reads.page,
+        streams: {},
+      }),
+      ...zz.read_use_case_ports({
+        registry: choices_registry,
+        versions,
+        use_cases: { the_theme: the_theme_use_case },
+      })({
+        algebra: { ...theme_selection, after },
+        sources: theme_sources,
         read: choices_reads.read,
         page: choices_reads.page,
         streams: {},

@@ -104,13 +104,14 @@ export type TheOfficesPorts = CommandPorts<{
     }
   >
 
-/** The ports of `user`'s three offices (USR-1..USR-6), whatever the storage that gives them (WEB-16, CFG-5). */
+/** The ports of `user`'s three offices (USR-1..USR-6, USR-10), whatever the storage that gives them (WEB-16, CFG-5). */
 export type TheUsersOfficesPorts = CommandPorts<{
   readonly ask_for_an_activity: typeof activities.ask_for_an_activity
   readonly end_an_activity: typeof activities.end_an_activity
   readonly keep_a_draft: typeof drafts.keep_a_draft
   readonly drop_a_draft: typeof drafts.drop_a_draft
   readonly change_face: typeof choices.change_face
+  readonly choose_a_theme: typeof choices.choose_a_theme
 }> &
   ReadPorts<
     typeof activities_registry,
@@ -120,4 +121,10 @@ export type TheUsersOfficesPorts = CommandPorts<{
     }
   > &
   ReadPorts<typeof drafts_registry, { readonly a_draft: typeof drafts.a_draft }> &
-  ReadPorts<typeof choices_registry, { readonly the_active_face: typeof choices.the_active_face }>
+  ReadPorts<
+    typeof choices_registry,
+    {
+      readonly the_active_face: typeof choices.the_active_face
+      readonly the_theme: typeof choices.the_theme
+    }
+  >

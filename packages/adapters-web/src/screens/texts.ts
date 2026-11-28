@@ -18,6 +18,7 @@ import type { TheHandshakeAtADistanceTexts } from './the_handshake_at_a_distance
 import type { TheHandshakeInPersonTexts } from './the_handshake_in_person.tsx'
 import type { TheIntroductionTexts } from './the_introduction.tsx'
 import type { TheServerTexts } from './the_server.tsx'
+import type { TheThemeTexts } from './the_theme.tsx'
 import type { WhatHappenedTexts } from './what_happened.tsx'
 
 /** The words of the screens, in one language. */
@@ -34,6 +35,7 @@ export interface TheScreensTexts {
   readonly a_page: APageTexts
   readonly what_happened: WhatHappenedTexts
   readonly the_server: TheServerTexts
+  readonly the_theme: TheThemeTexts
   readonly the_introduction: TheIntroductionTexts
   /** The words of the views in the page's address (WEB-25), which she reads in the browser's bar. */
   readonly views: TheViewsWords

@@ -20,6 +20,8 @@ export const my_contacts = {
     what_happened: 'Cosa è successo',
     the_introduction: 'Come funziona Cumino',
     the_server: 'Il server',
+    // [Q, C, provisional: A to confirm] (WEB-32): A's word, «scegliere il tema».
+    the_theme: 'Tema',
   },
   something_happened: (held_letters, happened) =>
     [

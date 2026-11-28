@@ -241,13 +241,23 @@ describe('the installed app (PWA-7)', () => {
     }
   })
 
+  test('the theme she chose worn before the first paint (WEB-32): a script of the page, after the bar’s colours, before the stylesheets', () => {
+    const page = the_page()
+    const the_script = page.indexOf('<script src="./the_theme.js"></script>')
+    expect(the_script).toBeGreaterThan(page.lastIndexOf('name="theme-color"'))
+    expect(the_script).toBeLessThan(page.indexOf('<link rel="stylesheet"'))
+    expect(the_files()).toContain('the_theme.js')
+    expect(the_paths_precached()).toContain('the_theme.js')
+  })
+
   test('the page: the bar’s colour by theme, the logo as its icon', () => {
     const page = the_page()
-    expect(page).toContain(
-      '<meta name="theme-color" media="(prefers-color-scheme: light)" content="#fbf8f3" />',
+    // Each named by its scheme, so that the theme she chose sets its media (WEB-32).
+    expect(page.replace(/\s+/g, ' ')).toContain(
+      '<meta name="theme-color" data-scheme="light" media="(prefers-color-scheme: light)" content="#fbf8f3" />',
     )
-    expect(page).toContain(
-      '<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1b2023" />',
+    expect(page.replace(/\s+/g, ' ')).toContain(
+      '<meta name="theme-color" data-scheme="dark" media="(prefers-color-scheme: dark)" content="#1b2023" />',
     )
     expect(page).toContain('<link rel="icon" href="./favicon.svg" type="image/svg+xml" />')
     expect(page).toContain('<title>Cumino</title>')

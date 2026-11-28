@@ -424,6 +424,28 @@ export const stories_of_user = (name: string, factory: AFactory): void => {
       ])
     })
 
+    test('no theme before she chooses one, then the one she chose; the same again changes nothing', async () => {
+      const { anna } = await annas_story(factory)
+      expect(await anna.the_theme()).toBeUndefined()
+      expect(the_facts_of(await anna.chooses_a_theme('lavagna'))).toEqual([
+        'the_theme_has_been_chosen',
+      ])
+      expect(await anna.the_theme()).toEqual({
+        choice: 'the_theme',
+        theme: 'lavagna',
+        since: '2026-11-20T10:00:00.000Z',
+      })
+      expect(the_facts_of(await anna.chooses_a_theme('lavagna'))).toEqual([
+        'the_theme_has_been_chosen_again',
+      ])
+      expect(the_facts_of(await anna.chooses_a_theme('like_the_phone'))).toEqual([
+        'the_theme_has_been_chosen',
+      ])
+      expect((await anna.the_theme())?.theme).toBe('like_the_phone')
+      // Her active face is another choice, untouched.
+      expect(await anna.the_active_face()).toBeUndefined()
+    })
+
     test('a held letter of ping pong is told in her words, and sent again', async () => {
       const { anna } = await annas_story(factory)
       await asks_and_it_ends(anna, 'A1', { activity: 'remove_a_bond', bond: 'L_b' })
