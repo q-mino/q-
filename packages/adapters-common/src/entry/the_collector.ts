@@ -4,8 +4,10 @@ import type { AnEnvelopeCollected } from './the_kernels_entry.ts'
 
 // The collector (DOM-17, BND-11, SEA-4, PER-25; step 17): one pass over the
 // mailboxes the node collects, each read at its relays with its collect
-// secret R from the safe, through a collect port the configurator gives
-// (the relay's oracle in `memory`, HTTP from step 20); each deposit not seen
+// secret R from the safe, or its key on Nostr (SEA-10, Nostr's part T3),
+// through a collect port the configurator gives (the relay's oracle in
+// `memory`, HTTP from step 20, the transports by relay since Nostr's part
+// T3, STK-7); each deposit not seen
 // yet handed to the kernel's entry. A deposit the entry throws on stays
 // unseen, and the mailbox's next deposits wait behind it for the next pass
 // (DOM-17: the position does not advance past a fault); the other mailboxes
@@ -24,11 +26,31 @@ const the_entries_of = async <entry>(events: ARead<entry>): Promise<readonly ent
   return []
 }
 
-/** A mailbox of mine as the collector reads it at its relays (MBX-6): its D, the R that shows it is mine, the relays. */
+/**
+ * A mailbox's key on Nostr as a collect at a Nostr relay uses it (SEA-10,
+ * NIP-42): its deposit address on Nostr, which its wraps name, and the
+ * safe's signature of a digest by the key, which proves the mailbox to a
+ * relay that challenges; base64url both, as the safe gives them (the
+ * wire's hexadecimal is the Nostr client's, WEB-33). A signature the safe
+ * does not give throws. [Q, C, 11 Dec 2026]
+ */
+export interface TheKeyOnNostr {
+  readonly nostr_deposit_address: string
+  readonly signs: (digest: string) => Promise<string>
+}
+
+/**
+ * A mailbox of mine as the collector reads it at its relays (MBX-6): its D,
+ * the relays; the R that shows it is mine to a Cumino relay, asked of the
+ * safe only when one of its relays is Cumino's, so that R does not leave
+ * the safe for a mailbox on Nostr relays alone (V5); its key on Nostr when
+ * one of its relays is a Nostr relay (SEA-10). [Q, C, 11 Dec 2026]
+ */
 export interface AMailboxToCollect {
   readonly deposit_address: string
-  readonly collect_secret: string
   readonly relays: readonly address_book_value.relay_address[]
+  readonly collect_secret?: string | undefined
+  readonly key_on_nostr?: TheKeyOnNostr | undefined
 }
 
 /** A deposit at a mailbox, as the relay keeps it: its id at the relay, the envelope's text. */
@@ -47,7 +69,8 @@ export type ACollect = (mailbox: AMailboxToCollect) => Promise<readonly ADeposit
 /**
  * The collector's wiring: the clock, for the reads; the address book's read
  * of the mailboxes I collect (BND-11), each by the id of its key; the safe's
- * read of a mailbox's key, its R (SEA-4); the collect port; the kernel's
+ * read of a mailbox's key, its R (SEA-4), and its signature of a digest by
+ * the mailbox's key on Nostr (SEA-10); the collect port; the kernel's
  * entry; and, if given, who is told each envelope the entry took (F6).
  */
 export interface TheCollectorsWiring {
@@ -61,6 +84,7 @@ export interface TheCollectorsWiring {
       readonly my_mailbox: {
         readonly deposit_address: string
         readonly relays: readonly address_book_value.relay_address[]
+        readonly nostr_deposit_address?: string | undefined
       }
     }>
   }
@@ -69,13 +93,22 @@ export interface TheCollectorsWiring {
       context: zz.RootContext,
       input: { readonly mailbox_key_id: string },
     ) => ARead<{ readonly collect_secret: string }>
+    readonly a_digest_signed_by_a_mailbox_key: (
+      context: zz.RootContext,
+      input: { readonly mailbox_key_id: string; readonly digest: string },
+    ) => ARead<{ readonly signature: string }>
   }
   readonly collect: ACollect
   readonly entry: (collected: AnEnvelopeCollected) => Promise<void>
   readonly handed?: (collected: AnEnvelopeCollected) => void
 }
 
-/** The mailboxes the node collects now (BND-11), each with its R from the safe (SEA-4); one with no key is a fault of the wiring. */
+/**
+ * The mailboxes the node collects now (BND-11): each with its R from the
+ * safe (SEA-4) when one of its relays is Cumino's, and its key on Nostr when
+ * one is a Nostr relay (SEA-10, V5); one with no key, or a Nostr relay and no
+ * deposit address on Nostr, is a fault of the wiring.
+ */
 const the_mailboxes_of = async (
   wiring: TheCollectorsWiring,
   faults: unknown[],
@@ -87,17 +120,41 @@ const the_mailboxes_of = async (
   const mailboxes = await the_entries_of(wiring.address_book.the_mailboxes_i_collect(now(), {}))
   const each = await Promise.all(
     mailboxes.map(async (mailbox): Promise<AMailboxToCollect | undefined> => {
-      const [key] = await the_entries_of(
-        wiring.safe.the_key_of_a_mailbox(now(), { mailbox_key_id: mailbox.id }),
-      )
-      if (key === undefined) {
+      const { deposit_address, relays, nostr_deposit_address } = mailbox.my_mailbox
+      const on_cumino = relays.some((relay) => typeof relay === 'string')
+      const on_nostr = relays.some((relay) => typeof relay !== 'string')
+      const [key] = on_cumino
+        ? await the_entries_of(
+            wiring.safe.the_key_of_a_mailbox(now(), { mailbox_key_id: mailbox.id }),
+          )
+        : []
+      if (on_cumino && key === undefined) {
         faults.push(new Error(`no key of the mailbox of ${mailbox.id} in the safe (SEA-4)`))
         return undefined
       }
+      if (on_nostr && nostr_deposit_address === undefined) {
+        faults.push(new Error(`no deposit address on Nostr for the mailbox of ${mailbox.id}`))
+        return undefined
+      }
+      const signs = async (digest: string): Promise<string> => {
+        const [signed] = await the_entries_of(
+          wiring.safe.a_digest_signed_by_a_mailbox_key(now(), {
+            mailbox_key_id: mailbox.id,
+            digest,
+          }),
+        )
+        if (signed === undefined)
+          throw new Error(`no signature of the mailbox of ${mailbox.id} by the safe (SEA-10)`)
+        return signed.signature
+      }
       return {
-        deposit_address: mailbox.my_mailbox.deposit_address,
-        collect_secret: key.collect_secret,
-        relays: mailbox.my_mailbox.relays,
+        deposit_address,
+        relays,
+        collect_secret: key?.collect_secret,
+        key_on_nostr:
+          on_nostr && nostr_deposit_address !== undefined
+            ? { nostr_deposit_address, signs }
+            : undefined,
       }
     }),
   )

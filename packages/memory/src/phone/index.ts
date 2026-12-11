@@ -975,7 +975,10 @@ const a_phone_wired =
     const collector = the_collector({
       clock,
       address_book: { the_mailboxes_i_collect: address_book.the_mailboxes_i_collect },
-      safe: { the_key_of_a_mailbox: safe.the_key_of_a_mailbox },
+      safe: {
+        the_key_of_a_mailbox: safe.the_key_of_a_mailbox,
+        a_digest_signed_by_a_mailbox_key: safe.a_digest_signed_by_a_mailbox_key,
+      },
       collect: world.collect,
       entry: (envelope) => wired.entry(envelope),
       handed: (envelope) => {

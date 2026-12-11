@@ -26,4 +26,5 @@ export type {
   AMailboxToCollect,
   TheCollector,
   TheCollectorsWiring,
+  TheKeyOnNostr,
 } from './the_collector.ts'

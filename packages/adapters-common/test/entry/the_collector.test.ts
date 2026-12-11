@@ -1,6 +1,11 @@
 import * as zz from '@q-mino/domains/library'
 import { describe, expect, test } from 'vitest'
-import { the_collector, type ADeposit, type AnEnvelopeCollected } from '../../src/index.ts'
+import {
+  the_collector,
+  type ADeposit,
+  type AMailboxToCollect,
+  type AnEnvelopeCollected,
+} from '../../src/index.ts'
 
 // The collector (DOM-17, BND-11, SEA-4; step 17), its reads, its collect
 // port and the entry played: each deposit not seen yet handed once; one
@@ -35,8 +40,12 @@ const annas_collector = (story: {
   readonly no_key_for?: string
   /** The envelope while whose entry the collector is told to forget, once. */
   readonly forgets_while_taking?: string
+  /** L_c's mailbox on a Nostr relay alone (Nostr's part T3), with its deposit address on Nostr unless the story leaves it out. */
+  readonly l_c_on_nostr?: { readonly nostr_deposit_address?: string }
 }) => {
   const handed: AnEnvelopeCollected[] = []
+  const asked_of_the_safe: string[] = []
+  const mailboxes_collected: AMailboxToCollect[] = []
   let forgets_while_taking = story.forgets_while_taking
   const throws = new Set(story.the_entry_throws_on ?? [])
   const down = new Set(story.the_collect_throws_at ?? [])
@@ -46,21 +55,45 @@ const annas_collector = (story: {
       the_mailboxes_i_collect: () =>
         a_snapshot([
           { id: 'L_b', my_mailbox: { deposit_address: 'D_mb', relays } },
-          { id: 'L_c', my_mailbox: { deposit_address: 'D_mc', relays } },
+          story.l_c_on_nostr === undefined
+            ? { id: 'L_c', my_mailbox: { deposit_address: 'D_mc', relays } }
+            : {
+                id: 'L_c',
+                my_mailbox: {
+                  deposit_address: 'D_mc',
+                  relays: [{ a_nostr_relay: { address: 'wss://nostr.q-mino.test' } }],
+                  nostr_deposit_address: story.l_c_on_nostr.nostr_deposit_address,
+                },
+              },
         ]),
     },
     safe: {
-      the_key_of_a_mailbox: (_, input) =>
-        a_snapshot(
+      the_key_of_a_mailbox: (_, input) => {
+        asked_of_the_safe.push(`R of ${input.mailbox_key_id}`)
+        return a_snapshot(
           input.mailbox_key_id === story.no_key_for
             ? []
             : [{ collect_secret: `R of ${input.mailbox_key_id}` }],
-        ),
+        )
+      },
+      a_digest_signed_by_a_mailbox_key: (_, input) => {
+        asked_of_the_safe.push(`${input.digest} signed by ${input.mailbox_key_id}`)
+        return a_snapshot(
+          input.mailbox_key_id === story.no_key_for
+            ? []
+            : [{ signature: `${input.digest} by ${input.mailbox_key_id}` }],
+        )
+      },
     },
     collect: (mailbox) => {
+      mailboxes_collected.push(mailbox)
       if (down.delete(mailbox.deposit_address))
         return Promise.reject(new Error(`the relay is down for ${mailbox.deposit_address}`))
-      return Promise.resolve(story.deposits.get(mailbox.collect_secret) ?? [])
+      return Promise.resolve(
+        story.deposits.get(
+          mailbox.collect_secret ?? mailbox.key_on_nostr?.nostr_deposit_address ?? '',
+        ) ?? [],
+      )
     },
     entry: (collected) => {
       if (throws.delete(collected.envelope))
@@ -77,6 +110,8 @@ const annas_collector = (story: {
     collects,
     forget,
     handed: () => handed.map((each) => `${each.came_to}:${each.envelope}`),
+    asked_of_the_safe: () => asked_of_the_safe,
+    mailboxes_collected: () => mailboxes_collected,
   }
 }
 
@@ -153,5 +188,42 @@ describe('the collector (DOM-17)', () => {
     await anna.collects()
     await anna.collects()
     expect(anna.handed()).toEqual(['D_mb:b1', 'D_mb:b2', 'D_mb:b1'])
+  })
+
+  test('a mailbox on a Nostr relay alone: its R not asked of the safe (V5), its key on Nostr given, whose digests the safe signs (SEA-10)', async () => {
+    const deposits = new Map([
+      ['R of L_b', at('b1')],
+      ['N_mc', at('c1')],
+    ])
+    const anna = annas_collector({ deposits, l_c_on_nostr: { nostr_deposit_address: 'N_mc' } })
+    await anna.collects()
+    expect(anna.handed()).toEqual(['D_mb:b1', 'D_mc:c1'])
+    expect(anna.asked_of_the_safe()).toEqual(['R of L_b'])
+    const [l_b, l_c] = anna.mailboxes_collected()
+    expect(l_b?.collect_secret).toBe('R of L_b')
+    expect(l_b?.key_on_nostr).toBeUndefined()
+    expect(l_c?.collect_secret).toBeUndefined()
+    expect(l_c?.key_on_nostr?.nostr_deposit_address).toBe('N_mc')
+    await expect(l_c?.key_on_nostr?.signs('the digest')).resolves.toBe('the digest by L_c')
+    expect(anna.asked_of_the_safe()).toEqual(['R of L_b', 'the digest signed by L_c'])
+  })
+
+  test('a Nostr relay and no deposit address on Nostr is a fault of the wiring; a signature the safe does not give throws', async () => {
+    const deposits = new Map([['R of L_b', at('b1')]])
+    const no_address = annas_collector({ deposits, l_c_on_nostr: {} })
+    await expect(no_address.collects()).rejects.toThrow(
+      'no deposit address on Nostr for the mailbox of L_c',
+    )
+    expect(no_address.handed()).toEqual(['D_mb:b1'])
+    const no_key = annas_collector({
+      deposits,
+      l_c_on_nostr: { nostr_deposit_address: 'N_mc' },
+      no_key_for: 'L_c',
+    })
+    await no_key.collects()
+    const l_c = no_key.mailboxes_collected()[1]
+    await expect(l_c?.key_on_nostr?.signs('the digest')).rejects.toThrow(
+      'no signature of the mailbox of L_c by the safe',
+    )
   })
 })

@@ -113,3 +113,17 @@ export {
   type TheNodeOnIndexedDb,
   type TheNodeOpened,
 } from './indexeddb/index.ts'
+export {
+  the_nostr_client,
+  the_answer_to_a_wrap,
+  the_kind_of_a_wrap,
+  the_life_of_a_wrap,
+  the_most_a_wrap_is_moved_back,
+  the_window_of_a_collect,
+  the_longest_wait_for_a_nostr_relay,
+  the_idle_time_of_a_connection,
+  type AnAnswerToAWrap,
+  type Heard,
+  type TheNostrRelaysAsMet,
+  type TheNostrWiring,
+} from './nostr_client/index.ts'
