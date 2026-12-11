@@ -5,6 +5,7 @@ import { IDBFactory, IDBKeyRange } from 'fake-indexeddb'
 import { afterEach, describe, expect, test } from 'vitest'
 import {
   the_data_cleared,
+  the_relays_declared,
   the_start,
   why_it_does_not_start,
   type TheBrowser,
@@ -31,6 +32,8 @@ const a_browser = (indexed_db = new IDBFactory()): TheBrowser => ({
   locks: navigator.locks,
   storage: undefined,
   fetch: () => Promise.reject(new TypeError('no network in the test')),
+  // Node's; never opened, the configuration has no Nostr relay.
+  web_socket: WebSocket,
   crypto,
   network: {
     navigator: { onLine: true },
@@ -41,6 +44,8 @@ const a_browser = (indexed_db = new IDBFactory()): TheBrowser => ({
 const a_configuration = (extensions: readonly unknown[]) => ({
   name: `cumino ${crypto.randomUUID()}`,
   relay: 'https://relay.cumino.test',
+  nostr_relays: [],
+  declares: 'the_relay_and_the_nostr_relays' as const,
   page: 'https://cumino.test/q-/',
   extensions: extensions.map((manifest) => ({ manifest, realm: a_realm_never_loaded })),
   characters: 1_000_000,
@@ -64,6 +69,33 @@ const starts = async (
   started.push(start)
   return start
 }
+
+describe('the relays the node’s tickets declare (REL-8)', () => {
+  test('the Cumino relay and the Nostr relays, or the Nostr relays alone', () => {
+    const relays = {
+      relay: 'https://relay.cumino.test',
+      nostr_relays: ['wss://auth.nostr1.com', 'wss://nos.lol'],
+    }
+    const the_nostr_relays = [
+      { a_nostr_relay: { address: 'wss://auth.nostr1.com' } },
+      { a_nostr_relay: { address: 'wss://nos.lol' } },
+    ]
+    expect(the_relays_declared({ ...relays, declares: 'the_relay_and_the_nostr_relays' })).toEqual([
+      'https://relay.cumino.test',
+      ...the_nostr_relays,
+    ])
+    expect(the_relays_declared({ ...relays, declares: 'the_nostr_relays_alone' })).toEqual(
+      the_nostr_relays,
+    )
+    expect(
+      the_relays_declared({
+        ...relays,
+        nostr_relays: [],
+        declares: 'the_relay_and_the_nostr_relays',
+      }),
+    ).toEqual(['https://relay.cumino.test'])
+  })
+})
 
 describe('the start of the PWA', () => {
   test('a node composes over the browser’s storage, with ping pong preinstalled and off, and runs', async () => {

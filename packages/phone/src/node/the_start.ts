@@ -1,4 +1,8 @@
-import { libsodium_primitives, the_reads_of_self } from '@q-mino/adapters-common'
+import {
+  libsodium_primitives,
+  the_reads_of_self,
+  the_transports_by_relay,
+} from '@q-mino/adapters-common'
 import {
   ask_to_keep_the_storage,
   delete_the_node_s_database,
@@ -6,6 +10,7 @@ import {
   ids_drawn_at_random,
   the_node_s_storage,
   the_device_s_network,
+  the_nostr_client,
   the_relay_s_http_transports,
   type AFetch,
   type ANavigatorOnLine,
@@ -49,15 +54,22 @@ export type { AnExtensionCarried }
 export interface TheBrowser extends TheBrowsersStorage {
   readonly storage: AStorageManager | undefined
   readonly fetch: AFetch
+  /** The page's `WebSocket`, for the Nostr relays (WEB-33). */
+  readonly web_socket: typeof WebSocket
   readonly crypto: CryptographicRandomness
   /** The page's `navigator` and `window`, for the device's network (WEB-4, UI-5). */
   readonly network: { readonly navigator: ANavigatorOnLine; readonly window: AWindowOfTheNetwork }
 }
 
-/** The release's configuration (PWA-2): the node's database, its relay, the page of its links, the extensions it carries, the size of a partition. */
+/** The release's configuration (PWA-2): the node's database, its relays, the page of its links, the extensions it carries, the size of a partition. */
 export interface TheConfiguration {
   readonly name: string
+  /** The Cumino relay of the release (REL-8): the screens' (1c, UI-5's strip). */
   readonly relay: string
+  /** The Nostr relays of the release (REL-8), declared beside it by the bonds made since. */
+  readonly nostr_relays: readonly string[]
+  /** Whether the bonds made declare the Cumino relay too, or the Nostr relays alone (the round on Nostr). */
+  readonly declares: 'the_relay_and_the_nostr_relays' | 'the_nostr_relays_alone'
   readonly page: string
   readonly extensions: readonly AnExtensionCarried[]
   readonly characters: number
@@ -107,6 +119,20 @@ export type TheStart =
 
 /** How a tab asks to write the node (WEB-10): if no tab writes it, or taking it ("usa qui"). */
 export type HowItAsks = 'if_no_tab_is' | 'use_here'
+
+/**
+ * The relays the node's tickets declare (BND-4, REL-8; Nostr's stage 1,
+ * decision 4 (a)): the Cumino relay of the release and its Nostr relays, so
+ * that a bond made since is reached on any of them; or its Nostr relays
+ * alone, for the round on Nostr. A bond made before keeps the relays it
+ * declared: nothing moves a mailbox. [Q, C, 12 Dec 2026]
+ */
+export const the_relays_declared = (
+  configuration: Pick<TheConfiguration, 'relay' | 'nostr_relays' | 'declares'>,
+): PhoneWorld['relays'] => [
+  ...(configuration.declares === 'the_nostr_relays_alone' ? [] : [configuration.relay]),
+  ...configuration.nostr_relays.map((address) => ({ a_nostr_relay: { address } })),
+]
 
 /** How often the collector passes while the app is open (STK-3, PWA-2): no push in stage 1, so the phone collects while it is open. */
 export const a_collect_every = 5_000
@@ -243,10 +269,20 @@ export const the_start =
       return { start: 'another_tab' }
     }
     const the_storage = await ask_to_keep_the_storage(browser.storage)
-    const transports = the_relay_s_http_transports({
+    // Each relay by the transport of its case (STK-7): Cumino's over HTTP
+    // (WEB-6), Nostr's over their WebSockets (WEB-33), whose connections are
+    // closed when the node stops.
+    const of_cumino = the_relay_s_http_transports({
       fetch: browser.fetch,
       elapsed: time.elapsed,
     })
+    const of_nostr = the_nostr_client({
+      web_socket: browser.web_socket,
+      clock: time.clock,
+      elapsed: time.elapsed,
+      randomness: browser.crypto,
+    })
+    const transports = the_transports_by_relay({ of_cumino, of_nostr })
     const post = told_when_it_aborts(transports.mailbox)
     const world: PhoneWorld = {
       clock: time.clock,
@@ -255,13 +291,14 @@ export const the_start =
       mailbox: post.mailbox,
       collect: transports.collect,
       extensions: configuration.extensions,
-      relays: [configuration.relay],
+      relays: the_relays_declared(configuration),
     }
     let node: Phone<APhonesPartitions>
     try {
       node = await phone(a_phone_s_storage(opened))(world)
     } catch (fault) {
       // A composition fault (CFG-2, EXT-4): the node does not start, and lets the writer go.
+      of_nostr.closes()
       opened.let_go()
       opened.connection.close()
       return { start: 'it_does_not_start', why: why_it_does_not_start(fault) }
@@ -296,8 +333,9 @@ export const the_start =
           node.trace(entry)
         },
       },
-      // The relay of the configuration, as the server's screen tells it, and how the client last met it (UI-5).
-      the_relay: { address: configuration.relay, as_met: transports.the_relay },
+      // The relays of the configuration, as the server's screen tells them, and how the clients last met them (UI-5).
+      the_relay: { address: configuration.relay, as_met: of_cumino.the_relay },
+      the_nostr_relays: { addresses: configuration.nostr_relays, as_met: of_nostr.the_relays },
       // The device's network, which tells no network apart from a relay silent (UI-5's strip).
       the_network: the_device_s_network(browser.network),
     })
@@ -305,6 +343,7 @@ export const the_start =
     const stops = (): Promise<void> => {
       the_end ??= (async () => {
         await stops_running()
+        of_nostr.closes()
         opened.let_go()
         opened.connection.close()
       })()

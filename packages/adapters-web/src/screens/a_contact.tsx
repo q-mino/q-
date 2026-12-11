@@ -25,7 +25,7 @@ import {
   type ANoticeKind,
 } from '../design/index.ts'
 import { a_screen, kept, what_it_is_given } from './a_screen.ts'
-import { Back, TheCourse, TheMark, ThePoints } from './parts.tsx'
+import { Back, TheCourse, TheFlawsOfTheNostrRelays, TheMark, ThePoints } from './parts.tsx'
 import {
   the_app,
   the_word_or_its_fault,
@@ -252,10 +252,11 @@ const TheContact = (props: {
             <Row
               glyph="users"
               title={props.texts.their_relays}
-              detail={it.card.their_relays.join(' · ')}
+              detail={it.card.their_relays.map(ui.the_address_of_a_relay).join(' · ')}
             />
           )}
         </List>
+        {ui.it_has_a_nostr_relay(it.card.their_relays) && <TheFlawsOfTheNostrRelays />}
         {it.renaming === undefined ? (
           <div data-part="gestures">
             <Gesture

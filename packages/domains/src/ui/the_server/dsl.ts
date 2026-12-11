@@ -15,8 +15,15 @@ export const after = (state: value.the_state, happens: value.what_happens): valu
   }
 }
 
-/** What the screen shows, given the relay of the configuration. */
+/** What the screen shows, given the relays of the configuration: the Nostr relays, when there are some. */
 export const what_it_shows = (
   _state: value.the_state,
   given: value.what_it_is_given,
-): value.what_it_shows => ({ relay: given.relay })
+): value.what_it_shows => {
+  const [first, ...others] = given.nostr_relays
+  return {
+    relay: given.relay,
+    nostr_relays:
+      first === undefined ? { are: 'none' } : { are: 'these', addresses: [first, ...others] },
+  }
+}

@@ -14,6 +14,7 @@ import type {
   HerNode,
   HerTicket,
   TheDevice,
+  TheRelaySeen,
 } from '@q-mino/adapters-web/screens'
 import * as zz from '@q-mino/domains/library'
 import type * as ui_value from '@q-mino/domains/ui/_value.ts'
@@ -43,7 +44,7 @@ export interface WhatTheNodeHolds {
     readonly answer: ui_value.the_extensions_in_common
   }[]
   /** The relay of the configuration, and how her node last met it (UI-5). */
-  readonly the_relay: { readonly address: string; readonly met: ui_value.the_relay_met }
+  readonly the_relay: TheRelaySeen
   /** The device's network, as her phone tells it (UI-5). */
   readonly the_network: ui_value.the_device_s_network
 }
@@ -62,7 +63,7 @@ export const nothing_held: WhatTheNodeHolds = {
   held_letters: [],
   happened: [],
   in_common: [],
-  the_relay: { address: 'https://relay.cumino.test', met: 'answered' },
+  the_relay: { address: 'https://relay.cumino.test', met: 'answered', nostr_relays: [] },
   the_network: 'not_told',
 }
 

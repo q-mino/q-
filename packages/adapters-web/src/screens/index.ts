@@ -33,4 +33,10 @@ export {
   type TheHandshakeInPersonTexts,
 } from './the_handshake_in_person.tsx'
 export type { WhatHappenedTexts } from './what_happened.tsx'
-export type { APartServed, AnEventOfALeaf, HerNode, HerTicket } from '../her_node/index.ts'
+export type {
+  APartServed,
+  AnEventOfALeaf,
+  HerNode,
+  HerTicket,
+  TheRelaySeen,
+} from '../her_node/index.ts'

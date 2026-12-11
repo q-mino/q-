@@ -66,6 +66,20 @@ export const common = {
   the_relay_does_not_answer: 'Il server non risponde: le lettere aspettano e partono appena torna.',
   // The relay full (REL-3, UI-5), a word of C's [Q, C, provisional: A to confirm, 26 Nov 2026].
   the_relay_is_full: 'Il server è pieno: le lettere aspettano e partono appena ha di nuovo spazio.',
+  // The Nostr relays (Nostr's stage 1, plan § 2.9): the strip and the flaws,
+  // words of C's [Q, C, provisional: A to confirm, 12 Dec 2026], for the
+  // discussion of the design (decision 8 (a)).
+  the_nostr_relays_do_not_answer:
+    'Nessun relay Nostr risponde: le lettere che passano solo da loro aspettano e partono appena uno torna.',
+  what_the_nostr_relays_do_not_guarantee: 'Cosa i relay Nostr non garantiscono',
+  the_flaws_of_the_nostr_relays: [
+    'Chi si collega a un relay Nostr che non chiede di identificarsi vede la chiave della casella, quando arrivano le lettere e quanto pesano, e può scaricarle sigillate: non aprirle.',
+    'Ai relay Nostr Cumino chiede di dimenticare le lettere dopo 7 giorni: lo chiede, non lo può garantire.',
+    'Ogni relay vede l’indirizzo di rete di chi deposita e di chi ritira, e può supporre che più caselle ritirate dallo stesso telefono siano della stessa persona: con più relay, più occhi.',
+    'Un relay può tacere, perdere o rifiutare: una lettera arriva almeno una volta, da almeno un relay, oppure aspetta.',
+    'Le lettere di Cumino si riconoscono dal loro formato: fra gli altri messaggi di Nostr non si confondono del tutto.',
+    'Un telefono con Cumino non aggiornato non legge un biglietto con relay Nostr: chi lo riceve aggiorni l’app.',
+  ],
   the_points: {
     opens_the_page: (label) => `Apri la pagina «${label}»`,
     no_document: 'L’app non ha il riquadro di questa estensione.',

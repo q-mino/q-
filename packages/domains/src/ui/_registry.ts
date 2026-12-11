@@ -23,6 +23,7 @@ export const registry = {
   'ui/value/a_face_seen': value.a_face_seen,
   'ui/value/the_confirmation': value.the_confirmation,
   'ui/value/a_contact_seen': value.a_contact_seen,
+  'ui/value/a_relay_seen': value.a_relay_seen,
   'ui/value/a_contact_card': value.a_contact_card,
   'ui/value/a_ticket_ready': value.a_ticket_ready,
   'ui/value/an_extension_seen': value.an_extension_seen,

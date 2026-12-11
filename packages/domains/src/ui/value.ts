@@ -176,6 +176,17 @@ export const a_contact_seen = z.strictObject({
   confirmation: the_confirmation,
 })
 
+/**
+ * A relay of a mailbox, as the screens show it (BND-4): a Cumino relay, its
+ * `https` URL; a Nostr relay, by its case, its `wss` URL. Nostr's stage 1,
+ * part T4: so that the contact's screen tells the flaws of the Nostr relays
+ * only when its mailbox has one. [Q, C, 12 Dec 2026]
+ */
+export const a_relay_seen = z.union([
+  z.string().min(1).max(2048),
+  z.strictObject({ a_nostr_relay: z.strictObject({ address: z.string().min(1).max(2048) }) }),
+])
+
 /** A contact's card (`a_bond`): as in the list, with how they shook hands and the relays of their mailbox. */
 export const a_contact_card = z.strictObject({
   bond: user.value.a_bond,
@@ -183,7 +194,7 @@ export const a_contact_card = z.strictObject({
   introduced_as: z.string().min(1).max(80),
   confirmation: the_confirmation,
   handshake: z.strictObject({ way: z.enum(['in_person', 'at_a_distance']), at: date_time }),
-  their_relays: z.array(z.string().min(1).max(2048)).max(8),
+  their_relays: z.array(a_relay_seen).max(8),
 })
 
 /** A ticket of hers, ready (`my_ticket`): the bond it opens, until when it holds; the rendering draws its link and its QR (WEB-1, WEB-2). */
@@ -264,11 +275,15 @@ export const the_device_s_network = z.enum(['offline', 'not_told'])
 /**
  * The strip over every screen (UI-5): none; no network, when her phone tells
  * it; else the relay that does not answer, or the relay full (her letters
- * wait, either way).
+ * wait, either way); else, since Nostr's stage 1, the Nostr relays of her
+ * configuration, none of which answered when her node last met them (the
+ * letters of the bonds made since wait, unless the Cumino relay keeps them).
+ * [Q, C, 12 Dec 2026]
  */
 export const a_strip = z.discriminatedUnion('strip', [
   z.strictObject({ strip: z.literal('none') }),
   z.strictObject({ strip: z.literal('no_network') }),
   z.strictObject({ strip: z.literal('the_relay_does_not_answer') }),
   z.strictObject({ strip: z.literal('the_relay_is_full') }),
+  z.strictObject({ strip: z.literal('the_nostr_relays_do_not_answer') }),
 ])

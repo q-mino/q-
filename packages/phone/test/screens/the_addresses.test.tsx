@@ -242,6 +242,44 @@ describe("a view's address", () => {
     }
   })
 
+  test('the server’s screen tells the Nostr relays of the configuration and their flaws, with the link to what they are; none without (Nostr’s stage 1)', async () => {
+    const configuration = 'https://github.com/q-mino/q-/blob/1111111/docs/relay.md'
+    const addresses = ['wss://auth.nostr1.com', 'wss://nos.lol']
+    for (const nostr_relays of [addresses, []]) {
+      opened?.closes()
+      const anna = anna_s()
+      anna.comes_to_hold((held) => ({
+        ...held,
+        the_relay: {
+          ...held.the_relay,
+          nostr_relays: nostr_relays.map((address) => ({ address, met: 'answered' as const })),
+        },
+      }))
+      opened = opens_the_app({
+        node: anna.node,
+        device: a_device_of_test(ids),
+        the_history: a_history_of_test(`${the_page}#/server`),
+        the_relay_s_public_configuration: configuration,
+      })
+      const app = opened
+      await on(app, words.the_server.title)
+      await until(() => {
+        expect(has_a_button(app.shown(), words.the_server.go_on)).toBe(true)
+      })
+      const text = app.shown().textContent
+      const links = [...app.shown().querySelectorAll('a')].map((link) => link.getAttribute('href'))
+      if (nostr_relays.length === 0) {
+        expect(text).not.toContain(words.common.what_the_nostr_relays_do_not_guarantee)
+        expect(links).toEqual([configuration])
+        continue
+      }
+      expect(text).toContain(words.the_server.the_nostr_relays(addresses))
+      expect(text).toContain(words.common.what_the_nostr_relays_do_not_guarantee)
+      for (const flaw of words.common.the_flaws_of_the_nostr_relays) expect(text).toContain(flaw)
+      expect(links).toEqual([configuration, `${configuration}#the-nostr-relays`])
+    }
+  })
+
   test('an address of a contact no longer there tells it, and back is her contacts', async () => {
     const history = a_history_of_test(`${the_page}#/contatti/L_x`)
     const app = opens(anna_s(), history)

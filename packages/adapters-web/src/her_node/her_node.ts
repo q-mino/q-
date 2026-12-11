@@ -25,10 +25,15 @@ export type APartServed = Extract<Fenced, { readonly fenced: 'served' }>
 /** An event of a leaf's flow, as her node gives it: a JSON object named by `event` (EXT-2). */
 export type AnEventOfALeaf = { readonly event: string } & Readonly<Record<string, unknown>>
 
-/** The relay her letters go through, as the screens show it (UI-5): its address, the configuration's, and how her node last met it. */
+/** The relays her letters go through, as the screens show them (UI-5): the Cumino relay's address, the configuration's, and how her node last met it; and so each Nostr relay of the configuration. */
 export interface TheRelaySeen {
   readonly address: string
   readonly met: ui_value.the_relay_met
+  /** The Nostr relays of the configuration (REL-8), each as her node last met it; none on a build without. */
+  readonly nostr_relays: readonly {
+    readonly address: string
+    readonly met: ui_value.the_relay_met
+  }[]
 }
 
 /** Her node, as the screens read it and ask of it. */
