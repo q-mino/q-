@@ -79,9 +79,12 @@ export interface TheNostrRelaysAsMet {
   readonly when_it_changes: (tell: () => void) => () => void
 }
 
-/** The Nostr relays of a mailbox: their `wss` addresses. */
-const the_nostr_relays_of = (relays: readonly post_value.relay_address[]): readonly string[] =>
-  relays.flatMap((relay) => (typeof relay === 'string' ? [] : [relay.a_nostr_relay.address]))
+/** The Nostr relays of a mailbox: their `wss` addresses, each once (a relay named twice is deposited on once). */
+const the_nostr_relays_of = (relays: readonly post_value.relay_address[]): readonly string[] => [
+  ...new Set(
+    relays.flatMap((relay) => (typeof relay === 'string' ? [] : [relay.a_nostr_relay.address])),
+  ),
+]
 
 /** Bytes in hexadecimal, as Nostr's wire writes keys, ids and signatures. */
 const hex_of = (bytes: Uint8Array): string =>
@@ -153,9 +156,41 @@ type ARead =
   | { readonly is: 'closed'; readonly why: string }
   | { readonly is: 'unheard' }
 
+/** A signer of the AUTH event of a challenge (NIP-42). */
+type ASigner = (template: EventTemplate) => Promise<VerifiedEvent>
+
+/** A connection's challenge: met by a signer, once the relay has sent it. */
+interface AChallenge {
+  readonly met_by: (signs: ASigner) => Promise<string>
+}
+
+/**
+ * The challenge of a connection (NIP-42). nostr-tools meets the challenge
+ * the moment the relay sends it, by the signer it is then given (`onauth`),
+ * and a refusal that asks for it (`auth-required:`) may come before the
+ * relay sends it: the signer is given when the refusal asks, and the
+ * challenge met once both have come, within the longest wait. One challenge
+ * per connection, as nostr-tools meets one.
+ */
+const a_challenge_on = (relay: AbstractRelay): AChallenge => {
+  const signer = Promise.withResolvers<ASigner>()
+  const come = Promise.withResolvers<undefined>()
+  relay.onauth = async (template) => {
+    come.resolve(undefined)
+    return (await signer.promise)(template)
+  }
+  return {
+    met_by: async (signs) => {
+      signer.resolve(signs)
+      await come.promise
+      return relay.auth(signs)
+    },
+  }
+}
+
 /** A connection to a relay: open, or not, and why. */
 type AConnection =
-  | { readonly is: 'open'; readonly relay: AbstractRelay }
+  | { readonly is: 'open'; readonly relay: AbstractRelay; readonly challenge: AChallenge }
   | { readonly is: 'not_open'; readonly why: string }
 
 /**
@@ -236,6 +271,7 @@ export const the_nostr_client = (
       connected.publishTimeout = the_longest_wait_for_a_nostr_relay
       connected.baseEoseTimeout = 2 * the_longest_wait_for_a_nostr_relay
       connected.onnotice = () => undefined
+      const challenge = a_challenge_on(connected)
       const heard = await within_the_wait(
         connected.connect({ timeout: the_longest_wait_for_a_nostr_relay }),
       )
@@ -246,7 +282,7 @@ export const the_nostr_client = (
           why: heard.heard === 'nothing' ? 'unheard' : the_words_of(heard.fault),
         }
       }
-      return { is: 'open', relay: connected }
+      return { is: 'open', relay: connected, challenge }
     })()
     connections.set(name, opening)
     const connection = await opening
@@ -276,10 +312,8 @@ export const the_nostr_client = (
   }
 
   /** A challenge met by a key: the AUTH event signed by it, sent, and the relay's answer within the longest wait. */
-  const meets_the_challenge = (
-    connection: AbstractRelay,
-    signs: (template: EventTemplate) => Promise<VerifiedEvent>,
-  ): Promise<Heard<string>> => within_the_wait(connection.auth(signs))
+  const meets_the_challenge = (connection: AChallenge, signs: ASigner): Promise<Heard<string>> =>
+    within_the_wait(connection.met_by(signs))
 
   /**
    * A wrap deposited at a relay (NIP-01's `EVENT`): its answer in the post's
@@ -304,7 +338,7 @@ export const the_nostr_client = (
     let answer = first
     if (first.outcome === 'challenged') {
       const throwaway = generateSecretKey()
-      const heard = await meets_the_challenge(connection.relay, (template) =>
+      const heard = await meets_the_challenge(connection.challenge, (template) =>
         Promise.resolve(finalizeEvent(template, throwaway)),
       )
       if (heard.heard === 'nothing') connection.relay.close()
@@ -412,7 +446,7 @@ export const the_nostr_client = (
       const connection = await the_connection(own, relay)
       if (connection.is !== 'open') read = connection
       else {
-        const heard = await meets_the_challenge(connection.relay, signed_by_the_mailbox(key, p))
+        const heard = await meets_the_challenge(connection.challenge, signed_by_the_mailbox(key, p))
         if (heard.heard === 'nothing') connection.relay.close()
         read =
           heard.heard === 'it'

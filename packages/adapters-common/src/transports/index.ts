@@ -55,7 +55,7 @@ export const the_outcome_of_a_mailbox = (
   }
 }
 
-/** Each relay of a mailbox by the transport of its case: a call per Cumino relay, one for its Nostr relays together. */
+/** Each relay of a mailbox by the transport of its case: a call per Cumino relay, each once, then one for its Nostr relays together. */
 const by_relay = <answer>(
   relays: readonly post_value.relay_address[],
   of_cumino: (relay: string) => Promise<answer>,
@@ -63,7 +63,7 @@ const by_relay = <answer>(
 ): readonly Promise<answer>[] => {
   const nostr = relays.filter((relay) => !is_a_cumino_relay(relay))
   return [
-    ...relays.filter(is_a_cumino_relay).map(of_cumino),
+    ...[...new Set(relays.filter(is_a_cumino_relay))].map(of_cumino),
     ...(nostr.length > 0 ? [of_nostr(nostr)] : []),
   ]
 }
@@ -75,7 +75,7 @@ const by_relay = <answer>(
  * does (ADP-4, PST-10: the executor delivers again, and a Cumino relay
  * answers `kept_already` to the same operation, PST-11). The collect port
  * reads every relay at once and gives the deposits of those that answered,
- * in the order of the relays, each deposit id once; it throws only when no
+ * the Cumino relays' first, then the Nostr relays', each deposit id once; it throws only when no
  * relay answered, so that the collector leaves the mailbox for its next pass
  * (STK-3) only when it read nothing. A Nostr relay's deposit ids are its
  * wraps' ids, one wrap per attempt on every Nostr relay; an envelope met at

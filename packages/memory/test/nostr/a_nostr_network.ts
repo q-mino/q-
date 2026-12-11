@@ -344,7 +344,9 @@ export const a_nostr_network = (
     }
 
     send(data: string | ArrayBufferLike | Blob | ArrayBufferView): void {
-      if (this.readyState !== ASocket.OPEN) throw new Error('the socket is not open')
+      // WHATWG's: a socket still connecting throws; one closing or closed drops what it is sent.
+      if (this.readyState === ASocket.CONNECTING) throw new Error('the socket is not open yet')
+      if (this.readyState !== ASocket.OPEN) return
       const text = typeof data === 'string' ? data : ''
       const listener = this.listener
       setTimeout(() => {
