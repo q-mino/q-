@@ -57,6 +57,7 @@ import { tmpdir } from 'node:os'
 import { writeFileSync } from 'node:fs'
 import console from 'node:console'
 import process from 'node:process'
+import { URL } from 'node:url'
 import { a_round } from './a_round.mjs'
 
 const args = process.argv.slice(2)
