@@ -76,6 +76,10 @@ export const a_round = ({ site, relay, tries, chrome_path }) => {
     refused: {},
     worker: {},
     loads: {},
+    // The page's requests to the Cumino relay and the WebSockets it opened
+    // (the Nostr relays), by node: the round on Nostr alone asks none of the
+    // first (Nostr's stage 1, REL-8).
+    relays: {},
     faults: [],
   }
 
@@ -164,6 +168,7 @@ export const a_round = ({ site, relay, tries, chrome_path }) => {
     const page = (method, params) => browser.send(method, params, sessionId)
     report.too_many_requests[label] = 0
     report.refused[label] = []
+    report.relays[label] = { to_the_cumino_relay: 0, web_sockets: {} }
     report.worker[label] = {
       requests: 0,
       from_the_network: 0,
@@ -229,6 +234,16 @@ export const a_round = ({ site, relay, tries, chrome_path }) => {
         return
       }
       if (message.sessionId !== sessionId) return
+      if (
+        message.method === 'Network.requestWillBeSent' &&
+        message.params.request.url.startsWith(new URL(relay).origin)
+      ) {
+        report.relays[label].to_the_cumino_relay += 1
+      }
+      if (message.method === 'Network.webSocketCreated') {
+        const sockets = report.relays[label].web_sockets
+        sockets[message.params.url] = (sockets[message.params.url] ?? 0) + 1
+      }
       if (message.method === 'Network.responseReceived' && message.params.response.status === 429) {
         report.too_many_requests[label] += 1
         refused('page', message.params.response)
@@ -423,8 +438,10 @@ export const a_round = ({ site, relay, tries, chrome_path }) => {
       `document.querySelector('meta[http-equiv="Content-Security-Policy"]')?.content ?? ''`,
     )
     const connect_src = /connect-src ([^;]*)/.exec(policy)?.[1] ?? ''
-    if (!connect_src.split(' ').includes(new URL(relay).origin)) {
-      throw new Error(`the policy does not name ${relay}: connect-src ${connect_src}`)
+    for (const one of [relay, ...(report.release?.nostr_relays ?? [])]) {
+      if (!connect_src.split(' ').includes(new URL(one).origin)) {
+        throw new Error(`the policy does not name ${one}: connect-src ${connect_src}`)
+      }
     }
     await type_into(node, 'input[name=name]', name)
     await tap(node, 'Crea il volto')
@@ -437,6 +454,16 @@ export const a_round = ({ site, relay, tries, chrome_path }) => {
     }
     const server = await its_text(node)
     if (!server.includes(new URL(relay).host)) throw new Error(`screen 1c: ${server}`)
+    // Since Nostr's stage 1: the Nostr relays of the release, and their flaws.
+    for (const one of report.release?.nostr_relays ?? []) {
+      if (!server.includes(one)) throw new Error(`screen 1c does not name ${one}: ${server}`)
+    }
+    if (
+      (report.release?.nostr_relays ?? []).length > 0 &&
+      !server.includes('Cosa i relay Nostr non garantiscono')
+    ) {
+      throw new Error(`screen 1c tells no flaw of the Nostr relays: ${server}`)
+    }
     const configuration = await quietly(
       node,
       `[...document.querySelectorAll('a')].map((a) => a.href).find((href) => href.endsWith('/docs/relay.md')) ?? null`,
@@ -606,14 +633,24 @@ export const a_round = ({ site, relay, tries, chrome_path }) => {
     if (!response.ok) throw new Error(`build_info.js: ${response.status}`)
     const text = await response.text()
     const said = (key) => new RegExp(`"${key}": "([^"]*)"`).exec(text)?.[1]
-    report.release = { commit: said('commit'), relay: said('relay'), channel: said('channel') }
+    // The Nostr relays (Nostr's stage 1): `"nostr_relays": [ "wss://…", … ]`, none before.
+    const nostr_relays = [
+      ...(/"nostr_relays": \[([^\]]*)\]/.exec(text)?.[1] ?? '').matchAll(/"([^"]+)"/g),
+    ].map(([, address]) => address)
+    report.release = {
+      commit: said('commit'),
+      relay: said('relay'),
+      channel: said('channel'),
+      nostr_relays,
+      declares: said('declares') ?? 'the_relay_and_the_nostr_relays',
+    }
     if (commit !== undefined && report.release.commit !== commit) {
       throw new Error(`the site serves ${report.release.commit}, not ${commit}`)
     }
     if (report.release.relay !== relay) {
       throw new Error(`the site declares ${report.release.relay}, not ${relay}`)
     }
-    return `${report.release.channel} ${report.release.commit} on ${report.release.relay}`
+    return `${report.release.channel} ${report.release.commit} on ${report.release.relay}${nostr_relays.length > 0 ? ` and ${nostr_relays.join(', ')} (${report.release.declares})` : ''}`
   }
   return {
     a_message_is,
