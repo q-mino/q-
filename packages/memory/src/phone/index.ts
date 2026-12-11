@@ -90,6 +90,7 @@ import { the_extensions_in_common } from '@q-mino/domains/persona/known/_usecase
 import { majors as self_majors } from '@q-mino/domains/persona/self/_majors.ts'
 import { registry as self_registry } from '@q-mino/domains/persona/self/_registry.ts'
 import * as self_usecase from '@q-mino/domains/persona/self/_usecase.ts'
+import type * as self_value from '@q-mino/domains/persona/self/_value.ts'
 import { majors as unknown_majors } from '@q-mino/domains/persona/unknown/_majors.ts'
 import { registry as unknown_registry } from '@q-mino/domains/persona/unknown/_registry.ts'
 import { introduce_myself } from '@q-mino/domains/persona/unknown/_usecase.ts'
@@ -265,7 +266,7 @@ export interface AnExtensionOfTheApp {
  * its safe, its randomness included (SEA-5); the post's mailbox port, its
  * deposits at the relays (PST-10); the collect port, its mailboxes read at
  * the relays (MBX-6); the extensions the app carries (ping pong in stage 1);
- * the relays its tickets declare (one in stage 1).
+ * the relays its tickets declare (one to four, Cumino's or Nostr's, BND-4).
  */
 export interface World {
   readonly clock: zz.Clock
@@ -274,7 +275,7 @@ export interface World {
   readonly mailbox: MailboxPort
   readonly collect: ACollect
   readonly extensions: readonly AnExtensionOfTheApp[]
-  readonly relays: readonly string[]
+  readonly relays: readonly self_value.relay_address[]
 }
 
 /**

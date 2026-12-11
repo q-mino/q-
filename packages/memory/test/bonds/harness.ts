@@ -21,6 +21,7 @@
 // takes to run its course (`quiet`).
 
 import * as zz from '@q-mino/domains/library'
+import type * as address_book_value from '@q-mino/domains/bonds/address_book/_value.ts'
 import { majors as address_book_majors } from '@q-mino/domains/bonds/address_book/_majors.ts'
 import { registry as address_book_registry } from '@q-mino/domains/bonds/address_book/_registry.ts'
 import { let_a_ticket_expire } from '@q-mino/domains/bonds/address_book/_usecase.ts'
@@ -72,7 +73,11 @@ export interface Sent {
 export interface Shown {
   readonly key: string
   readonly introduced_as: string
-  readonly mailbox: { readonly deposit_address: string; readonly relays: readonly string[] }
+  readonly mailbox: {
+    readonly deposit_address: string
+    readonly relays: readonly address_book_value.relay_address[]
+    readonly nostr_deposit_address?: string | undefined
+  }
   readonly secret: string
 }
 
@@ -94,7 +99,11 @@ export interface Introduction {
   readonly at: string
   readonly secret: string
   readonly their_face: { readonly key: string; readonly introduced_as: string }
-  readonly their_mailbox: { readonly deposit_address: string; readonly relays: readonly string[] }
+  readonly their_mailbox: {
+    readonly deposit_address: string
+    readonly relays: readonly address_book_value.relay_address[]
+    readonly nostr_deposit_address?: string | undefined
+  }
   readonly declared_at: string
 }
 
@@ -312,7 +321,11 @@ export const a_phone = async (
         ),
       ),
     prepare_a_ticket: (
-      input: { readonly bond_id: string; readonly face_id: string; readonly relays: string[] },
+      input: {
+        readonly bond_id: string
+        readonly face_id: string
+        readonly relays: address_book_value.relay_address[]
+      },
       sent?: Sent,
     ) =>
       all(
@@ -349,7 +362,8 @@ export const a_phone = async (
         readonly their_face: { readonly key: string; readonly introduced_as: string }
         readonly their_mailbox: {
           readonly deposit_address: string
-          readonly relays: readonly string[]
+          readonly relays: readonly address_book_value.relay_address[]
+          readonly nostr_deposit_address?: string | undefined
         }
         readonly declared_at: string
       },

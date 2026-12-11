@@ -6,6 +6,7 @@ import {
   type AnAnswer,
   type ARequest,
 } from '../../src/index.ts'
+import type * as post_value from '@q-mino/domains/post/_value.ts'
 
 // The relay's HTTP client (WEB-6), over a `fetch` the test plays: what it
 // asks the relay (MBX-9), and how it tells each answer in the words of the
@@ -19,7 +20,7 @@ const R = 'R-of-bruno'
 const operation = 'A'.repeat(42) + 'A'
 const envelope = 'ZW52ZWxvcGU'
 
-const a_deposit = (relays: readonly string[] = [relay]) => ({
+const a_deposit = (relays: readonly post_value.relay_address[] = [relay]) => ({
   operation,
   deposit_address: D,
   relays: [...relays],
@@ -357,6 +358,24 @@ describe("the relay's HTTP client: the post's mailbox port (WEB-6, PST-10)", () 
       the_relay_s_http_transports({ fetch, elapsed: no_time }).mailbox.deposit(a_deposit([])),
     ).rejects.toThrow(`the mailbox at ${D} has no relay`)
     expect(asked).toHaveLength(0)
+  })
+
+  test("a mailbox's first relay of Cumino's is the one deposited on; on relays of Nostr's alone, unreachable, nothing asked (BND-4)", async () => {
+    const nostr = { a_nostr_relay: { address: 'wss://nos.lol' } }
+    const kept = answering(200, ndjson({ event: 'the_envelope_is_kept' }))
+    expect(
+      await the_relay_s_http_transports({ fetch: kept.fetch, elapsed: no_time }).mailbox.deposit(
+        a_deposit([nostr, relay]),
+      ),
+    ).toEqual({ outcome: 'kept' })
+    expect(kept.asked.map((one) => one.address)).toEqual([`${relay}/depositor/deposit_an_envelope`])
+    const none = answering(200)
+    expect(
+      await the_relay_s_http_transports({ fetch: none.fetch, elapsed: no_time }).mailbox.deposit(
+        a_deposit([nostr]),
+      ),
+    ).toEqual({ outcome: 'unreachable' })
+    expect(none.asked).toHaveLength(0)
   })
 })
 

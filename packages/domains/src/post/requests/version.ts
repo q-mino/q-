@@ -4,4 +4,4 @@ import { version } from './_scope_version.ts'
 // written at (DOM-10). No major has passed: no folder of one.
 
 /** The requests, as the node has kept them since stage 1. */
-export const requests = version('1.0.0')
+export const requests = version('1.1.0')

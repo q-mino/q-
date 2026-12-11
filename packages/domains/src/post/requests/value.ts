@@ -15,14 +15,16 @@ export const waiting_time = z.number().int().min(1).max(604_800)
 /**
  * A letter to deposit (PST-6): the letter, the face of the node's user that
  * signs it, the key of the face it is sealed for, and the relays of the
- * mailbox it is for. All a deposit needs, since a creator reads no state:
- * the same letter every time it is sent.
+ * mailbox it is for, with its deposit address on Nostr if a relay of it is
+ * Nostr's (BND-4). All a deposit needs, since a creator reads no state: the
+ * same letter every time it is sent.
  */
 export const deposit = z.strictObject({
   letter: _post.value.request,
   face_id: safe.id.face_id,
   their_key: _post.value.face_key,
   relays: _post.value.relays,
+  nostr_deposit_address: _post.value.nostr_deposit_address.optional(),
 })
 
 /**
@@ -53,7 +55,7 @@ export const waiting_request = z.strictObject({
 export const answered_request = z.strictObject({
   ...as_sent,
   status: z.literal('answered'),
-  event: _post.value.content,
+  event: _post.value.content_received,
 })
 
 /** A request whose time was over with no response (PST-7, V18). */
@@ -92,7 +94,7 @@ export const request = z.discriminatedUnion('status', [
  */
 export const answer = z.discriminatedUnion('status', [
   z.strictObject({ status: z.literal('waiting') }),
-  z.strictObject({ status: z.literal('answered'), event: _post.value.content }),
+  z.strictObject({ status: z.literal('answered'), event: _post.value.content_received }),
   z.strictObject({ status: z.literal('no_response') }),
   z.strictObject({ status: z.literal('called_off'), why: why_called_off }),
 ])

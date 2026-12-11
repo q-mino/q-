@@ -11,19 +11,35 @@ export const the_page = 'https://cumino.example/'
 
 const bytes = (length: number) => fc.uint8Array({ minLength: length, maxLength: length })
 
-/** Any ticket the domain would show: a key, a name, a mailbox on one relay, a secret. */
+/** A relay a ticket declares: Cumino's by its URL, or Nostr's by its case (BND-4). */
+const a_relay = fc.oneof(
+  fc.constantFrom('https://relay.cumino.example', 'https://q.example.org:8443/relay/'),
+  fc
+    .constantFrom('wss://auth.nostr1.com', 'wss://nos.lol', 'wss://relay.primal.net')
+    .map((address) => ({ a_nostr_relay: { address } })),
+)
+
+/**
+ * Any ticket the domain would show: a key, a name, a mailbox on one to four
+ * relays, with its deposit address on Nostr if a relay is Nostr's, a secret.
+ */
 export const a_ticket: fc.Arbitrary<their_ticket> = fc.record({
   key: bytes(32).map(base64url_of),
   introduced_as: fc.oneof(
     fc.constantFrom('Luca', 'Zoë', 'Anna Maria', '🐕 Cumino', 'Ἀλέξανδρος'),
     fc.string({ unit: 'grapheme', minLength: 1, maxLength: 20 }),
   ),
-  mailbox: fc.record({
-    deposit_address: bytes(32).map(base64url_of),
-    relays: fc
-      .constantFrom('https://relay.cumino.example', 'https://q.example.org:8443/relay/')
-      .map((relay) => [relay]),
-  }),
+  mailbox: fc
+    .record({
+      deposit_address: bytes(32).map(base64url_of),
+      relays: fc.array(a_relay, { minLength: 1, maxLength: 4 }),
+      nostr_deposit_address: bytes(32).map(base64url_of),
+    })
+    .map(({ nostr_deposit_address, ...mailbox }) =>
+      mailbox.relays.some((relay) => typeof relay !== 'string')
+        ? { ...mailbox, nostr_deposit_address }
+        : mailbox,
+    ),
   secret: bytes(64).map(base64url_of),
 })
 
@@ -36,6 +52,24 @@ export const lucas_ticket: their_ticket = {
     relays: ['https://relay.cumino.example'],
   },
   secret: base64url_of(Uint8Array.from({ length: 64 }, (_, index) => index * 3)),
+}
+
+/**
+ * Luca's ticket on the relays of Nostr's of the plan's defaults and Cumino's
+ * (BND-4): the most a ticket of the default relays carries, for the QR.
+ */
+export const lucas_ticket_on_nostr: their_ticket = {
+  ...lucas_ticket,
+  mailbox: {
+    deposit_address: lucas_ticket.mailbox.deposit_address,
+    relays: [
+      'https://relay.cumino.aleclofabbro.it',
+      { a_nostr_relay: { address: 'wss://auth.nostr1.com' } },
+      { a_nostr_relay: { address: 'wss://nos.lol' } },
+      { a_nostr_relay: { address: 'wss://relay.primal.net' } },
+    ],
+    nostr_deposit_address: base64url_of(Uint8Array.from({ length: 32 }, (_, index) => index * 7)),
+  },
 }
 
 /** A grey frame of a size, opaque. */

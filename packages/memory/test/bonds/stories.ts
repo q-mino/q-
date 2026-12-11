@@ -1,3 +1,4 @@
+import { z } from 'zod'
 import { describe, expect, test } from 'vitest'
 import * as value from '@q-mino/domains/bonds/address_book/_value.ts'
 import { the_content_a_ticket_s_secret_signs } from '@q-mino/domains/bonds/address_book/_dsl.ts'
@@ -67,6 +68,23 @@ const shown = async (phone: PhoneUnderTest, bond_id: string): Promise<Shown> => 
   if (ticket === undefined) throw new Error(`no ticket ${bond_id} to show`)
   return ticket
 }
+
+/** The part of the fact of a mailbox key drawn that tells its deposit address on Nostr. */
+const a_key_drawn_on_nostr = z.object({
+  drawn_mailbox_key: z.object({ nostr_deposit_address: z.string() }),
+})
+
+/** The deposit address on Nostr of the mailbox key the safe drew last, as its fact carries it (SEA-10). */
+const the_nostr_deposit_address_drawn = (
+  facts: readonly {
+    readonly parts: readonly { readonly path: string; readonly payload: unknown }[]
+  }[],
+): string | undefined =>
+  a_key_drawn_on_nostr.safeParse(
+    facts
+      .flatMap((fact) => fact.parts)
+      .findLast((part) => part.path === 'seals/safe/fact/a_mailbox_key_has_been_drawn')?.payload,
+  ).data?.drawn_mailbox_key.nostr_deposit_address
 
 /** The one letter of introduction a phone handed to `post` last. */
 const the_last_letter = (phone: PhoneUnderTest) => {
@@ -568,7 +586,14 @@ export const stories_of_the_address_book = (
       ])
       const D_mb = (await anna.the_safe_s_mailbox_of('L_b'))?.deposit_address
       expect(D_mb).toBeDefined()
-      expect(facts.at(-1)?.parts[0]?.payload).toEqual({ bond_id: 'L_b', deposit_address: D_mb })
+      // The safe gives the key's deposit address on Nostr (SEA-10); a mailbox on Cumino's relay alone does not keep it (BND-4).
+      const N_mb = the_nostr_deposit_address_drawn(facts)
+      expect(N_mb).toMatch(/^[A-Za-z0-9_-]{43}$/)
+      expect(facts.at(-1)?.parts[0]?.payload).toEqual({
+        bond_id: 'L_b',
+        deposit_address: D_mb,
+        nostr_deposit_address: N_mb,
+      })
       const [ticket] = entries_of(await anna.my_ticket('L_b'))
       expect(ticket).toMatchObject({
         id: 'L_b',
@@ -1286,7 +1311,17 @@ export const stories_of_the_address_book = (
       const out_of_form = [
         ['http://relay.q-mino.test'],
         ['relay.q-mino.test'],
-        [the_relay, 'https://other.relay.test'],
+        // A relay of Nostr's is a case, never Cumino's URL with another scheme (BND-4).
+        ['wss://nos.lol'],
+        [{ a_nostr_relay: { address: 'https://nos.lol' } }],
+        [{ a_nostr_relay: { address: 'wss://nos.lol', read: true } }],
+        [
+          the_relay,
+          'https://b.relay.test',
+          'https://c.relay.test',
+          'https://d.relay.test',
+          'https://e.relay.test',
+        ],
         [],
       ]
       for (const relays of out_of_form) {
@@ -1306,6 +1341,72 @@ export const stories_of_the_address_book = (
             secret: T_b.secret,
             their_face: { key: T_b.key, introduced_as: 'Bruno' },
             their_mailbox: { ...T_b.mailbox, relays },
+            declared_at: monday('10:00:00'),
+          }),
+        ).toEqual([{ outcome: 'invalid_request' }])
+      }
+      expect(await anna.recorded()).toHaveLength(facts)
+    })
+
+    test("a ticket on relays of Nostr's declares its deposit address on Nostr, which their bond keeps", async () => {
+      const { anna, carla } = await three_phones(primitives, storage)
+      const T_c = await shown(carla, 'L_a')
+      const on_nostr = [the_relay, { a_nostr_relay: { address: 'wss://nos.lol' } }]
+      anna.at(tuesday('18:30:00'))
+      await anna.prepare_a_ticket({ bond_id: 'L_c', face_id: 'F_a', relays: on_nostr })
+      await anna.runs()
+      const N_mc = the_nostr_deposit_address_drawn(await anna.recorded())
+      expect(N_mc).toMatch(/^[A-Za-z0-9_-]{43}$/)
+      const T_mc = await shown(anna, 'L_c')
+      expect(T_mc.mailbox).toEqual({
+        deposit_address: (await anna.the_safe_s_mailbox_of('L_c'))?.deposit_address,
+        relays: on_nostr,
+        nostr_deposit_address: N_mc,
+      })
+      expect(entries_of(await anna.the_mailboxes_i_collect())).toContainEqual({
+        id: 'L_c',
+        my_mailbox: T_mc.mailbox,
+      })
+      await anna.open_their_ticket({ bond_id: 'L_c', their_ticket: T_c, name: 'Carla' })
+      await anna.runs()
+      const { taken } = await carried(anna, carla, tuesday('19:45:00'))
+      expect(taken).toMatchObject({ outcome: 'applied' })
+      expect(entries_of(await carla.a_bond('L_a'))).toMatchObject([{ their_mailbox: T_mc.mailbox }])
+      // Their ticket on Nostr, opened: Carla's bond keeps the address on Nostr as it came (F2).
+      expect(entries_of(await anna.a_bond('L_c'))).toMatchObject([{ my_mailbox: T_mc.mailbox }])
+    })
+
+    test("a mailbox whose relays of Nostr's and deposit address on Nostr do not go together is not taken", async () => {
+      const { anna, bruno } = await three_phones(primitives, storage)
+      const T_b = await shown(bruno, 'L_a')
+      const facts = (await anna.recorded()).length
+      const an_address_on_nostr = T_b.key
+      const out_of_form = [
+        // A relay of Nostr's with no deposit address on Nostr: nothing could be deposited there.
+        { ...T_b.mailbox, relays: [the_relay, { a_nostr_relay: { address: 'wss://nos.lol' } }] },
+        // A deposit address on Nostr with no relay of Nostr's.
+        { ...T_b.mailbox, nostr_deposit_address: an_address_on_nostr },
+        // Not 32 bytes.
+        {
+          ...T_b.mailbox,
+          relays: [{ a_nostr_relay: { address: 'wss://nos.lol' } }],
+          nostr_deposit_address: 'AAAA',
+        },
+      ]
+      for (const mailbox of out_of_form) {
+        expect(
+          await anna.open_their_ticket({
+            bond_id: 'L_b',
+            their_ticket: { ...T_b, mailbox },
+            name: 'Bruno',
+          }),
+        ).toEqual([{ outcome: 'invalid_request' }])
+        expect(
+          await anna.accept_their_introduction({
+            bond_id: 'L_b',
+            secret: T_b.secret,
+            their_face: { key: T_b.key, introduced_as: 'Bruno' },
+            their_mailbox: mailbox,
             declared_at: monday('10:00:00'),
           }),
         ).toEqual([{ outcome: 'invalid_request' }])

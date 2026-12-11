@@ -31,7 +31,8 @@ export const the_scope_of_the_port_of_requests = 'the_port_of_requests'
 /**
  * A bond as the port reads it (PST-5): kept, with my face that signs (the
  * safe's face id, its key) and theirs with the mailbox they declared (its D,
- * its relays); or gone: removed, or never a bond of the node's (BND-6: a
+ * its relays, its deposit address on Nostr with a relay of Nostr's, BND-4);
+ * or gone: removed, or never a bond of the node's (BND-6: a
  * removed bond stays removed).
  */
 export type ABondToAskOn =
@@ -40,7 +41,7 @@ export type ABondToAskOn =
       readonly from: { readonly face_id: string; readonly key: string }
       readonly to: {
         readonly key: string
-        readonly mailbox: { readonly deposit_address: string; readonly relays: readonly string[] }
+        readonly mailbox: post_value.mailbox
       }
     }
   | { readonly bond: 'gone' }
@@ -269,6 +270,7 @@ const a_request_through_post = (
         mailbox: {
           deposit_address: bond.to.mailbox.deposit_address,
           relays: [...bond.to.mailbox.relays],
+          nostr_deposit_address: bond.to.mailbox.nostr_deposit_address,
         },
       },
       invokes: request.invokes,

@@ -41,6 +41,7 @@ import {
   type Loaded,
 } from '@q-mino/adapters-common'
 import * as boundary from '@q-mino/boundary'
+import type * as address_book_value from '@q-mino/domains/bonds/address_book/_value.ts'
 import * as zz from '@q-mino/domains/library'
 import {
   a_letter_in_an_envelope,
@@ -243,7 +244,11 @@ export interface Start {
 export interface Shown {
   readonly key: string
   readonly introduced_as: string
-  readonly mailbox: { readonly deposit_address: string; readonly relays: readonly string[] }
+  readonly mailbox: {
+    readonly deposit_address: string
+    readonly relays: readonly address_book_value.relay_address[]
+    readonly nostr_deposit_address?: string | undefined
+  }
   readonly secret: string
 }
 
@@ -263,14 +268,19 @@ export interface Introduction {
   readonly at: string
   readonly secret: string
   readonly their_face: { readonly key: string; readonly introduced_as: string }
-  readonly their_mailbox: { readonly deposit_address: string; readonly relays: readonly string[] }
+  readonly their_mailbox: {
+    readonly deposit_address: string
+    readonly relays: readonly address_book_value.relay_address[]
+    readonly nostr_deposit_address?: string | undefined
+  }
   readonly declared_at: string
 }
 
 /** A mailbox as a bond declares it: its D, at the relay. */
 export interface Mailbox {
   readonly deposit_address: string
-  readonly relays: readonly string[]
+  readonly relays: readonly address_book_value.relay_address[]
+  readonly nostr_deposit_address?: string | undefined
 }
 
 /** How a letter a story writes itself is signed (the code is free, F2): by the node's face; unsigned (PER-2); with a signature given, one that need not hold. */

@@ -31,6 +31,7 @@ export const introduce_myself = command_use_case_over({
     their_mailbox: {
       deposit_address: input.mailbox.deposit_address,
       relays: input.mailbox.relays,
+      nostr_deposit_address: input.mailbox.nostr_deposit_address,
     },
     declared_at: context.declared_at,
   }),

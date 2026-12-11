@@ -1,6 +1,7 @@
 import * as zz from '@q-mino/domains/library'
 import type { persona } from '@q-mino/domains/persona/_node.ts'
 import type * as self_usecase from '@q-mino/domains/persona/self/_usecase.ts'
+import type * as self_value from '@q-mino/domains/persona/self/_value.ts'
 import { self } from '@q-mino/domains/persona/self/_version.ts'
 import type { end_an_activity_input } from '@q-mino/domains/user/activities/_command.ts'
 import { how_a_closing_ends } from '@q-mino/domains/user/activities/_dsl.ts'
@@ -123,7 +124,7 @@ const the_link = {
 /** A gesture's leaf and its input in `self`'s words, from hers (USR-2): `self`'s schemas parse it. */
 const the_invocation_of = (
   what: TheKernelsGesture,
-  relays: readonly string[],
+  relays: readonly self_value.relay_address[],
 ): { readonly leaf: TheKernelsLeaf; readonly input: unknown } => {
   switch (what.activity) {
     case 'make_my_first_face':
@@ -143,6 +144,7 @@ const the_invocation_of = (
             mailbox: {
               deposit_address: what.their_ticket.mailbox.deposit_address,
               relays: [...what.their_ticket.mailbox.relays],
+              nostr_deposit_address: what.their_ticket.mailbox.nostr_deposit_address,
             },
           },
           name: what.name,
@@ -226,14 +228,14 @@ export interface TheKernelsLetters {
 /**
  * The wiring of the port (GR-7): the node's clock; `self`'s tree by path,
  * the kernel's; the version of `self` it speaks (its current, PER-17); the
- * relays of a ticket, the node's (stage 1: one relay, USR-2); the
+ * relays of a ticket, the node's (one to four, Cumino's or Nostr's, BND-4); the
  * extensions installed, by name; the kernel's held letters.
  */
 export interface ThePortTowardSelf {
   readonly clock: zz.Clock
   readonly self: zz.PortByPath<zz.EntryOf<typeof persona>>
   readonly speaks?: zz.Semver
-  readonly relays: readonly string[]
+  readonly relays: readonly self_value.relay_address[]
   readonly the_extension: (name: string) => AnExtensionOnSelf | undefined
   readonly the_kernels_letters: TheKernelsLetters
 }

@@ -42,7 +42,23 @@ export const deposit_address = value.deposit_address
 export type deposit_address = z.output<typeof deposit_address>
 
 /**
- * A relay's address: https, as a bond keeps it (BND-4).
+ * A relay of Cumino's, deposited on by D over its HTTP interface (MBX-9): its `https` URL, as a bond keeps it (BND-4).
+ *
+ * @see {@link value.a_cumino_relay}
+ */
+export const a_cumino_relay = value.a_cumino_relay
+export type a_cumino_relay = z.output<typeof a_cumino_relay>
+
+/**
+ * A relay of Nostr's, deposited on by the deposit address on Nostr (SEA-10): its `wss` URL, under the case's name (BND-4).
+ *
+ * @see {@link value.a_nostr_relay}
+ */
+export const a_nostr_relay = value.a_nostr_relay
+export type a_nostr_relay = z.output<typeof a_nostr_relay>
+
+/**
+ * A relay's address, an ADT (BND-4): a relay of Cumino's, its URL as it was always written, or a relay of Nostr's.
  *
  * @see {@link value.relay_address}
  */
@@ -50,7 +66,7 @@ export const relay_address = value.relay_address
 export type relay_address = z.output<typeof relay_address>
 
 /**
- * The relays of a mailbox: one in stage 1, as a bond keeps them (BND-4).
+ * The relays of a mailbox: one to four, as a bond keeps them (BND-4).
  *
  * @see {@link value.relays}
  */
@@ -58,7 +74,16 @@ export const relays = value.relays
 export type relays = z.output<typeof relays>
 
 /**
- * A mailbox to deposit on: its D and its relays.
+ * A deposit address on Nostr (SEA-10): the x-only public key of a mailbox's key on Nostr, 32 bytes.
+ *
+ * @see {@link value.nostr_deposit_address}
+ */
+export const nostr_deposit_address = value.nostr_deposit_address
+export type nostr_deposit_address = z.output<typeof nostr_deposit_address>
+
+/**
+ * A mailbox to deposit on: its D, its relays, and its deposit address on
+ * Nostr if and only if a relay of it is Nostr's (BND-4).
  *
  * @see {@link value.mailbox}
  */
@@ -67,15 +92,26 @@ export type mailbox = z.output<typeof mailbox>
 
 /**
  * What a letter carries for the use case it invokes, or the event a response
- * carries: a JSON value, a claim (F2), which the leaf's schema or the
- * asker's delivery parses, at most `the_most_a_letter_carries` (PST-12).
- * Unknown to the post's types: a recursive JSON type goes too deep for the
- * library's (TS2589).
+ * carries, as a node writes it: a JSON value, a claim (F2), which the leaf's
+ * schema or the asker's delivery parses, at most `the_most_a_letter_carries`
+ * (PST-12). Unknown to the post's types: a recursive JSON type goes too deep
+ * for the library's (TS2589).
  *
  * @see {@link value.content}
  */
 export const content = value.content
 export type content = z.output<typeof content>
+
+/**
+ * What a letter received carries, its input or its event: as `content`, up
+ * to `the_most_a_letter_received_carries`, what a node wrote before the
+ * limit came down (PST-12): an opened letter, the response taken, the
+ * answer kept.
+ *
+ * @see {@link value.content_received}
+ */
+export const content_received = value.content_received
+export type content_received = z.output<typeof content_received>
 
 /**
  * The bytes of something the post gives the machine: a signed content, a sealed letter, an envelope.

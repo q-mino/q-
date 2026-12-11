@@ -283,6 +283,10 @@ const a_contact_seen = (bond: MyBond): ui_value.a_contact_seen =>
     confirmation: the_confirmation_of(bond.confirmation),
   })
 
+/** A relay of a mailbox, as the screens show it: its URL, `https` for Cumino's, `wss` for Nostr's (BND-4). */
+const the_address_of = (relay: ABond['their_mailbox']['relays'][number]): string =>
+  typeof relay === 'string' ? relay : relay.a_nostr_relay.address
+
 /** A contact's card, as the screens show it. */
 const a_contact_card = (bond: ABond): ui_value.a_contact_card =>
   ui_value.a_contact_card.parse({
@@ -291,7 +295,7 @@ const a_contact_card = (bond: ABond): ui_value.a_contact_card =>
     introduced_as: bond.their_face.introduced_as,
     confirmation: the_confirmation_of(bond.confirmation),
     handshake: { way: the_ways[bond.handshake.way], at: bond.handshake.at },
-    their_relays: bond.their_mailbox.relays,
+    their_relays: bond.their_mailbox.relays.map(the_address_of),
   })
 
 /** Her ticket ready, as the screens show it. */

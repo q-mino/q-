@@ -97,7 +97,7 @@ export type a_ticket_can_be_prepared = z.output<typeof a_ticket_can_be_prepared>
  * send Carla in a link, or to present to a ticket she opens: the ticket of
  * a bond to be, under the bond's id. It holds 48 hours, which a wait
  * awaits (DOM-13); the safe draws its mailbox's key by a reaction
- * (`reaction/ticket`). The relays are the ones she declares, one in stage 1.
+ * (`reaction/ticket`). The relays are the ones she declares, one to four.
  *
  * @see {@link command.prepare_a_ticket}
  */
@@ -113,9 +113,10 @@ export type prepare_a_ticket_input = z.output<typeof prepare_a_ticket_input>
 
 /**
  * The safe drew the key of the ticket's mailbox (BND-8): the address book
- * keeps its D, by a reaction (`reaction/ticket`), and the ticket is ready to
- * be shown. Come after the ticket expired, it changes nothing (DOM-23: a
- * step's outcome is a fact).
+ * keeps its D and its deposit address on Nostr (a key drawn since the safe
+ * 1.1.0 has one, SEA-10), by a reaction (`reaction/ticket`), and the ticket
+ * is ready to be shown. Come after the ticket expired, it changes nothing
+ * (DOM-23: a step's outcome is a fact).
  *
  * @see {@link command.keep_the_mailbox_of_a_ticket}
  */

@@ -65,7 +65,10 @@ export const a_ticket_has_been_asked_for =
 export type a_ticket_has_been_asked_for = z.output<typeof a_ticket_has_been_asked_for>
 
 /**
- * The safe drew the key of the ticket's mailbox (BND-8): the ticket has its D, and is ready.
+ * The safe drew the key of the ticket's mailbox (BND-8): the ticket has its
+ * D, and its deposit address on Nostr if the key has one (SEA-10), and is
+ * ready. The mailbox keeps the address on Nostr if a relay of it is Nostr's
+ * (`dsl.my_mailbox_drawn`, BND-4).
  *
  * @see {@link fact.a_ticket_has_been_prepared}
  */

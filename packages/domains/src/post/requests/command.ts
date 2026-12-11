@@ -59,6 +59,7 @@ export const send_a_request = command({
       face_id: input.from.face_id,
       their_key: input.to.key,
       relays: input.to.mailbox.relays,
+      nostr_deposit_address: input.to.mailbox.nostr_deposit_address,
     }
     return {
       the_request_is_new_so_it_is_sent: [
@@ -236,7 +237,7 @@ export const take_a_response = command({
   input: z.strictObject({
     request_id: id.request_id,
     from: _post.value.face_key,
-    event: _post.value.content,
+    event: _post.value.content_received,
   }),
   outcomes: {
     the_request_waits_for_this_face_so_it_is_answered: [

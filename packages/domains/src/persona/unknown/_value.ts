@@ -16,7 +16,23 @@ export const face_name = value.face_name
 export type face_name = z.output<typeof face_name>
 
 /**
- * The address of a relay: an `https` URL.
+ * A relay of Cumino's: its `https` URL.
+ *
+ * @see {@link value.a_cumino_relay}
+ */
+export const a_cumino_relay = value.a_cumino_relay
+export type a_cumino_relay = z.output<typeof a_cumino_relay>
+
+/**
+ * A relay of Nostr's: its `wss` URL, under the case's name.
+ *
+ * @see {@link value.a_nostr_relay}
+ */
+export const a_nostr_relay = value.a_nostr_relay
+export type a_nostr_relay = z.output<typeof a_nostr_relay>
+
+/**
+ * The address of a relay (BND-4): a relay of Cumino's, its URL as it was always written, or a relay of Nostr's.
  *
  * @see {@link value.relay_address}
  */
@@ -24,7 +40,7 @@ export const relay_address = value.relay_address
 export type relay_address = z.output<typeof relay_address>
 
 /**
- * The relays of a mailbox: one in stage 1.
+ * The relays of a mailbox: one to four.
  *
  * @see {@link value.relays}
  */
@@ -40,7 +56,17 @@ export const deposit_address = value.deposit_address
 export type deposit_address = z.output<typeof deposit_address>
 
 /**
- * The face's mailbox for the bond, as it declares it (F2): where the node it introduces itself to deposits for it.
+ * A deposit address on Nostr (SEA-10): the x-only public key of a mailbox's key on Nostr, 32 bytes in base64url, 43 characters.
+ *
+ * @see {@link value.nostr_deposit_address}
+ */
+export const nostr_deposit_address = value.nostr_deposit_address
+export type nostr_deposit_address = z.output<typeof nostr_deposit_address>
+
+/**
+ * The face's mailbox for the bond, as it declares it (F2): where the node it
+ * introduces itself to deposits for it, its D, its relays and its deposit
+ * address on Nostr if and only if a relay of it is Nostr's (BND-4).
  *
  * @see {@link value.mailbox}
  */

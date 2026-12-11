@@ -27,7 +27,7 @@ export const the_time_to_send_again_came_too_late = fact({
 export const a_request_has_been_answered = fact({
   payload: z.strictObject({
     request_id: id.request_id,
-    event: _post.value.content,
+    event: _post.value.content_received,
   }),
 })
 
