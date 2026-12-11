@@ -5,6 +5,7 @@
 // and what they gave, one that draws the world's random bytes from a list a
 // story gives, so that a story knows the seed and the R it will meet.
 
+import { schnorr } from '@noble/curves/secp256k1.js'
 import type { Bytes, Opening, Primitives, Sealing } from '@q-mino/domains/seals/safe/_dsl.ts'
 
 /** The bytes of a text, one per character: the fake's labels are ASCII. */
@@ -57,7 +58,10 @@ export const no_public_key = (bytes: Bytes): boolean =>
  * tag over both, which opens only with the private key of that public key and
  * only whole, and none for what is no public key (`no_public_key`); BLAKE2b a
  * digest of its data. Its random bytes are none: a
- * story draws them from a list (`drawn_from`).
+ * story draws them from a list (`drawn_from`). On secp256k1 it is noble's
+ * own, not the adapter's (SEA-10): BIP-340's signatures are deterministic
+ * for their auxiliary bytes, so the specification's vectors hold on the fake
+ * as on the adapter, and a story checks a signature with noble's verifier.
  */
 export const fake_primitives: Primitives = {
   hmac_sha512: (key, data) => digest('hmac-sha512', key, data)(64),
@@ -92,6 +96,8 @@ export const fake_primitives: Primitives = {
   random_bytes: () => {
     throw new Error('the fake port draws nothing: a story gives its random bytes (drawn_from)')
   },
+  schnorr_public_key_of: (private_key) => schnorr.getPublicKey(private_key),
+  schnorr_sign: (private_key, message, auxiliary) => schnorr.sign(message, private_key, auxiliary),
 }
 
 /** A call to the port, as the recorder keeps it: its name, its arguments, what it gave. */
@@ -123,6 +129,8 @@ export const recording = (
       open: kept('open', primitives.open),
       blake2b_256: kept('blake2b_256', primitives.blake2b_256),
       random_bytes: kept('random_bytes', primitives.random_bytes),
+      schnorr_public_key_of: kept('schnorr_public_key_of', primitives.schnorr_public_key_of),
+      schnorr_sign: kept('schnorr_sign', primitives.schnorr_sign),
     },
     calls: () => [...calls],
   }

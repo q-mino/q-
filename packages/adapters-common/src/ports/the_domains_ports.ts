@@ -41,6 +41,7 @@ export type TheSafesPorts = CommandPorts<{
       readonly a_content_signed_by_a_face: typeof safe.a_content_signed_by_a_face
       readonly a_sealed_content_opened_by_a_face: typeof safe.a_sealed_content_opened_by_a_face
       readonly the_key_of_a_mailbox: typeof safe.the_key_of_a_mailbox
+      readonly a_digest_signed_by_a_mailbox_key: typeof safe.a_digest_signed_by_a_mailbox_key
     }
   >
 

@@ -72,6 +72,21 @@ export const collect_secret = thirty_two_bytes()
 /** The deposit address D of a mailbox: BLAKE2b-256 of its collect secret (SEA-4). */
 export const deposit_address = thirty_two_bytes()
 
+/**
+ * The deposit address of a mailbox on Nostr (SEA-10): the x-only public key
+ * (BIP-340) of the mailbox's key on Nostr, which the safe derives from its
+ * collect secret; who deposits names it, who collects proves it (NIP-42).
+ * 32 bytes, in base64url as every value of the safe: the hexadecimal of
+ * Nostr's wire is its adapter's.
+ */
+export const nostr_deposit_address = thirty_two_bytes()
+
+/** What a mailbox's key on Nostr signs: 32 bytes the safe does not read (an event's id, NIP-42). */
+export const digest = thirty_two_bytes()
+
+/** A BIP-340 signature by a mailbox's key on Nostr: 64 bytes. */
+export const nostr_signature = sixty_four_bytes()
+
 /** A field a state does not have: in the type, `?: undefined`; in the data, absent. */
 const absent = z.undefined().optional()
 
@@ -121,7 +136,7 @@ export const face = z.discriminatedUnion('status', [face_being_made, made_face])
 /** What leaves the safe of a face: its id and its public key (SEA-6). */
 export const face_of_mine = made_face.pick({ id: true, public_key: true })
 
-/** Being drawn, its secret is being drawn; drawn, it has its R and its D (SEA-4). */
+/** Being drawn, its secret is being drawn; drawn, it has its R and its D (SEA-4), and its deposit address on Nostr (SEA-10). */
 export const mailbox_key_status = z.enum(['being_drawn', 'drawn'])
 
 /** Every field of every state of a mailbox key. Not a state: each state subtracts from it. */
@@ -130,6 +145,7 @@ const every_mailbox_key_field = z.strictObject({
   status: mailbox_key_status,
   collect_secret: collect_secret,
   deposit_address: deposit_address,
+  nostr_deposit_address: nostr_deposit_address,
 })
 
 /** A mailbox key asked for, whose collect secret the safe is drawing. */
@@ -137,11 +153,17 @@ export const mailbox_key_being_drawn = every_mailbox_key_field.extend({
   status: z.literal(mailbox_key_status.enum.being_drawn),
   collect_secret: absent,
   deposit_address: absent,
+  nostr_deposit_address: absent,
 })
 
-/** A mailbox key with its collect secret R and its deposit address D. */
+/**
+ * A mailbox key with its collect secret R, its deposit address D, and its
+ * deposit address on Nostr (SEA-10): none on a key drawn before the safe
+ * 1.1.0, whose mailbox stays on Cumino's relay (decision 4 of Nostr's stage).
+ */
 export const drawn_mailbox_key = every_mailbox_key_field.extend({
   status: z.literal(mailbox_key_status.enum.drawn),
+  nostr_deposit_address: nostr_deposit_address.optional(),
 })
 
 /** A mailbox key in the safe: its states share every field. */
@@ -156,3 +178,11 @@ export const key_shown_to_the_relay = drawn_mailbox_key.pick({
   collect_secret: true,
   deposit_address: true,
 })
+
+/**
+ * What the safe gives of a mailbox key on Nostr (SEA-10, V5): its id and its
+ * deposit address on Nostr, never R nor the key derived from it.
+ */
+export const mailbox_key_on_nostr = drawn_mailbox_key
+  .pick({ id: true, nostr_deposit_address: true })
+  .required({ nostr_deposit_address: true })

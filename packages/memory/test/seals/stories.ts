@@ -1,10 +1,12 @@
 import { describe, expect, test } from 'vitest'
+import { schnorr } from '@noble/curves/secp256k1.js'
 import * as dsl from '@q-mino/domains/seals/safe/_dsl.ts'
 import * as value from '@q-mino/domains/seals/safe/_value.ts'
 import * as id from '@q-mino/domains/seals/safe/_id.ts'
 import * as zz from '@q-mino/domains/library'
 import { a_safe, the_safe_on_a_cell, type ASafesFactory, type SafeUnderTest } from './harness.ts'
 import { bytes_all, recording } from './primitives.ts'
+import { the_rows_with_a_secret_key } from './bip340.ts'
 import type { Primitives } from '@q-mino/domains/seals/safe/_dsl.ts'
 
 // The safe's stories (`packages/domains/src/seals/README.md`, § Stories to
@@ -21,7 +23,7 @@ import type { Primitives } from '@q-mino/domains/seals/safe/_dsl.ts'
 //
 // Anna's phone; F1 and F2 her faces, as `bonds` names them; S1 and S2 the
 // seeds the world draws for them; M1 a mailbox key, R1 its collect secret;
-// C1 a content.
+// C1 a content; G1 a digest a relay on Nostr asks M1 to sign (SEA-10).
 
 /** Bytes as the safe tells them. */
 const told = dsl.base64url_of
@@ -35,6 +37,21 @@ const S2 = bytes_all(2)
 const R1 = bytes_all(3)
 const C1 = told(ascii('Anna to Bruno: the first letter'))
 const C2 = told(ascii('Anna to Bruno: another letter'))
+const G1 = told(Uint8Array.from({ length: 32 }, (_, at) => at))
+const G2 = told(Uint8Array.from({ length: 32 }, (_, at) => 255 - at))
+
+/** Bytes told in hexadecimal: BIP-340's vectors. */
+const hexadecimal = (digits: string): Uint8Array =>
+  Uint8Array.from({ length: digits.length / 2 }, (_, at) =>
+    Number.parseInt(digits.slice(2 * at, 2 * at + 2), 16),
+  )
+
+/** The bytes of "q-nostr-mailbox", the key of the HMAC of a mailbox's key on Nostr (SEA-10). */
+const the_nostr_label = ascii('q-nostr-mailbox')
+
+/** The key on Nostr of a collect secret, as SEA-10 derives it at its first counter: what no read may give. */
+const the_nostr_key_at_the_first_counter = (primitives: Primitives, collect_secret: Uint8Array) =>
+  primitives.hmac_sha512(the_nostr_label, Uint8Array.from([...collect_secret, 0])).slice(0, 32)
 
 /** The bytes of "ed25519 seed", the key of SLIP-0010's master. */
 const the_curve_s_seed_key = ascii('ed25519 seed')
@@ -174,6 +191,62 @@ export const stories_of_the_safe = (
       expect(port.calls().map((call) => [call.name, call.arguments, call.gave])).toEqual([
         ['seal_for', [bytes_all(0), dsl.bytes_of(C1)], { outcome: 'not_sealed' }],
       ])
+    })
+  })
+
+  describe(`the core of seals on Nostr, ${name}`, () => {
+    test("BIP-340's rows with a secret key hold", () => {
+      for (const row of the_rows_with_a_secret_key) {
+        const secret_key = hexadecimal(row.secret_key)
+        expect(primitives.schnorr_public_key_of(secret_key), `row ${String(row.index)}`).toEqual(
+          hexadecimal(row.public_key),
+        )
+        expect(
+          primitives.schnorr_sign(secret_key, hexadecimal(row.message), hexadecimal(row.auxiliary)),
+          `row ${String(row.index)}`,
+        ).toEqual(hexadecimal(row.signature))
+      }
+    })
+
+    test("a mailbox's key on Nostr is derived from its collect secret", () => {
+      const port = recording(primitives)
+      const N1 = dsl.the_nostr_deposit_address_of(port.primitives)(told(R1))
+      const [derived, public_key, ...more] = port.calls()
+      expect(more).toEqual([])
+      expect(derived?.name).toBe('hmac_sha512')
+      expect(derived?.arguments).toEqual([the_nostr_label, Uint8Array.from([...R1, 0])])
+      if (!(derived?.gave instanceof Uint8Array)) throw new Error('the HMAC gave no bytes')
+      expect(public_key?.name).toBe('schnorr_public_key_of')
+      expect(public_key?.arguments).toEqual([derived.gave.slice(0, 32)])
+      if (!(public_key?.gave instanceof Uint8Array)) throw new Error('the public key is no bytes')
+      expect(N1).toBe(told(public_key.gave))
+      expect(N1).toMatch(/^[A-Za-z0-9_-]{43}$/)
+      // The same R the same key, another R another; never D.
+      const of = dsl.the_nostr_deposit_address_of(primitives)
+      expect(of(told(R1))).toBe(N1)
+      expect(of(told(bytes_all(4)))).not.toBe(N1)
+      expect(dsl.the_deposit_address_of(primitives)(told(R1))).not.toBe(N1)
+    })
+
+    test("a key out of secp256k1's range is derived at the next counter", () => {
+      // The HMAC gives the group's order and above, then zero, then its own.
+      const out_of_range = [bytes_all(0xff, 64), bytes_all(0, 64)]
+      const port = recording({
+        ...primitives,
+        hmac_sha512: (key, data) => out_of_range.shift() ?? primitives.hmac_sha512(key, data),
+      })
+      const N1 = dsl.the_nostr_deposit_address_of(port.primitives)(told(R1))
+      const hmacs = port.calls().filter((call) => call.name === 'hmac_sha512')
+      expect(hmacs.map((call) => call.arguments)).toEqual(
+        [0, 1, 2].map((counter) => [the_nostr_label, Uint8Array.from([...R1, counter])]),
+      )
+      const third = primitives.hmac_sha512(the_nostr_label, Uint8Array.from([...R1, 2]))
+      expect(N1).toBe(told(primitives.schnorr_public_key_of(third.slice(0, 32))))
+      // A port that gives no key in 256 counters is no HMAC: a fault, not a key.
+      const broken = { ...primitives, hmac_sha512: () => bytes_all(0xff, 64) }
+      expect(() => dsl.the_nostr_deposit_address_of(broken)(told(R1))).toThrow(
+        /no secp256k1 key in 256 HMACs/,
+      )
     })
   })
 
@@ -331,15 +404,75 @@ export const stories_of_the_safe = (
       await safe.quiet()
       await machine.stop()
       const D1 = told(primitives.blake2b_256(R1))
-      expect(paths_of(await safe.recorded())).toEqual([
+      const N1 = dsl.the_nostr_deposit_address_of(primitives)(told(R1))
+      const recorded = await safe.recorded()
+      expect(paths_of(recorded)).toEqual([
         ['seals/safe/fact/a_mailbox_key_has_been_asked_for'],
         ['seals/safe/fact/a_mailbox_key_has_been_drawn'],
       ])
+      expect(recorded[1]?.parts[0]?.payload).toEqual({
+        drawn_mailbox_key: {
+          id: 'M1',
+          status: 'drawn',
+          collect_secret: told(R1),
+          deposit_address: D1,
+          nostr_deposit_address: N1,
+        },
+      })
       expect(entries_of(await safe.the_key_of('M1'))).toEqual([
         { id: 'M1', collect_secret: told(R1), deposit_address: D1 },
       ])
       expect(dsl.the_deposit_address_of(primitives)(told(R1))).toBe(D1)
       expect(D1).toMatch(/^[A-Za-z0-9_-]{43}$/)
+    })
+
+    test('a mailbox key on Nostr signs a digest', async () => {
+      const safe = await a_safe(primitives, {}, storage)
+      await safe.draws_a_mailbox_key('M1', { operation: 'a-mailbox-for-the-bond-with-bruno' })
+      expect(entries_of(await safe.signs_a_digest('M1', G1))).toEqual([])
+      safe.will_draw(R1)
+      const machine = safe.the_machine_runs()
+      await safe.quiet()
+      await machine.stop()
+      const recorded = await safe.recorded()
+      const N1 = dsl.the_nostr_deposit_address_of(primitives)(told(R1))
+      const k1 = the_nostr_key_at_the_first_counter(primitives, R1)
+      const [signed, ...more] = entries_of(await safe.signs_a_digest('M1', G1))
+      expect(more).toEqual([])
+      expect(signed).toEqual({
+        id: 'M1',
+        nostr_deposit_address: N1,
+        signature: told(primitives.schnorr_sign(k1, dsl.bytes_of(G1), new Uint8Array(32))),
+      })
+      if (signed === undefined) throw new Error('M1 signed nothing')
+      // The signature holds for the deposit address on Nostr, by noble's verifier.
+      const address = dsl.bytes_of(signed.nostr_deposit_address)
+      expect(schnorr.verify(dsl.bytes_of(signed.signature), dsl.bytes_of(G1), address)).toBe(true)
+      expect(schnorr.verify(dsl.bytes_of(signed.signature), dsl.bytes_of(G2), address)).toBe(false)
+      // A function of the key and the digest: the same digest, the same signature.
+      expect(entries_of(await safe.signs_a_digest('M1', G1))).toEqual([signed])
+      // Nothing is recorded by the read; a key never asked for signs nothing.
+      expect(await safe.recorded()).toEqual(recorded)
+      expect(entries_of(await safe.signs_a_digest('M2', G1))).toEqual([])
+    })
+
+    test('a mailbox key drawn before Nostr signs nothing on Nostr', async () => {
+      const safe = await a_safe(primitives, {}, storage)
+      await safe.draws_a_mailbox_key('M1', { operation: 'a-mailbox-for-the-bond-with-bruno' })
+      const D1 = told(primitives.blake2b_256(R1))
+      // The return as the machine gave it before the safe 1.1.0: R and D only.
+      expect(
+        last_of(
+          await safe.keeps_a_mailbox_key(
+            { mailbox_key_id: 'M1', collect_secret: told(R1), deposit_address: D1 },
+            { operation: 'a-return-of-1.0.0' },
+          ),
+        ),
+      ).toMatchObject({ outcome: 'applied' })
+      expect(entries_of(await safe.the_key_of('M1'))).toEqual([
+        { id: 'M1', collect_secret: told(R1), deposit_address: D1 },
+      ])
+      expect(entries_of(await safe.signs_a_digest('M1', G1))).toEqual([])
     })
 
     test('a content signed by a face holds for its public key', async () => {
@@ -400,15 +533,26 @@ export const stories_of_the_safe = (
 
     test('no read of the safe gives a secret', async () => {
       const safe = await with_F1(primitives, storage)
+      safe.will_draw(R1)
+      await safe.draws_a_mailbox_key('M1', { operation: 'a-mailbox-for-the-bond-with-bruno' })
+      const machine = safe.the_machine_runs()
+      await safe.quiet()
+      await machine.stop()
       const F1 = dsl.the_face_at(primitives)(told(S1), 0)
       // By the fields their queries declare: a face's id and public key, and
-      // the calculation; a mailbox key's id, R and D (V5).
-      // (`value.face_of_mine` for the two reads of a face, `value.key_shown_to_the_relay`).
+      // the calculation; a mailbox key's id, R and D (V5); a mailbox key's id
+      // and its deposit address on Nostr, and the calculation (SEA-10).
+      // (`value.face_of_mine` for the two reads of a face, `value.key_shown_to_the_relay`,
+      // `value.mailbox_key_on_nostr`).
       expect(Object.keys(value.face_of_mine.shape).toSorted()).toEqual(['id', 'public_key'])
       expect(Object.keys(value.key_shown_to_the_relay.shape).toSorted()).toEqual([
         'collect_secret',
         'deposit_address',
         'id',
+      ])
+      expect(Object.keys(value.mailbox_key_on_nostr.shape).toSorted()).toEqual([
+        'id',
+        'nostr_deposit_address',
       ])
       // By what the reads give.
       const secrets = [F1.private_key, F1.chain_code, told(S1)]
@@ -423,8 +567,23 @@ export const stories_of_the_safe = (
         for (const secret of secrets) expect(JSON.stringify(entry)).not.toContain(secret)
         expect(JSON.stringify(entry)).not.toMatch(/index|seed|private|chain/)
       }
+      // Neither R nor the key on Nostr derived from it leaves with a digest signed (V5, SEA-10).
+      const signed_on_nostr = entries_of(await safe.signs_a_digest('M1', G1))
+      expect(signed_on_nostr).toHaveLength(1)
+      for (const entry of signed_on_nostr) {
+        expect(Object.keys(entry).filter((key) => key !== 'signature')).toEqual([
+          'id',
+          'nostr_deposit_address',
+        ])
+        for (const secret of [told(R1), told(the_nostr_key_at_the_first_counter(primitives, R1))])
+          expect(JSON.stringify(entry)).not.toContain(secret)
+        expect(JSON.stringify(entry)).not.toMatch(/collect|secret|private/)
+      }
       // What is invalid is not taken.
       expect(await safe.signs('F1', 'not base64url!')).toEqual([
+        { event: 'invalid_request', reason: 'input_not_in_schema' },
+      ])
+      expect(await safe.signs_a_digest('M1', told(bytes_all(7, 31)))).toEqual([
         { event: 'invalid_request', reason: 'input_not_in_schema' },
       ])
       const thirty_one = told(Uint8Array.from({ length: 31 }, () => 7))

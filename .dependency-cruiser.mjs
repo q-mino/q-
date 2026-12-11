@@ -227,6 +227,16 @@ export default {
       to: { path: '^packages/generator/' },
     },
     {
+      name: 'secp256k1-and-nostr-in-the-adapters',
+      comment:
+        "noble's curves and nostr-tools are imported by the adapters only, and by the tests (SEA-10; decision 2 of Nostr's stage, A, 11 Dec 2026): the domains reach a curve only through the primitives port and know no Nostr; a configurator composes the adapters.",
+      severity: 'error',
+      from: {
+        pathNot: ['^packages/adapters-[^/]+/', '^packages/(?:extensions/)?[^/]+/test/'],
+      },
+      to: { path: '(?:^|/node_modules/)(?:@noble/|nostr-tools(?:/|$))' },
+    },
+    {
       name: 'adapters-do-not-import-configurators',
       severity: 'error',
       from: { path: '^packages/adapters-' },

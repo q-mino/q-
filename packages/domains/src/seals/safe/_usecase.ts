@@ -54,3 +54,10 @@ export const a_sealed_content_opened_by_a_face = usecase.a_sealed_content_opened
  * @see {@link usecase.the_key_of_a_mailbox}
  */
 export const the_key_of_a_mailbox = usecase.the_key_of_a_mailbox
+
+/**
+ * A digest signed by the key on Nostr of a mailbox of the node's, for a Nostr relay.
+ *
+ * @see {@link usecase.a_digest_signed_by_a_mailbox_key}
+ */
+export const a_digest_signed_by_a_mailbox_key = usecase.a_digest_signed_by_a_mailbox_key
