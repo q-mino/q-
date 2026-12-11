@@ -4,4 +4,4 @@ import { version } from './_scope_version.ts'
 // written at (DOM-10). No major has passed: no folder of one.
 
 /** The address book, as the node has kept its faces and bonds since stage 1. */
-export const address_book = version('1.0.0')
+export const address_book = version('1.1.0')

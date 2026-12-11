@@ -96,7 +96,8 @@ export interface AFaceAtMyMailbox {
 /**
  * The bond a response goes on (F7, PST-9): kept, with my face that signs
  * (the safe's face id, its key) and theirs with the mailbox they declared
- * (its D, its relays); or none, and the request gets no response.
+ * (its D, its relays, its deposit address on Nostr with a relay of Nostr's,
+ * BND-4); or none, and the request gets no response.
  */
 export type ABondToAnswerOn =
   | {
@@ -104,7 +105,7 @@ export type ABondToAnswerOn =
       readonly from: { readonly face_id: string; readonly key: string }
       readonly to: {
         readonly key: string
-        readonly mailbox: { readonly deposit_address: string; readonly relays: readonly string[] }
+        readonly mailbox: post_value.mailbox
       }
     }
   | { readonly bond: 'none' }
@@ -422,6 +423,7 @@ export const the_kernels_entry = (
       operation: the_operation_of_a_deposit(machine)(identity, their_mailbox.deposit_address),
       deposit_address: their_mailbox.deposit_address,
       relays: [...their_mailbox.relays],
+      nostr_deposit_address: their_mailbox.nostr_deposit_address,
       envelope: sealed.envelope,
     })
     switch (deposited.outcome) {

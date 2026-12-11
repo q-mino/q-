@@ -75,9 +75,31 @@ export const face_of_mine = value.face_of_mine
 export type face_of_mine = z.output<typeof face_of_mine>
 
 /**
- * The address of a relay, where a mailbox is deposited on and collected
- * from: an `https` URL, as a ticket carries it (BND-4). The peer's is its
- * claim (F2).
+ * A relay of Cumino's, where a mailbox is deposited on and collected from
+ * over the relay's HTTP interface (MBX-9), by its D: its `https` URL,
+ * written as every ticket has written it since stage 1, so that a phone not
+ * updated reads every ticket that declares no other relay (BND-4). The
+ * peer's is its claim (F2).
+ *
+ * @see {@link value.a_cumino_relay}
+ */
+export const a_cumino_relay = value.a_cumino_relay
+export type a_cumino_relay = z.output<typeof a_cumino_relay>
+
+/**
+ * A relay of Nostr's (NIP-01), run by others, where a mailbox is deposited
+ * on and collected from by its deposit address on Nostr (SEA-10): its `wss`
+ * URL, under the case's name. The peer's is its claim (F2).
+ *
+ * @see {@link value.a_nostr_relay}
+ */
+export const a_nostr_relay = value.a_nostr_relay
+export type a_nostr_relay = z.output<typeof a_nostr_relay>
+
+/**
+ * The address of a relay (BND-4), an ADT: a relay of Cumino's, its URL as
+ * it was always written; or a relay of Nostr's, by its case. Another kind
+ * of relay is another case. [Q, C, 11 Dec 2026]
  *
  * @see {@link value.relay_address}
  */
@@ -85,9 +107,9 @@ export const relay_address = value.relay_address
 export type relay_address = z.output<typeof relay_address>
 
 /**
- * The relays of a mailbox: a list, of one relay in stage 1 (§ Stage 1 of the
- * plan). Preferred relays of a face, overridden per bond, come later, and
- * widen the list.
+ * The relays of a mailbox (BND-4): one to four, deposited on and collected
+ * from each, so that a relay that falls silent does not stop a letter.
+ * Preferred relays of a face, overridden per bond, come later.
  *
  * @see {@link value.relays}
  */
@@ -101,6 +123,16 @@ export type relays = z.output<typeof relays>
  */
 export const deposit_address = value.deposit_address
 export type deposit_address = z.output<typeof deposit_address>
+
+/**
+ * A deposit address on Nostr (SEA-10): the x-only public key of the
+ * mailbox's key on Nostr, 32 bytes in base64url, 43 characters, as the safe
+ * gives it. A key on Nostr is 32 bytes whatever node draws it (BIP-340).
+ *
+ * @see {@link value.nostr_deposit_address}
+ */
+export const nostr_deposit_address = value.nostr_deposit_address
+export type nostr_deposit_address = z.output<typeof nostr_deposit_address>
 
 /**
  * Their face, in a bond: its key, which signs their letters and which mine are sealed for, and the name it is introduced as.
@@ -121,7 +153,8 @@ export type their_mailbox = z.output<typeof their_mailbox>
 /**
  * My mailbox, in a bond: the one they deposit on for me, one for each bond
  * (BND-4), its key in the safe filed under the bond's id (BND-2, BND-7): its
- * D and its relays, which I declared to them in my ticket.
+ * D, its relays and its deposit address on Nostr, which I declared to them
+ * in my ticket.
  *
  * @see {@link value.my_mailbox}
  */
@@ -129,7 +162,7 @@ export const my_mailbox = value.my_mailbox
 export type my_mailbox = z.output<typeof my_mailbox>
 
 /**
- * My mailbox while the safe draws its key (BND-8): its relays, its D still to come.
+ * My mailbox while the safe draws its key (BND-8): its relays, its D and its deposit address on Nostr still to come.
  *
  * @see {@link value.my_mailbox_being_drawn}
  */
@@ -151,8 +184,9 @@ export type ticket_secret = z.output<typeof ticket_secret>
 /**
  * A ticket as its holder shows it, in a QR or after `#` in a link (BND-8):
  * the face, by its key and the name it is introduced as; the mailbox of the
- * bond to be, its D and its relays; the secret; until when it holds. Theirs,
- * when I open it: their claims (F2), which my node keeps as they are.
+ * bond to be, its D, its relays and, with a relay of Nostr's, its deposit
+ * address on Nostr; the secret; until when it holds. Theirs, when I open
+ * it: their claims (F2), which my node keeps as they are.
  *
  * @see {@link value.their_ticket}
  */

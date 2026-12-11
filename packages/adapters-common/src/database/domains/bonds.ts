@@ -34,6 +34,7 @@ import {
   the_ticket_is_being_prepared,
   the_ticket_is_ready,
   their_introduction_is_declared_within_the_window_of_a_crossing_of,
+  my_mailbox_drawn,
 } from '@q-mino/domains/bonds/address_book/_dsl.ts'
 import {
   a_bond,
@@ -397,11 +398,12 @@ const bonds_writes: zz.FactWrites<zz.FactsIn<typeof address_book_fact>, Write> =
     with_the_face(made_face.id, made_face),
   'bonds/address_book/fact/a_ticket_has_been_asked_for': ({ ticket_being_prepared }) =>
     a_new(a_bond_s_key(ticket_being_prepared.id), ticket_being_prepared),
-  // Not a pick (BND-8): the D of the ticket's mailbox beside its relays, and the ticket ready.
-  'bonds/address_book/fact/a_ticket_has_been_prepared': ({ bond_id, deposit_address }) =>
+  // Not a pick (BND-8): the D of the ticket's mailbox beside its relays, its deposit address on
+  // Nostr if a relay is Nostr's (BND-4), and the ticket ready.
+  'bonds/address_book/fact/a_ticket_has_been_prepared': ({ bond_id, ...drawn }) =>
     the_bond_after(bond_id, (before) => ({
       status: 'ticket_ready',
-      my_mailbox: { relays: before.my_mailbox.relays, deposit_address },
+      my_mailbox: my_mailbox_drawn(before.my_mailbox, drawn),
     })),
   'bonds/address_book/fact/a_mailbox_has_come_for_an_expired_ticket': () => nothing,
   'bonds/address_book/fact/a_ticket_has_expired': ({ expired_ticket }) =>

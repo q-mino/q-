@@ -19,6 +19,7 @@ import { holder } from '@q-mino/domains/desk/holder/_version.ts'
 import * as zz from '@q-mino/domains/library'
 import { deposit_id } from '@q-mino/domains/mailbox/deposits/_id.ts'
 import type { Deposited, MailboxPort } from '@q-mino/domains/post/_dsl.ts'
+import type * as post_value from '@q-mino/domains/post/_value.ts'
 import * as z from 'zod'
 
 /** The parts of an answer the client reads: its status and its body, a stream of bytes. */
@@ -289,18 +290,25 @@ export const the_relay_s_http_transports = (
     return { outcome: 'refused', why: last ?? 'no_event' }
   }
 
-  /** The relay a mailbox is deposited on and collected at: its first, one in stage 1 (BND-4). */
-  const the_relay_of = (relays: readonly string[], deposit_address: string): string => {
-    const [relay] = relays
-    if (relay === undefined) throw new Error(`the mailbox at ${deposit_address} has no relay`)
-    return relay
-  }
+  /**
+   * The relay of Cumino's a mailbox is deposited on and collected at over
+   * HTTP: the first of its relays that is Cumino's (BND-4), or none, for a
+   * mailbox on relays of Nostr's alone, which this client does not reach.
+   * [Q, C, 11 Dec 2026]
+   */
+  const the_cumino_relay_of = (relays: readonly post_value.relay_address[]): string | undefined =>
+    relays.find((relay) => typeof relay === 'string')
 
   const mailbox: MailboxPort = {
     deposit: async (deposit) => {
+      if (deposit.relays.length === 0)
+        throw new Error(`the mailbox at ${deposit.deposit_address} has no relay`)
+      const relay = the_cumino_relay_of(deposit.relays)
+      // A mailbox on relays of Nostr's alone: not reached over HTTP, and tried again (PST-6).
+      if (relay === undefined) return { outcome: 'unreachable' }
       const exchange = await posted(
         'a_deposit',
-        the_relay_of(deposit.relays, deposit.deposit_address),
+        relay,
         the_paths_of_the_relay.deposit,
         {
           version: depositor[zz.$Version],
@@ -335,9 +343,11 @@ export const the_relay_s_http_transports = (
 
   const collect: ACollect = async (mailbox_to_collect) => {
     const at = mailbox_to_collect.deposit_address
+    const relay = the_cumino_relay_of(mailbox_to_collect.relays)
+    if (relay === undefined) throw new Error(`the mailbox at ${at} has no relay of Cumino's`)
     const exchange = await posted(
       'a_collect',
-      the_relay_of(mailbox_to_collect.relays, at),
+      relay,
       the_paths_of_the_relay.collect,
       { version: holder[zz.$Version], input: { deposit_address: at } },
       { Authorization: `Bearer ${mailbox_to_collect.collect_secret}` },

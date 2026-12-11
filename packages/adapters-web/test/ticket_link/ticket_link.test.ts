@@ -6,7 +6,7 @@ import {
   the_ticket_in_a_link,
 } from '../../src/index.ts'
 import { base64url_of } from '../../src/base64url/index.ts'
-import { a_ticket, lucas_ticket, the_page } from '../fixtures.ts'
+import { a_ticket, lucas_ticket, lucas_ticket_on_nostr, the_page } from '../fixtures.ts'
 
 // The ticket's link (WEB-1): the phone's page with the ticket after `#`, the
 // ticket's JSON in base64url; read back, the ticket in its form, none, or a
@@ -18,6 +18,48 @@ const link_of = the_link_of_a_ticket(the_page)
 const a_link_carrying = (bytes: Uint8Array) =>
   `${the_page}#${the_mark_of_a_ticket}${base64url_of(bytes)}`
 const json = (value: unknown) => new TextEncoder().encode(JSON.stringify(value))
+
+/** Luca's link as a phone of `acceptance` at 187afec writes it, before relays of Nostr's (recorded from its `the_link_of_a_ticket`). */
+const lucas_link_before_nostr =
+  'https://cumino.example/#ticket=eyJrZXkiOiJBQUVDQXdRRkJnY0lDUW9MREEwT0R4QVJFaE1VRlJZWEdCa2FHeHdkSGg4IiwiaW50cm9kdWNlZF9hcyI6Ikx1Y2EiLCJtYWlsYm94Ijp7ImRlcG9zaXRfYWRkcmVzcyI6Il9fNzlfUHY2LWZqMzl2WDA4X0x4OE9fdTdlenI2dW5vNS1ibDVPUGk0ZUEiLCJyZWxheXMiOlsiaHR0cHM6Ly9yZWxheS5jdW1pbm8uZXhhbXBsZSJdfSwic2VjcmV0IjoiQUFNR0NRd1BFaFVZR3g0aEpDY3FMVEF6TmprOFAwSkZTRXRPVVZSWFdsMWdZMlpwYkc5eWRYaDdmb0dFaDRxTmtKT1dtWnlmb3FXb3E2Nnh0TGU2dlEifQ'
+
+describe("the ticket's link, relays of Nostr's (BND-4, WEB-1)", () => {
+  test("a link written before relays of Nostr's is read as it was", () => {
+    expect(the_ticket_in_a_link(lucas_link_before_nostr)).toEqual({
+      carries: 'a_ticket',
+      ticket: lucas_ticket,
+    })
+  })
+
+  test("a ticket on Cumino's relay alone is written as before, byte for byte: a phone not updated reads it", () => {
+    expect(link_of(lucas_ticket)).toBe(lucas_link_before_nostr)
+  })
+
+  test("a ticket on relays of Nostr's carries them and its deposit address on Nostr, and comes back", () => {
+    expect(the_ticket_in_a_link(link_of(lucas_ticket_on_nostr))).toEqual({
+      carries: 'a_ticket',
+      ticket: lucas_ticket_on_nostr,
+    })
+  })
+
+  test("a mailbox whose relays of Nostr's and deposit address on Nostr do not go together is out of its form", () => {
+    const { nostr_deposit_address, ...without } = lucas_ticket_on_nostr.mailbox
+    for (const mailbox of [
+      without,
+      { ...lucas_ticket.mailbox, nostr_deposit_address },
+      { ...lucas_ticket.mailbox, relays: ['wss://nos.lol'] },
+      {
+        ...without,
+        relays: [{ a_nostr_relay: { address: 'wss://nos.lol' } }],
+        nostr_deposit_address: 'AA',
+      },
+    ]) {
+      expect(the_ticket_in_a_link(a_link_carrying(json({ ...lucas_ticket, mailbox })))).toEqual({
+        carries: 'a_ticket_out_of_its_form',
+      })
+    }
+  })
+})
 
 describe("the ticket's link", () => {
   test('gives back the ticket it carries, whatever its name', () => {

@@ -70,6 +70,7 @@ export interface MailboxPort {
     readonly operation: value.identity
     readonly deposit_address: value.deposit_address
     readonly relays: value.relays
+    readonly nostr_deposit_address?: value.nostr_deposit_address | undefined
     readonly envelope: value.some_bytes
   }) => Promise<Deposited>
 }

@@ -62,24 +62,77 @@ export const face_of_mine = made_face.pick({
 })
 
 /**
- * The address of a relay, where a mailbox is deposited on and collected
- * from: an `https` URL, as a ticket carries it (BND-4). The peer's is its
- * claim (F2).
+ * A relay of Cumino's, where a mailbox is deposited on and collected from
+ * over the relay's HTTP interface (MBX-9), by its D: its `https` URL,
+ * written as every ticket has written it since stage 1, so that a phone not
+ * updated reads every ticket that declares no other relay (BND-4). The
+ * peer's is its claim (F2).
  */
-export const relay_address = z.url({ protocol: /^https$/ }).max(2048)
+export const a_cumino_relay = z.url({ protocol: /^https$/ }).max(2048)
 
 /**
- * The relays of a mailbox: a list, of one relay in stage 1 (§ Stage 1 of the
- * plan). Preferred relays of a face, overridden per bond, come later, and
- * widen the list.
+ * A relay of Nostr's (NIP-01), run by others, where a mailbox is deposited
+ * on and collected from by its deposit address on Nostr (SEA-10): its `wss`
+ * URL, under the case's name. The peer's is its claim (F2).
  */
-export const relays = z.array(relay_address).min(1).max(1)
+export const a_nostr_relay = z.strictObject({
+  a_nostr_relay: z.strictObject({
+    address: z.url({ protocol: /^wss$/ }).max(2048),
+  }),
+})
+
+/**
+ * The address of a relay (BND-4), an ADT: a relay of Cumino's, its URL as
+ * it was always written; or a relay of Nostr's, by its case. Another kind
+ * of relay is another case. [Q, C, 11 Dec 2026]
+ */
+export const relay_address = z.union([a_cumino_relay, a_nostr_relay])
+
+/**
+ * The relays of a mailbox (BND-4): one to four, deposited on and collected
+ * from each, so that a relay that falls silent does not stop a letter.
+ * Preferred relays of a face, overridden per bond, come later.
+ */
+export const relays = z.array(relay_address).min(1).max(4)
 
 /** A deposit address D, in the relay's form (MBX-1): base64url, at most 128 characters. */
 export const deposit_address = z
   .string()
   .regex(/^[A-Za-z0-9_-]+$/)
   .max(128)
+
+/**
+ * A deposit address on Nostr (SEA-10): the x-only public key of the
+ * mailbox's key on Nostr, 32 bytes in base64url, 43 characters, as the safe
+ * gives it. A key on Nostr is 32 bytes whatever node draws it (BIP-340).
+ */
+export const nostr_deposit_address = z.string().regex(/^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$/)
+
+/** Whether a mailbox's relays and its deposit address on Nostr go together: the address if and only if a relay is Nostr's (BND-4). */
+const on_nostr_as_its_relays_say = (mailbox: {
+  readonly relays: readonly z.output<typeof relay_address>[]
+  readonly nostr_deposit_address?: string | undefined
+}): boolean =>
+  mailbox.relays.some((relay) => typeof relay !== 'string') ===
+  (mailbox.nostr_deposit_address !== undefined)
+
+/** The message of a mailbox whose relays and deposit address on Nostr do not go together. */
+const not_on_nostr_as_its_relays_say =
+  "a deposit address on Nostr if and only if a relay is Nostr's"
+
+/**
+ * A mailbox as a bond keeps it and a ticket declares it (BND-4): its D, its
+ * relays, and its deposit address on Nostr if and only if a relay of it is
+ * Nostr's, so that a ticket on Cumino's relay alone stays as it was.
+ */
+const a_mailbox = () =>
+  z
+    .strictObject({
+      deposit_address: deposit_address,
+      relays: relays,
+      nostr_deposit_address: nostr_deposit_address.optional(),
+    })
+    .refine(on_nostr_as_its_relays_say, not_on_nostr_as_its_relays_say)
 
 /** Their face, in a bond: its key, which signs their letters and which mine are sealed for, and the name it is introduced as. */
 export const their_face = z.strictObject({
@@ -88,23 +141,18 @@ export const their_face = z.strictObject({
 })
 
 /** Their mailbox, in a bond: where my node deposits for them, as they declared it at the introduction (BND-4). */
-export const their_mailbox = z.strictObject({
-  deposit_address: deposit_address,
-  relays: relays,
-})
+export const their_mailbox = a_mailbox()
 
 /**
  * My mailbox, in a bond: the one they deposit on for me, one for each bond
  * (BND-4), its key in the safe filed under the bond's id (BND-2, BND-7): its
- * D and its relays, which I declared to them in my ticket.
+ * D, its relays and its deposit address on Nostr, which I declared to them
+ * in my ticket.
  */
-export const my_mailbox = z.strictObject({
-  deposit_address: deposit_address,
-  relays: relays,
-})
+export const my_mailbox = a_mailbox()
 
-/** My mailbox while the safe draws its key (BND-8): its relays, its D still to come. */
-export const my_mailbox_being_drawn = my_mailbox.pick({ relays: true })
+/** My mailbox while the safe draws its key (BND-8): its relays, its D and its deposit address on Nostr still to come. */
+export const my_mailbox_being_drawn = z.strictObject({ relays: relays })
 
 /**
  * The secret of a ticket (BND-9): my face's signature over the ticket's
@@ -118,16 +166,14 @@ export const ticket_secret = z.string().regex(/^[A-Za-z0-9_-]{85}[AQgw]$/)
 /**
  * A ticket as its holder shows it, in a QR or after `#` in a link (BND-8):
  * the face, by its key and the name it is introduced as; the mailbox of the
- * bond to be, its D and its relays; the secret; until when it holds. Theirs,
- * when I open it: their claims (F2), which my node keeps as they are.
+ * bond to be, its D, its relays and, with a relay of Nostr's, its deposit
+ * address on Nostr; the secret; until when it holds. Theirs, when I open
+ * it: their claims (F2), which my node keeps as they are.
  */
 export const their_ticket = z.strictObject({
   key: face_key,
   introduced_as: face_name,
-  mailbox: z.strictObject({
-    deposit_address: deposit_address,
-    relays: relays,
-  }),
+  mailbox: a_mailbox(),
   secret: ticket_secret,
 })
 

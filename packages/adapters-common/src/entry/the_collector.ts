@@ -1,4 +1,5 @@
 import * as zz from '@q-mino/domains/library'
+import type * as address_book_value from '@q-mino/domains/bonds/address_book/_value.ts'
 import type { AnEnvelopeCollected } from './the_kernels_entry.ts'
 
 // The collector (DOM-17, BND-11, SEA-4, PER-25; step 17): one pass over the
@@ -27,7 +28,7 @@ const the_entries_of = async <entry>(events: ARead<entry>): Promise<readonly ent
 export interface AMailboxToCollect {
   readonly deposit_address: string
   readonly collect_secret: string
-  readonly relays: readonly string[]
+  readonly relays: readonly address_book_value.relay_address[]
 }
 
 /** A deposit at a mailbox, as the relay keeps it: its id at the relay, the envelope's text. */
@@ -57,7 +58,10 @@ export interface TheCollectorsWiring {
       input: Readonly<Record<string, never>>,
     ) => ARead<{
       readonly id: string
-      readonly my_mailbox: { readonly deposit_address: string; readonly relays: readonly string[] }
+      readonly my_mailbox: {
+        readonly deposit_address: string
+        readonly relays: readonly address_book_value.relay_address[]
+      }
     }>
   }
   readonly safe: {

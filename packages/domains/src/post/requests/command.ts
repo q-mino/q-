@@ -59,6 +59,7 @@ export const send_a_request = command({
       face_id: input.from.face_id,
       their_key: input.to.key,
       relays: input.to.mailbox.relays,
+      nostr_deposit_address: input.to.mailbox.nostr_deposit_address,
     }
     return {
       the_request_is_new_so_it_is_sent: [

@@ -20,6 +20,7 @@ import {
   the_kernels_offer,
   the_manifest_to_accept,
 } from '@q-mino/adapters-common'
+import type * as address_book_value from '@q-mino/domains/bonds/address_book/_value.ts'
 import * as zz from '@q-mino/domains/library'
 import { majors as activations_majors } from '@q-mino/domains/extensions/activations/_majors.ts'
 import { registry as activations_registry } from '@q-mino/domains/extensions/activations/_registry.ts'
@@ -131,7 +132,11 @@ export interface ABond {
   readonly name: string
   readonly their_face?: {
     readonly key: string
-    readonly mailbox: { readonly deposit_address: string; readonly relays: readonly string[] }
+    readonly mailbox: {
+      readonly deposit_address: string
+      readonly relays: readonly address_book_value.relay_address[]
+      readonly nostr_deposit_address?: string | undefined
+    }
   }
 }
 

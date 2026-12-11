@@ -94,6 +94,7 @@ export const open_their_ticket = command_use_case_over({
       mailbox: {
         deposit_address: input.their_ticket.mailbox.deposit_address,
         relays: input.their_ticket.mailbox.relays,
+        nostr_deposit_address: input.their_ticket.mailbox.nostr_deposit_address,
       },
       secret: input.their_ticket.secret,
     },

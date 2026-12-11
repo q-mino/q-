@@ -24,6 +24,7 @@
 // storage takes to run its course (`quiet`).
 
 import * as zz from '@q-mino/domains/library'
+import type * as address_book_value from '@q-mino/domains/bonds/address_book/_value.ts'
 import { majors as safe_majors } from '@q-mino/domains/seals/safe/_majors.ts'
 import { registry as safe_registry } from '@q-mino/domains/seals/safe/_registry.ts'
 import {
@@ -470,7 +471,11 @@ export const a_phone = async (
     readonly answers: string
     readonly to: {
       readonly key: string
-      readonly mailbox: { readonly deposit_address: string; readonly relays: readonly string[] }
+      readonly mailbox: {
+        readonly deposit_address: string
+        readonly relays: readonly address_book_value.relay_address[]
+        readonly nostr_deposit_address?: string | undefined
+      }
     }
     readonly event: unknown
   }): Promise<Deposited | 'not_sealed'> => {

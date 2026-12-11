@@ -15,14 +15,16 @@ export const waiting_time = z.number().int().min(1).max(604_800)
 /**
  * A letter to deposit (PST-6): the letter, the face of the node's user that
  * signs it, the key of the face it is sealed for, and the relays of the
- * mailbox it is for. All a deposit needs, since a creator reads no state:
- * the same letter every time it is sent.
+ * mailbox it is for, with its deposit address on Nostr if a relay of it is
+ * Nostr's (BND-4). All a deposit needs, since a creator reads no state: the
+ * same letter every time it is sent.
  */
 export const deposit = z.strictObject({
   letter: _post.value.request,
   face_id: safe.id.face_id,
   their_key: _post.value.face_key,
   relays: _post.value.relays,
+  nostr_deposit_address: _post.value.nostr_deposit_address.optional(),
 })
 
 /**

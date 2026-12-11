@@ -1,7 +1,7 @@
 {
   "domain": "persona/self",
   "major": 1,
-  "version": "1.0.0",
+  "version": "1.1.0",
   "paths": {
     "persona/self/value/face_name": {
       "kind": "value",
@@ -57,12 +57,73 @@
         }
       }
     },
-    "persona/self/value/relay_address": {
+    "persona/self/value/a_cumino_relay": {
       "kind": "value",
       "shapes": {
         "schema": {
           "direction": "carried",
           "schema": { "type": "string", "maxLength": 2048, "format": "uri", "x-lossy": ["url"] }
+        }
+      }
+    },
+    "persona/self/value/a_nostr_relay": {
+      "kind": "value",
+      "shapes": {
+        "schema": {
+          "direction": "carried",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "a_nostr_relay": {
+                "type": "object",
+                "properties": {
+                  "address": {
+                    "type": "string",
+                    "maxLength": 2048,
+                    "format": "uri",
+                    "x-lossy": ["url"]
+                  }
+                },
+                "required": ["address"],
+                "additionalProperties": false
+              }
+            },
+            "required": ["a_nostr_relay"],
+            "additionalProperties": false
+          }
+        }
+      }
+    },
+    "persona/self/value/relay_address": {
+      "kind": "value",
+      "shapes": {
+        "schema": {
+          "direction": "carried",
+          "schema": {
+            "anyOf": [
+              { "type": "string", "maxLength": 2048, "format": "uri", "x-lossy": ["url"] },
+              {
+                "type": "object",
+                "properties": {
+                  "a_nostr_relay": {
+                    "type": "object",
+                    "properties": {
+                      "address": {
+                        "type": "string",
+                        "maxLength": 2048,
+                        "format": "uri",
+                        "x-lossy": ["url"]
+                      }
+                    },
+                    "required": ["address"],
+                    "additionalProperties": false
+                  }
+                },
+                "required": ["a_nostr_relay"],
+                "additionalProperties": false
+              }
+            ]
+          }
         }
       }
     },
@@ -73,9 +134,33 @@
           "direction": "carried",
           "schema": {
             "minItems": 1,
-            "maxItems": 1,
+            "maxItems": 4,
             "type": "array",
-            "items": { "type": "string", "maxLength": 2048, "format": "uri", "x-lossy": ["url"] }
+            "items": {
+              "anyOf": [
+                { "type": "string", "maxLength": 2048, "format": "uri", "x-lossy": ["url"] },
+                {
+                  "type": "object",
+                  "properties": {
+                    "a_nostr_relay": {
+                      "type": "object",
+                      "properties": {
+                        "address": {
+                          "type": "string",
+                          "maxLength": 2048,
+                          "format": "uri",
+                          "x-lossy": ["url"]
+                        }
+                      },
+                      "required": ["address"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["a_nostr_relay"],
+                  "additionalProperties": false
+                }
+              ]
+            }
           }
         }
       }
@@ -86,6 +171,15 @@
         "schema": {
           "direction": "carried",
           "schema": { "type": "string", "maxLength": 128, "pattern": "^[A-Za-z0-9_-]+$" }
+        }
+      }
+    },
+    "persona/self/value/nostr_deposit_address": {
+      "kind": "value",
+      "shapes": {
+        "schema": {
+          "direction": "carried",
+          "schema": { "type": "string", "pattern": "^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$" }
         }
       }
     },
@@ -104,18 +198,42 @@
               },
               "relays": {
                 "minItems": 1,
-                "maxItems": 1,
+                "maxItems": 4,
                 "type": "array",
                 "items": {
-                  "type": "string",
-                  "maxLength": 2048,
-                  "format": "uri",
-                  "x-lossy": ["url"]
+                  "anyOf": [
+                    { "type": "string", "maxLength": 2048, "format": "uri", "x-lossy": ["url"] },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "a_nostr_relay": {
+                          "type": "object",
+                          "properties": {
+                            "address": {
+                              "type": "string",
+                              "maxLength": 2048,
+                              "format": "uri",
+                              "x-lossy": ["url"]
+                            }
+                          },
+                          "required": ["address"],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": ["a_nostr_relay"],
+                      "additionalProperties": false
+                    }
+                  ]
                 }
+              },
+              "nostr_deposit_address": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$"
               }
             },
             "required": ["deposit_address", "relays"],
-            "additionalProperties": false
+            "additionalProperties": false,
+            "x-refined": true
           }
         }
       }
@@ -149,18 +267,47 @@
                   },
                   "relays": {
                     "minItems": 1,
-                    "maxItems": 1,
+                    "maxItems": 4,
                     "type": "array",
                     "items": {
-                      "type": "string",
-                      "maxLength": 2048,
-                      "format": "uri",
-                      "x-lossy": ["url"]
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "maxLength": 2048,
+                          "format": "uri",
+                          "x-lossy": ["url"]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "a_nostr_relay": {
+                              "type": "object",
+                              "properties": {
+                                "address": {
+                                  "type": "string",
+                                  "maxLength": 2048,
+                                  "format": "uri",
+                                  "x-lossy": ["url"]
+                                }
+                              },
+                              "required": ["address"],
+                              "additionalProperties": false
+                            }
+                          },
+                          "required": ["a_nostr_relay"],
+                          "additionalProperties": false
+                        }
+                      ]
                     }
+                  },
+                  "nostr_deposit_address": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$"
                   }
                 },
                 "required": ["deposit_address", "relays"],
-                "additionalProperties": false
+                "additionalProperties": false,
+                "x-refined": true
               },
               "secret": { "type": "string", "pattern": "^[A-Za-z0-9_-]{85}[AQgw]$" }
             },
@@ -875,13 +1022,32 @@
               "face_id": { "type": "string", "minLength": 1 },
               "relays": {
                 "minItems": 1,
-                "maxItems": 1,
+                "maxItems": 4,
                 "type": "array",
                 "items": {
-                  "type": "string",
-                  "maxLength": 2048,
-                  "format": "uri",
-                  "x-lossy": ["url"]
+                  "anyOf": [
+                    { "type": "string", "maxLength": 2048, "format": "uri", "x-lossy": ["url"] },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "a_nostr_relay": {
+                          "type": "object",
+                          "properties": {
+                            "address": {
+                              "type": "string",
+                              "maxLength": 2048,
+                              "format": "uri",
+                              "x-lossy": ["url"]
+                            }
+                          },
+                          "required": ["address"],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": ["a_nostr_relay"],
+                      "additionalProperties": false
+                    }
+                  ]
                 }
               }
             },
@@ -960,18 +1126,47 @@
                       },
                       "relays": {
                         "minItems": 1,
-                        "maxItems": 1,
+                        "maxItems": 4,
                         "type": "array",
                         "items": {
-                          "type": "string",
-                          "maxLength": 2048,
-                          "format": "uri",
-                          "x-lossy": ["url"]
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "maxLength": 2048,
+                              "format": "uri",
+                              "x-lossy": ["url"]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "a_nostr_relay": {
+                                  "type": "object",
+                                  "properties": {
+                                    "address": {
+                                      "type": "string",
+                                      "maxLength": 2048,
+                                      "format": "uri",
+                                      "x-lossy": ["url"]
+                                    }
+                                  },
+                                  "required": ["address"],
+                                  "additionalProperties": false
+                                }
+                              },
+                              "required": ["a_nostr_relay"],
+                              "additionalProperties": false
+                            }
+                          ]
                         }
+                      },
+                      "nostr_deposit_address": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$"
                       }
                     },
                     "required": ["deposit_address", "relays"],
-                    "additionalProperties": false
+                    "additionalProperties": false,
+                    "x-refined": true
                   },
                   "secret": { "type": "string", "pattern": "^[A-Za-z0-9_-]{85}[AQgw]$" }
                 },
@@ -1591,18 +1786,47 @@
                   },
                   "relays": {
                     "minItems": 1,
-                    "maxItems": 1,
+                    "maxItems": 4,
                     "type": "array",
                     "items": {
-                      "type": "string",
-                      "maxLength": 2048,
-                      "format": "uri",
-                      "x-lossy": ["url"]
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "maxLength": 2048,
+                          "format": "uri",
+                          "x-lossy": ["url"]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "a_nostr_relay": {
+                              "type": "object",
+                              "properties": {
+                                "address": {
+                                  "type": "string",
+                                  "maxLength": 2048,
+                                  "format": "uri",
+                                  "x-lossy": ["url"]
+                                }
+                              },
+                              "required": ["address"],
+                              "additionalProperties": false
+                            }
+                          },
+                          "required": ["a_nostr_relay"],
+                          "additionalProperties": false
+                        }
+                      ]
                     }
+                  },
+                  "nostr_deposit_address": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$"
                   }
                 },
                 "required": ["deposit_address", "relays"],
-                "additionalProperties": false
+                "additionalProperties": false,
+                "x-refined": true
               },
               "my_mailbox": {
                 "type": "object",
@@ -1614,18 +1838,47 @@
                   },
                   "relays": {
                     "minItems": 1,
-                    "maxItems": 1,
+                    "maxItems": 4,
                     "type": "array",
                     "items": {
-                      "type": "string",
-                      "maxLength": 2048,
-                      "format": "uri",
-                      "x-lossy": ["url"]
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "maxLength": 2048,
+                          "format": "uri",
+                          "x-lossy": ["url"]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "a_nostr_relay": {
+                              "type": "object",
+                              "properties": {
+                                "address": {
+                                  "type": "string",
+                                  "maxLength": 2048,
+                                  "format": "uri",
+                                  "x-lossy": ["url"]
+                                }
+                              },
+                              "required": ["address"],
+                              "additionalProperties": false
+                            }
+                          },
+                          "required": ["a_nostr_relay"],
+                          "additionalProperties": false
+                        }
+                      ]
                     }
+                  },
+                  "nostr_deposit_address": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$"
                   }
                 },
                 "required": ["deposit_address", "relays"],
-                "additionalProperties": false
+                "additionalProperties": false,
+                "x-refined": true
               },
               "handshake": {
                 "type": "object",
@@ -1715,18 +1968,47 @@
                   },
                   "relays": {
                     "minItems": 1,
-                    "maxItems": 1,
+                    "maxItems": 4,
                     "type": "array",
                     "items": {
-                      "type": "string",
-                      "maxLength": 2048,
-                      "format": "uri",
-                      "x-lossy": ["url"]
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "maxLength": 2048,
+                          "format": "uri",
+                          "x-lossy": ["url"]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "a_nostr_relay": {
+                              "type": "object",
+                              "properties": {
+                                "address": {
+                                  "type": "string",
+                                  "maxLength": 2048,
+                                  "format": "uri",
+                                  "x-lossy": ["url"]
+                                }
+                              },
+                              "required": ["address"],
+                              "additionalProperties": false
+                            }
+                          },
+                          "required": ["a_nostr_relay"],
+                          "additionalProperties": false
+                        }
+                      ]
                     }
+                  },
+                  "nostr_deposit_address": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$"
                   }
                 },
                 "required": ["deposit_address", "relays"],
-                "additionalProperties": false
+                "additionalProperties": false,
+                "x-refined": true
               },
               "expires_at": {
                 "type": "string",

@@ -5,13 +5,28 @@ import { _user, id } from './_scope_value.ts'
 // The values of the activities (USR-1..USR-4): what she asks her node, in her
 // words, and how it ended (ADP-2, D74).
 
-/** Their ticket, as she scanned it or opened its link (BND-7, WEB-1), in her words. */
+/**
+ * Their ticket, as she scanned it or opened its link (BND-7, WEB-1), in her
+ * words: a relay of Cumino's by its URL, one of Nostr's by its case, and
+ * the deposit address on Nostr beside them (BND-4).
+ */
 export const their_ticket = z.strictObject({
   key: z.string().min(1).max(128),
   introduced_as: z.string().min(1).max(64),
   mailbox: z.strictObject({
     deposit_address: z.string().min(1).max(128),
-    relays: z.array(z.string().min(1).max(512)).min(1).max(8),
+    relays: z
+      .array(
+        z.union([
+          z.string().min(1).max(512),
+          z.strictObject({
+            a_nostr_relay: z.strictObject({ address: z.string().min(1).max(512) }),
+          }),
+        ]),
+      )
+      .min(1)
+      .max(8),
+    nostr_deposit_address: z.string().min(1).max(128).optional(),
   }),
   secret: z.string().min(1).max(256),
 })

@@ -34,17 +34,41 @@ export const deposit_address = z
   .regex(/^[A-Za-z0-9_-]+$/)
   .max(128)
 
-/** A relay's address: https, as a bond keeps it (BND-4). */
-export const relay_address = z.url({ protocol: /^https$/ }).max(2048)
+/** A relay of Cumino's, deposited on by D over its HTTP interface (MBX-9): its `https` URL, as a bond keeps it (BND-4). */
+export const a_cumino_relay = z.url({ protocol: /^https$/ }).max(2048)
 
-/** The relays of a mailbox: one in stage 1, as a bond keeps them (BND-4). */
-export const relays = z.array(relay_address).min(1).max(1)
-
-/** A mailbox to deposit on: its D and its relays. */
-export const mailbox = z.strictObject({
-  deposit_address: deposit_address,
-  relays: relays,
+/** A relay of Nostr's, deposited on by the deposit address on Nostr (SEA-10): its `wss` URL, under the case's name (BND-4). */
+export const a_nostr_relay = z.strictObject({
+  a_nostr_relay: z.strictObject({
+    address: z.url({ protocol: /^wss$/ }).max(2048),
+  }),
 })
+
+/** A relay's address, an ADT (BND-4): a relay of Cumino's, its URL as it was always written, or a relay of Nostr's. */
+export const relay_address = z.union([a_cumino_relay, a_nostr_relay])
+
+/** The relays of a mailbox: one to four, as a bond keeps them (BND-4). */
+export const relays = z.array(relay_address).min(1).max(4)
+
+/** A deposit address on Nostr (SEA-10): the x-only public key of a mailbox's key on Nostr, 32 bytes. */
+export const nostr_deposit_address = thirty_two_bytes()
+
+/**
+ * A mailbox to deposit on: its D, its relays, and its deposit address on
+ * Nostr if and only if a relay of it is Nostr's (BND-4).
+ */
+export const mailbox = z
+  .strictObject({
+    deposit_address: deposit_address,
+    relays: relays,
+    nostr_deposit_address: nostr_deposit_address.optional(),
+  })
+  .refine(
+    (mailbox) =>
+      mailbox.relays.some((relay) => typeof relay !== 'string') ===
+      (mailbox.nostr_deposit_address !== undefined),
+    "a deposit address on Nostr if and only if a relay is Nostr's",
+  )
 
 /**
  * The most a letter carries for its use case, or for its event: 32 KiB of
