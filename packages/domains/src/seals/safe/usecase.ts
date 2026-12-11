@@ -3,7 +3,7 @@ import { command_use_case, read_use_case, command, effect, query } from './_scop
 // The use cases of the safe, its only entry (DOM-2). Its commands belong to
 // no persona tree: reactions and the effect executor reach them, wired by
 // the configurator (PER-21); its reads, `post` and who collects from the
-// relay. No peer and no screen reaches a secret.
+// relays. No peer and no screen reaches a secret.
 
 /** A face is asked for, its seed drawn for it: the first face of the node. */
 export const make_a_face_from_a_new_seed = command_use_case({
@@ -37,3 +37,8 @@ export const a_sealed_content_opened_by_a_face = read_use_case({
 
 /** The key of a mailbox of the node's, for the relay. */
 export const the_key_of_a_mailbox = read_use_case({ query: query.the_key_of_a_mailbox })
+
+/** A digest signed by the key on Nostr of a mailbox of the node's, for a Nostr relay. */
+export const a_digest_signed_by_a_mailbox_key = read_use_case({
+  query: query.a_digest_signed_by_a_mailbox_key,
+})

@@ -8,6 +8,7 @@
     ".": "./src/index.ts"
   },
   "dependencies": {
+    "@noble/curves": "2.0.1",
     "@q-mino/boundary": "workspace:*",
     "@q-mino/domains": "workspace:*",
     "libsodium-wrappers-sumo": "^0.8.4",

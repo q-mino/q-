@@ -5,6 +5,7 @@ import {
   face_selection,
   mailbox_key_selection,
   face_calculation,
+  mailbox_key_calculation,
   id,
   value,
 } from './_scope_query.ts'
@@ -19,6 +20,12 @@ export const the_face_is_made_under_this_id = AND({
 export const the_mailbox_key_is_drawn_under_this_id = AND({
   the_mailbox_key_has_the_id: mailbox_key_selection.the_mailbox_key_has_this_id,
   the_mailbox_key_is_drawn: mailbox_key_selection.the_mailbox_key_is_drawn,
+})
+
+/** The mailbox key is the one named, and has its key on Nostr. */
+export const the_mailbox_key_is_on_nostr_under_this_id = AND({
+  the_mailbox_key_has_the_id: mailbox_key_selection.the_mailbox_key_has_this_id,
+  the_mailbox_key_is_on_nostr: mailbox_key_selection.the_mailbox_key_is_on_nostr,
 })
 
 /**
@@ -88,6 +95,35 @@ export const the_key_of_a_mailbox = query({
     selection: {
       the_mailbox_key_has_the_id: { mailbox_key_id: input.mailbox_key_id },
       the_mailbox_key_is_drawn: {},
+    },
+  }),
+})
+
+/**
+ * Who collects from a relay on Nostr brings the safe the digest a relay's
+ * challenge asks to sign (an AUTH event's id, NIP-42), to prove a mailbox
+ * of Anna's (SEA-10): the key's id, its deposit address on Nostr and the
+ * signature of the digest by its key on Nostr; nothing is recorded, and
+ * neither R nor the key derived from it leaves the safe (V5). No entry if
+ * the key is not drawn, or was drawn before the safe 1.1.0.
+ */
+export const a_digest_signed_by_a_mailbox_key = query({
+  input: z.strictObject({
+    mailbox_key_id: id.mailbox_key_id,
+    digest: value.digest,
+  }),
+  fields: value.mailbox_key_on_nostr,
+  calculations: { signature: mailbox_key_calculation.the_signature_of_a_digest },
+  identity: 'id',
+  selection: the_mailbox_key_is_on_nostr_under_this_id,
+  order: { id: 'ascending' },
+  creator: () => (input) => ({
+    selection: {
+      the_mailbox_key_has_the_id: { mailbox_key_id: input.mailbox_key_id },
+      the_mailbox_key_is_on_nostr: {},
+    },
+    calculations: {
+      signature: { digest: input.digest },
     },
   }),
 })

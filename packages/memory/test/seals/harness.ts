@@ -245,9 +245,34 @@ export const a_safe = async (
     /** `post` asks the safe for a sealed content opened by a face (SEA-6). */
     opens: (face_id: string, sealed_content: string) =>
       all(ports.a_sealed_content_opened_by_a_face(when, { face_id, sealed_content })),
+    /** The executor's return of a mailbox key drawn, as it would send it, under the effect's scope (D91.3). */
+    keeps_a_mailbox_key: (
+      input: {
+        readonly mailbox_key_id: string
+        readonly collect_secret: string
+        readonly deposit_address: string
+        readonly nostr_deposit_address?: string
+      },
+      sent: Sent = {},
+    ) =>
+      all(
+        ports.keep_a_mailbox_key(
+          sent_as(
+            'seals/safe/usecase/keep_a_mailbox_key',
+            input,
+          )({
+            scope: the_scope_of_the_executor('seals/safe/effect/draw_the_mailbox_key'),
+            ...sent,
+          }),
+          input,
+        ),
+      ),
     /** Who collects from the relay asks the safe for a mailbox's key (SEA-4, V5). */
     the_key_of: (mailbox_key_id: string) =>
       all(ports.the_key_of_a_mailbox(when, { mailbox_key_id })),
+    /** Who collects from a relay on Nostr asks the safe for a digest signed by a mailbox's key on Nostr (SEA-10). */
+    signs_a_digest: (mailbox_key_id: string, digest: string) =>
+      all(ports.a_digest_signed_by_a_mailbox_key(when, { mailbox_key_id, digest })),
     /** The effect executor of the safe's draws, started (DOM-14): it delivers what is queued, then waits. */
     the_machine_runs: () =>
       executor({

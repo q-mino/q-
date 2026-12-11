@@ -122,6 +122,34 @@ export const deposit_address = value.deposit_address
 export type deposit_address = z.output<typeof deposit_address>
 
 /**
+ * The deposit address of a mailbox on Nostr (SEA-10): the x-only public key
+ * (BIP-340) of the mailbox's key on Nostr, which the safe derives from its
+ * collect secret; who deposits names it, who collects proves it (NIP-42).
+ * 32 bytes, in base64url as every value of the safe: the hexadecimal of
+ * Nostr's wire is its adapter's.
+ *
+ * @see {@link value.nostr_deposit_address}
+ */
+export const nostr_deposit_address = value.nostr_deposit_address
+export type nostr_deposit_address = z.output<typeof nostr_deposit_address>
+
+/**
+ * What a mailbox's key on Nostr signs: 32 bytes the safe does not read (an event's id, NIP-42).
+ *
+ * @see {@link value.digest}
+ */
+export const digest = value.digest
+export type digest = z.output<typeof digest>
+
+/**
+ * A BIP-340 signature by a mailbox's key on Nostr: 64 bytes.
+ *
+ * @see {@link value.nostr_signature}
+ */
+export const nostr_signature = value.nostr_signature
+export type nostr_signature = z.output<typeof nostr_signature>
+
+/**
  * A seed of the node's user (SEA-2): its secret, its scheme and the index its
  * next face will take. Kept in the safe; nothing of it leaves.
  *
@@ -171,7 +199,7 @@ export const face_of_mine = value.face_of_mine
 export type face_of_mine = z.output<typeof face_of_mine>
 
 /**
- * Being drawn, its secret is being drawn; drawn, it has its R and its D (SEA-4).
+ * Being drawn, its secret is being drawn; drawn, it has its R and its D (SEA-4), and its deposit address on Nostr (SEA-10).
  *
  * @see {@link value.mailbox_key_status}
  */
@@ -187,7 +215,9 @@ export const mailbox_key_being_drawn = value.mailbox_key_being_drawn
 export type mailbox_key_being_drawn = z.output<typeof mailbox_key_being_drawn>
 
 /**
- * A mailbox key with its collect secret R and its deposit address D.
+ * A mailbox key with its collect secret R, its deposit address D, and its
+ * deposit address on Nostr (SEA-10): none on a key drawn before the safe
+ * 1.1.0, whose mailbox stays on Cumino's relay (decision 4 of Nostr's stage).
  *
  * @see {@link value.drawn_mailbox_key}
  */
@@ -209,3 +239,12 @@ export type mailbox_key = z.output<typeof mailbox_key>
  */
 export const key_shown_to_the_relay = value.key_shown_to_the_relay
 export type key_shown_to_the_relay = z.output<typeof key_shown_to_the_relay>
+
+/**
+ * What the safe gives of a mailbox key on Nostr (SEA-10, V5): its id and its
+ * deposit address on Nostr, never R nor the key derived from it.
+ *
+ * @see {@link value.mailbox_key_on_nostr}
+ */
+export const mailbox_key_on_nostr = value.mailbox_key_on_nostr
+export type mailbox_key_on_nostr = z.output<typeof mailbox_key_on_nostr>

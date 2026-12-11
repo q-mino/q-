@@ -25,3 +25,12 @@ export type the_mailbox_key_has_this_id = z.output<typeof the_mailbox_key_has_th
 export const the_mailbox_key_is_drawn =
   selection.the_mailbox_key_is_drawn.brand<'seals/safe/selection/mailbox_key/the_mailbox_key_is_drawn'>()
 export type the_mailbox_key_is_drawn = z.output<typeof the_mailbox_key_is_drawn>
+
+/**
+ * The mailbox key has its key on Nostr: drawn since the safe 1.1.0, with its deposit address on Nostr (SEA-10).
+ *
+ * @see {@link selection.the_mailbox_key_is_on_nostr}
+ */
+export const the_mailbox_key_is_on_nostr =
+  selection.the_mailbox_key_is_on_nostr.brand<'seals/safe/selection/mailbox_key/the_mailbox_key_is_on_nostr'>()
+export type the_mailbox_key_is_on_nostr = z.output<typeof the_mailbox_key_is_on_nostr>

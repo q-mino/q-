@@ -14,6 +14,7 @@ import type * as safe_predicate from '@q-mino/domains/seals/safe/_predicate.ts'
 import type * as face_selections from '@q-mino/domains/seals/safe/_face_selection.ts'
 import type * as face_calculations from '@q-mino/domains/seals/safe/_face_calculation.ts'
 import type * as mailbox_key_selections from '@q-mino/domains/seals/safe/_mailbox_key_selection.ts'
+import type * as mailbox_key_calculations from '@q-mino/domains/seals/safe/_mailbox_key_calculation.ts'
 import type { face_id, mailbox_key_id, seed_id } from '@q-mino/domains/seals/safe/_id.ts'
 import type { face, mailbox_key, seed } from '@q-mino/domains/seals/safe/_value.ts'
 import type * as safe_query from '@q-mino/domains/seals/safe/_query.ts'
@@ -23,11 +24,14 @@ import {
   opened_with,
   the_face_is_being_made,
   the_mailbox_key_is_being_drawn,
+  the_mailbox_key_is_on_nostr,
+  the_nostr_signature_of,
   the_signature_of,
   type Primitives,
 } from '@q-mino/domains/seals/safe/_dsl.ts'
 import {
   a_content_signed_by_a_face,
+  a_digest_signed_by_a_mailbox_key,
   a_sealed_content_opened_by_a_face,
   draw_a_mailbox_key,
   keep_a_mailbox_key,
@@ -104,6 +108,8 @@ export const mailbox_key_selection: zz.Algebra<
       the_key.id === p.mailbox_key_id,
     'seals/safe/selection/mailbox_key/the_mailbox_key_is_drawn': () => () => (the_key) =>
       the_key.status === 'drawn',
+    'seals/safe/selection/mailbox_key/the_mailbox_key_is_on_nostr': () => () => (the_key) =>
+      the_mailbox_key_is_on_nostr(the_key),
   },
 }
 
@@ -126,6 +132,24 @@ export const face_calculation = (
   'seals/safe/calculation/face/the_sealed_content_opened': (p) => () => (the_face) =>
     the_face.status === 'made'
       ? opened_with(primitives)(the_face.private_key, p.sealed_content)
+      : undefined,
+})
+
+/**
+ * The calculations over a mailbox key (SEA-10), with its key on Nostr,
+ * derived from its collect secret, which never leaves the safe: over the
+ * primitives port, by the domain's `dsl`. A key being drawn has no R and
+ * calculates nothing; the query selects the keys on Nostr only.
+ */
+export const mailbox_key_calculation = (
+  primitives: Primitives,
+): zz.CalculationFragments<
+  zz.CalculationsIn<typeof mailbox_key_calculations>,
+  Field<SealsState, mailbox_key>
+> => ({
+  'seals/safe/calculation/mailbox_key/the_signature_of_a_digest': (p) => () => (the_key) =>
+    the_key.status === 'drawn'
+      ? the_nostr_signature_of(primitives)(the_key.collect_secret, p.digest)
       : undefined,
 })
 
@@ -163,6 +187,11 @@ export const mailbox_key_sources: {
     Source<SealsState, mailbox_key>,
     Field<SealsState, mailbox_key>
   >
+  readonly a_digest_signed_by_a_mailbox_key: zz.QuerySource<
+    zz.FieldsOf<typeof safe_query.a_digest_signed_by_a_mailbox_key>,
+    Source<SealsState, mailbox_key>,
+    Field<SealsState, mailbox_key>
+  >
 } = {
   the_key_of_a_mailbox: {
     from: the_mailbox_keys,
@@ -170,6 +199,13 @@ export const mailbox_key_sources: {
       id: () => (the_key) => the_key.id,
       collect_secret: () => (the_key) => the_key.collect_secret,
       deposit_address: () => (the_key) => the_key.deposit_address,
+    },
+  },
+  a_digest_signed_by_a_mailbox_key: {
+    from: the_mailbox_keys,
+    fields: {
+      id: () => (the_key) => the_key.id,
+      nostr_deposit_address: () => (the_key) => the_key.nostr_deposit_address,
     },
   },
 }
@@ -220,8 +256,10 @@ export const seals_command_adapter = (cell: CommandCell<SealsState>) => ({
 
 /**
  * The ports of `seals/safe` over the oracle (TST-2): its commands, and its
- * reads, by subject, a face's over the primitives port. No read streams:
- * a signature, an opening and a mailbox's key are asked when needed (SEA-6).
+ * reads, by subject, a face's and a mailbox key's over the primitives port.
+ * No read streams:
+ * a signature, an opening, a mailbox's key and a digest signed by it are
+ * asked when needed (SEA-6, SEA-10).
  */
 export const seals_ports =
   (cell: CommandCell<SealsState> & ReadCell<SealsState>, primitives: Primitives) =>
@@ -246,10 +284,11 @@ export const seals_ports =
     ...zz.read_use_case_ports({
       registry,
       versions,
-      use_cases: { the_key_of_a_mailbox },
+      use_cases: { the_key_of_a_mailbox, a_digest_signed_by_a_mailbox_key },
     })({
       algebra: { ...mailbox_key_selection, after },
       sources: mailbox_key_sources,
+      calculations: mailbox_key_calculation(primitives),
       read: read(cell),
       page: page(cell),
       streams: {},

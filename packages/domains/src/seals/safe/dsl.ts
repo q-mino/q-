@@ -1,8 +1,9 @@
 // The safe's pure functions over its values (DOM-5): the derivation of a
 // face (SLIP-0010, the one construction of q-'s own), the deposit address of
-// a collect secret, signing, verifying, sealing and opening, each over the
-// primitives port, which the configurator gives (GR-5, GR-8, SEA-5). Usable
-// by the adapters, the deliveries of the safe's effects and `post`.
+// a collect secret and its key on Nostr (SEA-10), signing, verifying, sealing
+// and opening, each over the primitives port, which the configurator gives
+// (GR-5, GR-8, SEA-5). Usable by the adapters, the deliveries of the safe's
+// effects and `post`.
 
 import type { value } from './_scope_dsl.ts'
 
@@ -24,14 +25,17 @@ export type Sealing =
 
 /**
  * The primitives port (GR-5, SEA-5): the safe's machine, libsodium's ready
- * constructions (step 18), with no composition of q-'s own but SLIP-0010,
- * written here over its HMAC. Every call is a function of its arguments but
- * two: `random_bytes`, the world's randomness, and `seal_for`, whose sealed
- * box draws its own ephemeral key. A private key is 32 bytes, as the safe
- * derives it: another length is a fault of the caller. Whatever else the
- * port is given, it answers: a signature or a public key of another length
- * does not hold, bytes that are no public key seal nothing, a sealed content
- * that is too short or broken is not opened (part 18).
+ * constructions (step 18) and BIP-340's Schnorr signatures over secp256k1,
+ * which libsodium has not (noble's, SEA-10), with no composition of q-'s own
+ * but SLIP-0010 and the mailbox's key on Nostr, written here over its HMAC.
+ * Every call is a function of its arguments but two: `random_bytes`, the
+ * world's randomness, and `seal_for`, whose sealed box draws its own
+ * ephemeral key. A private key is 32 bytes, as the safe derives it, and on
+ * secp256k1 a number from 1 to the group's order less one: anything else is
+ * a fault of the caller. Whatever else the port is given, it answers: a
+ * signature or a public key of another length does not hold, bytes that are
+ * no public key seal nothing, a sealed content that is too short or broken
+ * is not opened (part 18).
  */
 export interface Primitives {
   /** HMAC-SHA512 of the data under the key: 64 bytes. */
@@ -50,6 +54,13 @@ export interface Primitives {
   readonly blake2b_256: (data: Bytes) => Bytes
   /** Bytes drawn at random, as many as asked. */
   readonly random_bytes: (length: number) => Bytes
+  /** The x-only public key (BIP-340) of a secp256k1 private key: 32 bytes. */
+  readonly schnorr_public_key_of: (private_key: Bytes) => Bytes
+  /**
+   * The BIP-340 signature of a message of any length by a secp256k1 private
+   * key, with its 32 auxiliary bytes: 64 bytes, the same for the same three.
+   */
+  readonly schnorr_sign: (private_key: Bytes, message: Bytes, auxiliary: Bytes) => Bytes
 }
 
 // base64url, with no padding (RFC 4648 § 5): the domains have no `atob`.
@@ -178,17 +189,115 @@ export const the_deposit_address_of =
   (collect_secret: value.collect_secret): value.deposit_address =>
     base64url_of(primitives.blake2b_256(bytes_of(collect_secret)))
 
-/** What the safe's machine gives back for `draw_the_mailbox_key` (SEA-4): R drawn at random, and its D. */
+// The mailbox's key on Nostr (SEA-10): a secp256k1 key derived from R, which
+// signs a Nostr relay's challenge (NIP-42), so that R does not leave the
+// safe to collect there (V5). Never R itself: R is not always below the
+// group's order, and one key for two algorithms is bad practice.
+
+/** The bytes of a label, one per character: its characters are ASCII. */
+const the_bytes_of_a_label = (label: string): Bytes =>
+  Uint8Array.from(the_characters_of(label), (char) => char.charCodeAt(0))
+
+/** The key of the HMAC that derives a mailbox's key on Nostr: the bytes of "q-nostr-mailbox". */
+const the_nostr_label = the_bytes_of_a_label('q-nostr-mailbox')
+
+/** Bytes told in hexadecimal, two digits a byte, the most significant first. */
+const the_bytes_of_hexadecimal = (digits: string): Bytes =>
+  Uint8Array.from(groups_of(the_characters_of(digits), 2), (pair) =>
+    Number.parseInt(pair.join(''), 16),
+  )
+
+/** The order n of secp256k1's group (SEC 2), in 32 bytes, the most significant first. */
+const the_order_of_secp256k1 = the_bytes_of_hexadecimal(
+  'fffffffffffffffffffffffffffffffebaaedce6af48a03bbfd25e8cd0364141',
+)
+
+/** Whether 32 bytes, the most significant first, tell a number below another's. */
+const below = (bytes: Bytes, limit: Bytes): boolean => {
+  const at = bytes.findIndex((byte, index) => byte !== limit[index])
+  return at !== -1 && (bytes[at] ?? 0) < (limit[at] ?? 0)
+}
+
+/** Whether 32 bytes are a secp256k1 private key: a number from 1 to n − 1. */
+const a_private_key_on_secp256k1 = (bytes: Bytes): boolean =>
+  bytes.some((byte) => byte !== 0) && below(bytes, the_order_of_secp256k1)
+
+/**
+ * How many counters the derivation tries: each fails with a chance below one
+ * in 2¹²⁷, so a port that fails them all gives no HMAC.
+ */
+const the_counters_tried = 256
+
+/**
+ * The private key of a mailbox on Nostr (SEA-10): the first 32 bytes of
+ * HMAC-SHA512 under "q-nostr-mailbox" of R and a counter byte, at the first
+ * counter from 0 whose bytes are a secp256k1 private key (one in 2¹²⁷ is
+ * not). The same R gives the same key; the safe keeps it nowhere and gives
+ * it to no one: it derives it when the key signs.
+ */
+const the_nostr_key_of =
+  (primitives: Primitives) =>
+  (collect_secret: value.collect_secret): Bytes => {
+    const secret = bytes_of(collect_secret)
+    const at_counter = (counter: number): Bytes => {
+      if (counter === the_counters_tried)
+        throw new Error('the primitives port gave no secp256k1 key in 256 HMACs: it is no HMAC')
+      const candidate = primitives
+        .hmac_sha512(the_nostr_label, Uint8Array.from([...secret, counter]))
+        .slice(0, 32)
+      return a_private_key_on_secp256k1(candidate) ? candidate : at_counter(counter + 1)
+    }
+    return at_counter(0)
+  }
+
+/**
+ * The deposit address on Nostr of a collect secret R (SEA-10): the x-only
+ * public key of its mailbox's key on Nostr, in base64url (the wire's
+ * hexadecimal is its adapter's).
+ */
+export const the_nostr_deposit_address_of =
+  (primitives: Primitives) =>
+  (collect_secret: value.collect_secret): value.nostr_deposit_address =>
+    base64url_of(primitives.schnorr_public_key_of(the_nostr_key_of(primitives)(collect_secret)))
+
+/**
+ * The auxiliary bytes of a signature on Nostr: 32 zero bytes, which BIP-340
+ * allows where no randomness is at hand. A read draws none (GR-8), so the
+ * signature is a function of the key and the digest, as a face's (SEA-10).
+ */
+const no_auxiliary_bytes = new Uint8Array(32)
+
+/**
+ * The signature of a digest by the mailbox's key on Nostr of a collect secret
+ * R (SEA-10): the calculation `the_signature_of_a_digest`.
+ */
+export const the_nostr_signature_of =
+  (primitives: Primitives) =>
+  (collect_secret: value.collect_secret, digest: value.digest): value.nostr_signature =>
+    base64url_of(
+      primitives.schnorr_sign(
+        the_nostr_key_of(primitives)(collect_secret),
+        bytes_of(digest),
+        no_auxiliary_bytes,
+      ),
+    )
+
+/**
+ * What the safe's machine gives back for `draw_the_mailbox_key` (SEA-4,
+ * SEA-10): R drawn at random, its D, and its deposit address on Nostr.
+ */
 export const a_new_mailbox_key = (
   primitives: Primitives,
 ): {
   readonly collect_secret: value.collect_secret
   readonly deposit_address: value.deposit_address
+  readonly nostr_deposit_address: value.nostr_deposit_address
 } => {
   const collect_secret = base64url_of(primitives.random_bytes(the_length_of_a_secret))
   return {
     collect_secret: collect_secret,
     deposit_address: the_deposit_address_of(primitives)(collect_secret),
+    nostr_deposit_address: the_nostr_deposit_address_of(primitives)(collect_secret),
   }
 }
 
@@ -248,3 +357,7 @@ export const a_mailbox_key_is_there = (
 
 export const the_mailbox_key_is_being_drawn = (the_key: value.mailbox_key | undefined): boolean =>
   the_key?.status === 'being_drawn'
+
+/** Whether a mailbox key has its key on Nostr: drawn since the safe 1.1.0 (SEA-10). */
+export const the_mailbox_key_is_on_nostr = (the_key: value.mailbox_key): boolean =>
+  the_key.status === 'drawn' && the_key.nostr_deposit_address !== undefined

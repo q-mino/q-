@@ -14,6 +14,7 @@
   },
   "devDependencies": {
     "@hono/node-server": "2.1.6",
+    "@noble/curves": "2.0.1",
     "@q-mino/adapters-node": "workspace:*",
     "@q-mino/adapters-web": "workspace:*",
     "@q-mino/greetings": "workspace:*",
