@@ -31,13 +31,13 @@ services:
     volumes:
       # The source of the copy (AST-11): the project's notes, read-only.
       - type: bind
-        source: ${HOME}/my-brain/wt/q/projects/q
+        source: ${HOME}/my-brain/projects/q
         target: /srv/source
         read_only: true
         bind: { create_host_path: false }
       # The notes of the requests (AST-12), written by the node.
       - type: bind
-        source: ${HOME}/my-brain/wt/q/projects/q/richieste
+        source: ${HOME}/my-brain/projects/q/richieste
         target: /srv/notes
         bind: { create_host_path: false }
       # The node's data: node.sqlite, register.sqlite, stand.key, copy/.

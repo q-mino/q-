@@ -2,13 +2,13 @@
 
 Cumino's assistant (`packages/assistant`, AST-1..AST-16) runs on Alessandro's laptop in a Docker container, which is its cage (AST-8): its root read-only, every capability dropped, no new privileges, its user Alessandro's uid, and only these folders mounted (`compose.yaml`):
 
-| In the container           | On the laptop                                    | How        |
-| -------------------------- | ------------------------------------------------ | ---------- |
-| `/srv/source`              | `~/my-brain/wt/q/projects/q` (the copy's source) | read-only  |
-| `/srv/notes`               | `~/my-brain/wt/q/projects/q/richieste`           | read-write |
-| `/data`                    | `~/.local/share/cumino-assistente`               | read-write |
-| `/config/claude`           | `~/.config/cumino-assistente/claude`             | read-write |
-| `/config/never-copied.txt` | `~/.config/cumino-assistente/never-copied.txt`   | read-only  |
+| In the container           | On the laptop                                  | How        |
+| -------------------------- | ---------------------------------------------- | ---------- |
+| `/srv/source`              | `~/my-brain/projects/q` (the copy's source)    | read-only  |
+| `/srv/notes`               | `~/my-brain/projects/q/richieste`              | read-write |
+| `/data`                    | `~/.local/share/cumino-assistente`             | read-write |
+| `/config/claude`           | `~/.config/cumino-assistente/claude`           | read-write |
+| `/config/never-copied.txt` | `~/.config/cumino-assistente/never-copied.txt` | read-only  |
 
 Inside, the node runs (`/opt/cumino-assistente/assistant.mjs`, the bundle), and for each turn `claude -p` (Claude Code 2.1.302, pinned in the image) with Read, Grep and Glob only, `--restricted`, its working directory the copy, and deny rules for `/data`'s files, the source, the configuration and the system (AST-9). The node's journal is the container's log: never a text, a name or a bond.
 
@@ -26,14 +26,14 @@ docker logs cumino-assistente 2>&1 | grep ' started: ' | tail -1
 
 The second says the version and the commit running, its answerer (`claude (sonnet, low, caged by the_container)`) and its copy. Then each turn by its outcome, never a text: `a turn answered in 12.3 s (Claude Code's estimate $0.041)` (the estimate is what the reply would cost on the API: a measure of the quota it used, which the subscription does not bill in dollars), `an attempt over its time`, `an attempt over its budget … the apology`, `a turn closed: replied | the_apology | the_notice_of_… | passed_over`, `the stand topped up: …`. `the answerer is not logged in: the turns wait` means the bot's login is gone: log in again (below), nothing is lost.
 
-**The notes** of the requests people asked to save land in `~/my-brain/wt/q/projects/q/richieste/` (the project's worktree, untracked), one file each, `<day>-<title>-<six hex>.md`, `owner: claude`, `status: draft`; the journal says `a note written`. They are committed at the project's passes, after a look.
+**The notes** of the requests people asked to save land in `~/my-brain/projects/q/richieste/` (the vault's checkout, uncommitted), one file each, `<day>-<title>-<six hex>.md`, `owner: claude`, `status: draft`; the journal says `a note written`. They are committed at the project's passes, after a look.
 
 **The chats** stay in `~/.local/share/cumino-assistente/node.sqlite`, as on a phone (the welcome and the page say so).
 
 ## Before the first start
 
 ```bash
-mkdir -p ~/my-brain/wt/q/projects/q/richieste ~/.local/share/cumino-assistente
+mkdir -p ~/my-brain/projects/q/richieste ~/.local/share/cumino-assistente
 chmod 700 ~/.local/share/cumino-assistente
 ```
 

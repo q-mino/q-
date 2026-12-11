@@ -38,7 +38,7 @@
 //   default: --url https://q-mino-prova.github.io/q-/
 //            --relay https://relay.cumino.aleclofabbro.it --stand assistente
 //            --container cumino-assistente
-//            --notes ~/my-brain/wt/q/projects/q/richieste (compose.yaml's)
+//            --notes ~/my-brain/projects/q/richieste (compose.yaml's)
 // [Q, C, 28 Nov 2026]
 import { execFileSync, spawnSync } from 'node:child_process'
 import { readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
@@ -59,7 +59,7 @@ const out_file = resolve(option('--out') ?? join(tmpdir(), 'end-to-end-assistant
 const tries = Number(option('--tries') ?? '4')
 const commit = option('--commit')
 const container = option('--container') ?? 'cumino-assistente'
-const notes = resolve(option('--notes') ?? join(homedir(), 'my-brain/wt/q/projects/q/richieste'))
+const notes = resolve(option('--notes') ?? join(homedir(), 'my-brain/projects/q/richieste'))
 const keep_the_notes = args.includes('--keep-the-notes')
 const chrome_path = process.env.CHROME ?? '/usr/bin/google-chrome'
 
