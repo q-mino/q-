@@ -55,7 +55,7 @@ export const waiting_request = z.strictObject({
 export const answered_request = z.strictObject({
   ...as_sent,
   status: z.literal('answered'),
-  event: _post.value.content,
+  event: _post.value.content_received,
 })
 
 /** A request whose time was over with no response (PST-7, V18). */
@@ -94,7 +94,7 @@ export const request = z.discriminatedUnion('status', [
  */
 export const answer = z.discriminatedUnion('status', [
   z.strictObject({ status: z.literal('waiting') }),
-  z.strictObject({ status: z.literal('answered'), event: _post.value.content }),
+  z.strictObject({ status: z.literal('answered'), event: _post.value.content_received }),
   z.strictObject({ status: z.literal('no_response') }),
   z.strictObject({ status: z.literal('called_off'), why: why_called_off }),
 ])

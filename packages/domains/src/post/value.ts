@@ -71,12 +71,21 @@ export const mailbox = z
   )
 
 /**
- * The most a letter carries for its use case, or for its event: 32 KiB of
- * its canonical JSON in UTF-8 (PST-12), so that every letter, signed, sealed
- * and told in its envelope, fits what a relay keeps (MBX-1: 64 KiB), and the
- * safe signs it (SEA-1's limit).
+ * The most a letter carries for its use case, or for its event, as a node
+ * writes it: 16 KiB of its canonical JSON in UTF-8 (PST-12), so that every
+ * letter, signed, sealed and told in its envelope, fits an event of a relay
+ * of Nostr's (32 KiB, the least the relays tried keep: an envelope of at
+ * most 31 500 characters), what Cumino's relay keeps (MBX-1: 64 KiB), and
+ * what the safe signs (SEA-1's limit). [Q, C, 11 Dec 2026]
  */
-const the_most_a_letter_carries = 32_768
+const the_most_a_letter_carries = 16_384
+
+/**
+ * The most a letter received carries: 32 KiB, as a node wrote until the
+ * limit came down to 16 KiB (Nostr's stage 1), so that a letter of a phone
+ * not updated still opens (PST-12).
+ */
+const the_most_a_letter_received_carries = 32_768
 
 /** The length of a text in UTF-8, by its code points (the domains have no `TextEncoder`, GR-8). */
 const utf8_length = (text: string): number =>
@@ -85,19 +94,31 @@ const utf8_length = (text: string): number =>
     return length + (point < 0x80 ? 1 : point < 0x800 ? 2 : point < 0x10000 ? 3 : 4)
   }, 0)
 
+/** A JSON value of at most so many bytes of its canonical JSON in UTF-8. */
+const a_json_value_of_at_most = (bytes: number) =>
+  z
+    .unknown()
+    .refine(is_a_json_value, { message: 'a JSON value', abort: true })
+    .refine((json) => utf8_length(canonical_json(json)) <= bytes, {
+      message: `at most ${String(bytes / 1024)} KiB of JSON`,
+    })
+
 /**
  * What a letter carries for the use case it invokes, or the event a response
- * carries: a JSON value, a claim (F2), which the leaf's schema or the
- * asker's delivery parses, at most `the_most_a_letter_carries` (PST-12).
- * Unknown to the post's types: a recursive JSON type goes too deep for the
- * library's (TS2589).
+ * carries, as a node writes it: a JSON value, a claim (F2), which the leaf's
+ * schema or the asker's delivery parses, at most `the_most_a_letter_carries`
+ * (PST-12). Unknown to the post's types: a recursive JSON type goes too deep
+ * for the library's (TS2589).
  */
-export const content = z
-  .unknown()
-  .refine(is_a_json_value, { message: 'a JSON value', abort: true })
-  .refine((json) => utf8_length(canonical_json(json)) <= the_most_a_letter_carries, {
-    message: 'at most 32 KiB of JSON',
-  })
+export const content = a_json_value_of_at_most(the_most_a_letter_carries)
+
+/**
+ * What a letter received carries, its input or its event: as `content`, up
+ * to `the_most_a_letter_received_carries`, what a node wrote before the
+ * limit came down (PST-12): an opened letter, the response taken, the
+ * answer kept.
+ */
+export const content_received = a_json_value_of_at_most(the_most_a_letter_received_carries)
 
 /** The bytes of something the post gives the machine: a signed content, a sealed letter, an envelope. */
 export const some_bytes = bytes().max(87_382)
@@ -160,7 +181,7 @@ export const request = z.strictObject({
   to: deposit_address,
   declared_at: date_time,
   invokes: invocation,
-  input: content,
+  input: content_received,
 })
 
 /**
@@ -176,7 +197,7 @@ export const response = z.strictObject({
   to: deposit_address,
   declared_at: date_time,
   answers: identity,
-  event: content,
+  event: content_received,
 })
 
 /** A letter: a request or a response. */

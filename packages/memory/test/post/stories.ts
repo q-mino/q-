@@ -185,6 +185,30 @@ export const stories_of_the_post = (
         )
         expect(signed.signature).toBe(await A.machine.sign(content))
       })
+
+      test("the fullest letter's envelope fits an event of a relay of Nostr's: at most 31 500 characters (PST-12)", async () => {
+        const { A, B } = the_faces(primitives)
+        const the_most = 'x'.repeat(16_382)
+        // A request with all a node writes at the most: 16 KiB of input, a D of 128 characters, the longest invocation.
+        const fullest: post_value.request = {
+          ...a_request_of(A, the_identity_of_a_request(A.machine)(whose_P1), 'D'.repeat(128)),
+          invokes: {
+            of: 'an_extension',
+            extension: 'e'.repeat(64),
+            persona: 'anonymous',
+            use_case: `usecase/${'u'.repeat(504)}`,
+            version: '65535.65535.65535',
+          },
+          input: the_most,
+        }
+        expect(post_value.content.safeParse(the_most).success).toBe(true)
+        expect(post_value.content.safeParse(`${the_most}x`).success).toBe(false)
+        const envelope = await sealed_text(A, fullest, B.key)
+        expect(envelope.length).toBeLessThanOrEqual(31_500)
+        // A letter received carries up to 32 KiB, as a phone not updated wrote it.
+        expect(post_value.content_received.safeParse('x'.repeat(32_766)).success).toBe(true)
+        expect(post_value.content_received.safeParse('x'.repeat(32_767)).success).toBe(false)
+      })
     })
 
     describe('2. a letter re-addressed fails', () => {
@@ -386,12 +410,12 @@ export const stories_of_the_post = (
           caller: { is: 'a_face', key: anna.key },
         })
         expect(await anna.the_answer_to(P1)).toEqual([{ id: P1, answer: { status: 'waiting' } }])
-        // A letter carries at most 32 KiB of JSON (PST-12): more is no request;
+        // A letter carries at most 16 KiB of JSON (PST-12): more is no request;
         // as much is deposited, its envelope within what the relay keeps.
-        expect(await asks(anna, bruno, 'P9', { input: 'x'.repeat(32_767) })).toEqual([
+        expect(await asks(anna, bruno, 'P9', { input: 'x'.repeat(16_383) })).toEqual([
           { outcome: 'invalid_request' },
         ])
-        await asks(anna, bruno, 'P8', { input: 'x'.repeat(32_766) })
+        await asks(anna, bruno, 'P8', { input: 'x'.repeat(16_382) })
         await anna.runs()
         expect(anna.carried().map((each) => each.answered)).toEqual([
           { outcome: 'kept' },
