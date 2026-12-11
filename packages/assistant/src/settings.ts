@@ -145,7 +145,7 @@ export const the_settings_of = (
     home === undefined ? undefined : join(home, ...path)
   const data = read[names.data] ?? under_home('.local', 'share', 'cumino-assistente')
   const configuration = read[names.configuration] ?? under_home('.config', 'cumino-assistente')
-  const source = read[names.source] ?? under_home('my-brain', 'wt', 'q', 'projects', 'q')
+  const source = read[names.source] ?? under_home('my-brain', 'projects', 'q')
   const notes = read[names.notes] ?? (source === undefined ? undefined : join(source, 'richieste'))
   const claude =
     read[names.claude] ??

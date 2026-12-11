@@ -7,9 +7,10 @@
 // never a `CLAUDE.md`, a `CLAUDE.local.md` or `.claude/`.
 //
 // **The source** [Q, C, 28 Nov 2026] (the night's direction, part B3): the
-// project's worktree `~/my-brain/wt/q/projects/q/` (branch `proj/q`), where
-// the notes are current, not the master checkout, which is behind it until
-// a milestone integrates it; a setting (`CUMINO_ASSISTANT_SOURCE`). B1 had
+// project's folder `~/my-brain/projects/q/`, where the notes are current; a
+// setting (`CUMINO_ASSISTANT_SOURCE`). Until the vault's single checkout
+// (8 Dec 2026) it was the project's worktree (branch `proj/q`), ahead of the
+// master checkout until a milestone integrated it [Q, C, 11 Dec 2026]. B1 had
 // rejected the worktree for its work in progress and its `richieste/`: the
 // allow-list leaves both out (only the sixteen notes named below enter, and
 // `richieste/` is not one of them), and the source is mounted read-only.
