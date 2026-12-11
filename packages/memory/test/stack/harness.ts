@@ -43,6 +43,7 @@ import {
   type Bytes,
   type Primitives,
 } from '@q-mino/domains/seals/safe/_dsl.ts'
+import type * as self_value from '@q-mino/domains/persona/self/_value.ts'
 import type * as activities_value from '@q-mino/domains/user/activities/_value.ts'
 import { a_manifest } from '@q-mino/domains/user/_value.ts'
 import type * as user_value from '@q-mino/domains/user/_value.ts'
@@ -92,6 +93,8 @@ export interface AFactory {
   readonly relay: (world: TheStacksWorld) => Promise<ARelayOfTheStory>
   /** What each phone of the story keeps: a new oracle's cell, unless the factory gives another storage (step 21). */
   readonly storage?: () => Promise<AStorageUnderTest>
+  /** The relays the phones' tickets declare (BND-4): the stack's relay alone, unless the factory gives others (Nostr's part T3). */
+  readonly relays?: readonly self_value.relay_address[]
 }
 
 /**
@@ -429,7 +432,7 @@ export const a_story = async (factory: AFactory, plan: AFaultPlan) => {
         elapsed: time.elapsed,
         primitives: a_world_of(factory.primitives, start.phone),
         extensions: (start.carries ?? ['ping_pong']).map((name) => the_extensions_carried[name]),
-        relays: [the_relay],
+        relays: factory.relays ?? [the_relay],
       },
       release: {
         the_realm_s_time: the_realm_s_time(time, timers.a_timer),
