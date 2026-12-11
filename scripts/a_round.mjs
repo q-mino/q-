@@ -454,15 +454,17 @@ export const a_round = ({ site, relay, tries, chrome_path }) => {
     }
     const server = await its_text(node)
     if (!server.includes(new URL(relay).host)) throw new Error(`screen 1c: ${server}`)
+    // The whole screen, past `its_text`'s first 400 characters.
+    const whole = await quietly(node, `(${the_screen})?.innerText.replace(/\\s+/g, ' ') ?? ''`)
     // Since Nostr's stage 1: the Nostr relays of the release, and their flaws.
     for (const one of report.release?.nostr_relays ?? []) {
-      if (!server.includes(one)) throw new Error(`screen 1c does not name ${one}: ${server}`)
+      if (!whole.includes(one)) throw new Error(`screen 1c does not name ${one}: ${whole}`)
     }
     if (
       (report.release?.nostr_relays ?? []).length > 0 &&
-      !server.includes('Cosa i relay Nostr non garantiscono')
+      !whole.includes('Cosa i relay Nostr non garantiscono')
     ) {
-      throw new Error(`screen 1c tells no flaw of the Nostr relays: ${server}`)
+      throw new Error(`screen 1c tells no flaw of the Nostr relays: ${whole}`)
     }
     const configuration = await quietly(
       node,
