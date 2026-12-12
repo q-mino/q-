@@ -77,7 +77,7 @@ Every answer allows any origin (CORS, MBX-9): a page served anywhere, a fork's i
 
 ## The Nostr relays
 
-Since Nostr's stage 1 (December 2026; REL-8, WEB-33, STK-7) a phone of the test and the release channels also declares, for every bond it makes, three **Nostr relays** beside this one: `wss://auth.nostr1.com`, `wss://nip17.com` and `wss://nos.lol`. A bond made before keeps this relay alone. The list is provisional until the end of December 2026, while the project checks how long they keep what they get. The phone's screen 1c names them and points here; a contact's screen tells their flaws when its mailbox has one.
+Since Nostr's stage 1 (December 2026; REL-8, WEB-33, STK-7) a phone of the test and the release channels also declares, for every bond it makes, three **Nostr relays** beside this one: `wss://auth.nostr1.com`, `wss://nip17.com` and `wss://nos.lol`. The list is provisional until the end of December 2026, while the project checks how long they keep what they get. The phone's screen 1c names them and points here; a contact's screen tells their flaws when its mailbox has one.
 
 ### Who runs them
 
@@ -100,7 +100,6 @@ For each letter, one **wrap**: a Nostr event of kind 1059 (NIP-59's gift wrap) w
 - **Forgetting**: `expiration` asks to be forgotten after seven days; a relay may keep everything for ever. Nothing on the network proves a wrap deleted.
 - **Keeping**: a relay may lose a wrap at once, refuse it (too large, too many, a key it does not like), or not answer. A letter is delivered **at least once, from at least one relay**: the phone deposits on every relay of the mailbox and, when none keeps it, tries again; the receiving phone drops a letter it already has.
 - **An order**: a wrap's date is the sender's claim, moved back on purpose; the letters are ordered by their own declared times.
-- **Old phones**: a phone not updated since 12 Dec 2026 does not read a ticket that names Nostr relays (it tells the ticket out of its form), and answers its introduction `version_not_supported`. Updating the app is enough.
 - **Being reached**: the app reaches only the relays its build names (its page's policy); a relay removed from the list is still reached for eight days, then no more.
 
 ## Flaws, declared

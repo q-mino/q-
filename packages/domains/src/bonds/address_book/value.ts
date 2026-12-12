@@ -63,12 +63,15 @@ export const face_of_mine = made_face.pick({
 
 /**
  * A relay of Cumino's, where a mailbox is deposited on and collected from
- * over the relay's HTTP interface (MBX-9), by its D: its `https` URL,
- * written as every ticket has written it since stage 1, so that a phone not
- * updated reads every ticket that declares no other relay (BND-4). The
- * peer's is its claim (F2).
+ * over the relay's HTTP interface (MBX-9), by its D: its `https` URL, under
+ * the case's name, as a Nostr relay's (BND-4). The peer's is its claim
+ * (F2).
  */
-export const a_cumino_relay = z.url({ protocol: /^https$/ }).max(2048)
+export const a_cumino_relay = z.strictObject({
+  a_cumino_relay: z.strictObject({
+    address: z.url({ protocol: /^https$/ }).max(2048),
+  }),
+})
 
 /**
  * A relay of Nostr's (NIP-01), run by others, where a mailbox is deposited
@@ -82,9 +85,9 @@ export const a_nostr_relay = z.strictObject({
 })
 
 /**
- * The address of a relay (BND-4), an ADT: a relay of Cumino's, its URL as
- * it was always written; or a relay of Nostr's, by its case. Another kind
- * of relay is another case. [Q, C, 11 Dec 2026]
+ * The address of a relay (BND-4), an ADT: a relay of Cumino's or a relay of
+ * Nostr's, each by its case. Another kind of relay is another case.
+ * [Q, C, 11 Dec 2026; each case an object, 12 Dec 2026]
  */
 export const relay_address = z.union([a_cumino_relay, a_nostr_relay])
 
@@ -113,7 +116,7 @@ const on_nostr_as_its_relays_say = (mailbox: {
   readonly relays: readonly z.output<typeof relay_address>[]
   readonly nostr_deposit_address?: string | undefined
 }): boolean =>
-  mailbox.relays.some((relay) => typeof relay !== 'string') ===
+  mailbox.relays.some((relay) => 'a_nostr_relay' in relay) ===
   (mailbox.nostr_deposit_address !== undefined)
 
 /** The message of a mailbox whose relays and deposit address on Nostr do not go together. */
@@ -123,7 +126,7 @@ const not_on_nostr_as_its_relays_say =
 /**
  * A mailbox as a bond keeps it and a ticket declares it (BND-4): its D, its
  * relays, and its deposit address on Nostr if and only if a relay of it is
- * Nostr's, so that a ticket on Cumino's relay alone stays as it was.
+ * Nostr's: a mailbox declares what is deposited on, no more.
  */
 const a_mailbox = () =>
   z

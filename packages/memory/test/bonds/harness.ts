@@ -54,6 +54,9 @@ export const time_zone = zz.time_zone.parse('UTC')
 /** The relay of the stories (BND-4): one, in stage 1. */
 export const the_relay = 'https://relay.q-mino.test'
 
+/** The same relay as a mailbox declares it: a relay of Cumino's, by its case (BND-4). */
+export const the_cumino_relay = { a_cumino_relay: { address: the_relay } }
+
 /** A phone's cell: the address book and the safe, side by side (MBX-7). */
 type PhoneState = BondsState & SealsState
 
@@ -399,7 +402,11 @@ export const a_phone = async (
         ),
       ),
     keep_the_mailbox_of_a_ticket: (
-      input: { readonly bond_id: string; readonly deposit_address: string },
+      input: {
+        readonly bond_id: string
+        readonly deposit_address: string
+        readonly nostr_deposit_address: string
+      },
       sent?: Sent,
     ) =>
       all(
@@ -530,7 +537,7 @@ export const a_phone_with = async (
   await phone.make_my_first_face({ face_id: start.face_id, name: start.name })
   await phone.runs()
   for (const bond_id of start.tickets ?? []) {
-    await phone.prepare_a_ticket({ bond_id, face_id: start.face_id, relays: [the_relay] })
+    await phone.prepare_a_ticket({ bond_id, face_id: start.face_id, relays: [the_cumino_relay] })
   }
   await phone.runs()
   return phone

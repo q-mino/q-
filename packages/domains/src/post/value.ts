@@ -34,8 +34,12 @@ export const deposit_address = z
   .regex(/^[A-Za-z0-9_-]+$/)
   .max(128)
 
-/** A relay of Cumino's, deposited on by D over its HTTP interface (MBX-9): its `https` URL, as a bond keeps it (BND-4). */
-export const a_cumino_relay = z.url({ protocol: /^https$/ }).max(2048)
+/** A relay of Cumino's, deposited on by D over its HTTP interface (MBX-9): its `https` URL, under the case's name (BND-4). */
+export const a_cumino_relay = z.strictObject({
+  a_cumino_relay: z.strictObject({
+    address: z.url({ protocol: /^https$/ }).max(2048),
+  }),
+})
 
 /** A relay of Nostr's, deposited on by the deposit address on Nostr (SEA-10): its `wss` URL, under the case's name (BND-4). */
 export const a_nostr_relay = z.strictObject({
@@ -44,7 +48,7 @@ export const a_nostr_relay = z.strictObject({
   }),
 })
 
-/** A relay's address, an ADT (BND-4): a relay of Cumino's, its URL as it was always written, or a relay of Nostr's. */
+/** A relay's address, an ADT (BND-4): a relay of Cumino's or a relay of Nostr's, each by its case. */
 export const relay_address = z.union([a_cumino_relay, a_nostr_relay])
 
 /** The relays of a mailbox: one to four, as a bond keeps them (BND-4). */
@@ -65,27 +69,19 @@ export const mailbox = z
   })
   .refine(
     (mailbox) =>
-      mailbox.relays.some((relay) => typeof relay !== 'string') ===
+      mailbox.relays.some((relay) => 'a_nostr_relay' in relay) ===
       (mailbox.nostr_deposit_address !== undefined),
     "a deposit address on Nostr if and only if a relay is Nostr's",
   )
 
 /**
- * The most a letter carries for its use case, or for its event, as a node
- * writes it: 16 KiB of its canonical JSON in UTF-8 (PST-12), so that every
+ * The most a letter carries for its use case, or for its event: 16 KiB of its canonical JSON in UTF-8 (PST-12), so that every
  * letter, signed, sealed and told in its envelope, fits an event of a relay
  * of Nostr's (32 KiB, the least the relays tried keep: an envelope of at
  * most 31 500 characters), what Cumino's relay keeps (MBX-1: 64 KiB), and
  * what the safe signs (SEA-1's limit). [Q, C, 11 Dec 2026]
  */
 const the_most_a_letter_carries = 16_384
-
-/**
- * The most a letter received carries: 32 KiB, as a node wrote until the
- * limit came down to 16 KiB (Nostr's stage 1), so that a letter of a phone
- * not updated still opens (PST-12).
- */
-const the_most_a_letter_received_carries = 32_768
 
 /** The length of a text in UTF-8, by its code points (the domains have no `TextEncoder`, GR-8). */
 const utf8_length = (text: string): number =>
@@ -105,20 +101,12 @@ const a_json_value_of_at_most = (bytes: number) =>
 
 /**
  * What a letter carries for the use case it invokes, or the event a response
- * carries, as a node writes it: a JSON value, a claim (F2), which the leaf's
+ * carries: a JSON value, a claim (F2), which the leaf's
  * schema or the asker's delivery parses, at most `the_most_a_letter_carries`
  * (PST-12). Unknown to the post's types: a recursive JSON type goes too deep
  * for the library's (TS2589).
  */
 export const content = a_json_value_of_at_most(the_most_a_letter_carries)
-
-/**
- * What a letter received carries, its input or its event: as `content`, up
- * to `the_most_a_letter_received_carries`, what a node wrote before the
- * limit came down (PST-12): an opened letter, the response taken, the
- * answer kept.
- */
-export const content_received = a_json_value_of_at_most(the_most_a_letter_received_carries)
 
 /** The bytes of something the post gives the machine: a signed content, a sealed letter, an envelope. */
 export const some_bytes = bytes().max(87_382)
@@ -181,7 +169,7 @@ export const request = z.strictObject({
   to: deposit_address,
   declared_at: date_time,
   invokes: invocation,
-  input: content_received,
+  input: content,
 })
 
 /**
@@ -197,7 +185,7 @@ export const response = z.strictObject({
   to: deposit_address,
   declared_at: date_time,
   answers: identity,
-  event: content_received,
+  event: content,
 })
 
 /** A letter: a request or a response. */

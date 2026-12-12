@@ -1,3 +1,5 @@
+import * as zz from '@q-mino/domains/library'
+import { unknown } from '@q-mino/domains/persona/unknown/_version.ts'
 import { describe, expect, test } from 'vitest'
 import { a_node, a_story, shown, until, type NodeUnderTest } from '../node/harness.ts'
 
@@ -68,7 +70,7 @@ describe('the introduction through post (BND-10, F7)', () => {
                 of: 'the_kernel',
                 persona: 'unknown',
                 use_case: 'usecase/introduce_myself',
-                version: '1.0.0',
+                version: unknown[zz.$Version],
               },
               input: {
                 secret: (await shown(anna, 'L_b')).secret,

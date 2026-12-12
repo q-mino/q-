@@ -635,7 +635,7 @@ export const a_round = ({ site, relay, tries, chrome_path }) => {
     if (!response.ok) throw new Error(`build_info.js: ${response.status}`)
     const text = await response.text()
     const said = (key) => new RegExp(`"${key}": "([^"]*)"`).exec(text)?.[1]
-    // The Nostr relays (Nostr's stage 1): `"nostr_relays": [ "wss://…", … ]`, none before.
+    // The Nostr relays (Nostr's stage 1): `"nostr_relays": [ "wss://…", … ]`, none on dev.
     const nostr_relays = [
       ...(/"nostr_relays": \[([^\]]*)\]/.exec(text)?.[1] ?? '').matchAll(/"([^"]+)"/g),
     ].map(([, address]) => address)
@@ -644,8 +644,11 @@ export const a_round = ({ site, relay, tries, chrome_path }) => {
       relay: said('relay'),
       channel: said('channel'),
       nostr_relays,
-      declares: said('declares') ?? 'the_relay_and_the_nostr_relays',
+      declares: said('declares'),
     }
+    // Every build since Nostr's stage 1 says what its bonds declare: no site of before is read.
+    if (report.release.declares === undefined)
+      throw new Error('build_info.js says nothing of declares')
     if (commit !== undefined && report.release.commit !== commit) {
       throw new Error(`the site serves ${report.release.commit}, not ${commit}`)
     }

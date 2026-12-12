@@ -130,7 +130,10 @@ const their_ticket = (introduced_as: string): activities_value.their_ticket =>
   activities_value.their_ticket.parse({
     key: `the_key_of_${introduced_as}`,
     introduced_as,
-    mailbox: { deposit_address: `the_box_of_${introduced_as}`, relays: ['wss://relay.example'] },
+    mailbox: {
+      deposit_address: `the_box_of_${introduced_as}`,
+      relays: [{ a_cumino_relay: { address: 'https://relay.example' } }],
+    },
     secret: 'a_secret',
   })
 
@@ -164,7 +167,7 @@ const a_card_of = (bond: string, name: string): ui_value.a_contact_card =>
     introduced_as: name,
     confirmation: { state: 'received', at: ten },
     handshake: { way: 'in_person', at: ten },
-    their_relays: ['wss://relay.example'],
+    their_relays: [{ a_cumino_relay: { address: 'https://relay.example' } }],
   })
 
 /** What a contact's screen is given. */
@@ -1589,13 +1592,18 @@ describe('ui, the screens of stage 1 (part 16.2)', () => {
   })
 
   test('a relay of a contact by its address, and whether one is a Nostr relay (Nostr’s stage 1)', () => {
-    const relays = ['https://relay.cumino.test', { a_nostr_relay: { address: 'wss://nos.lol' } }]
+    const relays = [
+      { a_cumino_relay: { address: 'https://relay.cumino.test' } },
+      { a_nostr_relay: { address: 'wss://nos.lol' } },
+    ]
     expect(relays.map(ui.the_address_of_a_relay)).toEqual([
       'https://relay.cumino.test',
       'wss://nos.lol',
     ])
     expect(ui.it_has_a_nostr_relay(relays)).toBe(true)
-    expect(ui.it_has_a_nostr_relay(['https://relay.cumino.test'])).toBe(false)
+    expect(
+      ui.it_has_a_nostr_relay([{ a_cumino_relay: { address: 'https://relay.cumino.test' } }]),
+    ).toBe(false)
   })
 
   test('no network, when her phone tells it, told apart from a relay silent, whatever the relay last did', () => {

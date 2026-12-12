@@ -81,7 +81,7 @@ describe('the relays the node’s tickets declare (REL-8)', () => {
       { a_nostr_relay: { address: 'wss://nos.lol' } },
     ]
     expect(the_relays_declared({ ...relays, declares: 'the_relay_and_the_nostr_relays' })).toEqual([
-      'https://relay.cumino.test',
+      { a_cumino_relay: { address: 'https://relay.cumino.test' } },
       ...the_nostr_relays,
     ])
     expect(the_relays_declared({ ...relays, declares: 'the_nostr_relays_alone' })).toEqual(
@@ -93,7 +93,7 @@ describe('the relays the node’s tickets declare (REL-8)', () => {
         nostr_relays: [],
         declares: 'the_relay_and_the_nostr_relays',
       }),
-    ).toEqual(['https://relay.cumino.test'])
+    ).toEqual([{ a_cumino_relay: { address: 'https://relay.cumino.test' } }])
   })
 })
 

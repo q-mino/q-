@@ -82,6 +82,9 @@ export const time_zone = zz.time_zone.parse('UTC')
 /** The relay of the stories (BND-4): one, in stage 1. */
 export const the_relay = 'https://relay.q-mino.test'
 
+/** The same relay as a mailbox declares it: a relay of Cumino's, by its case (BND-4). */
+export const the_cumino_relay = { a_cumino_relay: { address: the_relay } }
+
 /** The scope of the port of requests' calls (EXT-2), under which it sends: step 12.4 wires it. */
 export const the_scope_of_the_port_of_requests = 'the_port_of_requests'
 
@@ -423,7 +426,7 @@ export const a_phone = async (
   const key: string = made_face.public_key
   const deposit_address = `hash-of-${start.collect_secret}`
   /** A phone's mailbox as the bond with it gives it: its D, at the relay. */
-  const mailbox = { deposit_address, relays: [the_relay] }
+  const mailbox = { deposit_address, relays: [the_cumino_relay] }
   const seen = new Set<string>()
   /** What a peer's leaf answered under a request's identity (DOM-11), as its duplicate branch keeps it: the harness plays it (step 13). */
   const served = new Map<string, unknown>()
@@ -440,7 +443,7 @@ export const a_phone = async (
   /** What the phone collects at its mailbox, in the relay's order: the deposits the relay keeps there, through the stack's collect port. */
   const collect = the_relay_s_transports(relay, { clock: time.clock, hash }).collect
   const collects = async (): Promise<readonly { deposit_id: string; envelope: string }[]> =>
-    collect({ deposit_address, collect_secret: start.collect_secret, relays: [the_relay] })
+    collect({ deposit_address, collect_secret: start.collect_secret, relays: [the_cumino_relay] })
 
   /** The envelopes at the phone's mailbox it has not opened yet, each opened by its face (PST-4). */
   const opens_what_came = async (): Promise<readonly Opened[]> => {

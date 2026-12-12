@@ -456,25 +456,6 @@ export const stories_of_the_safe = (
       expect(entries_of(await safe.signs_a_digest('M2', G1))).toEqual([])
     })
 
-    test('a mailbox key drawn before Nostr signs nothing on Nostr', async () => {
-      const safe = await a_safe(primitives, {}, storage)
-      await safe.draws_a_mailbox_key('M1', { operation: 'a-mailbox-for-the-bond-with-bruno' })
-      const D1 = told(primitives.blake2b_256(R1))
-      // The return as the machine gave it before the safe 1.1.0: R and D only.
-      expect(
-        last_of(
-          await safe.keeps_a_mailbox_key(
-            { mailbox_key_id: 'M1', collect_secret: told(R1), deposit_address: D1 },
-            { operation: 'a-return-of-1.0.0' },
-          ),
-        ),
-      ).toMatchObject({ outcome: 'applied' })
-      expect(entries_of(await safe.the_key_of('M1'))).toEqual([
-        { id: 'M1', collect_secret: told(R1), deposit_address: D1 },
-      ])
-      expect(entries_of(await safe.signs_a_digest('M1', G1))).toEqual([])
-    })
-
     test('a content signed by a face holds for its public key', async () => {
       const safe = await with_F1(primitives, storage)
       const recorded = await safe.recorded()

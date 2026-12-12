@@ -76,10 +76,9 @@ export type face_of_mine = z.output<typeof face_of_mine>
 
 /**
  * A relay of Cumino's, where a mailbox is deposited on and collected from
- * over the relay's HTTP interface (MBX-9), by its D: its `https` URL,
- * written as every ticket has written it since stage 1, so that a phone not
- * updated reads every ticket that declares no other relay (BND-4). The
- * peer's is its claim (F2).
+ * over the relay's HTTP interface (MBX-9), by its D: its `https` URL, under
+ * the case's name, as a Nostr relay's (BND-4). The peer's is its claim
+ * (F2).
  *
  * @see {@link value.a_cumino_relay}
  */
@@ -97,9 +96,9 @@ export const a_nostr_relay = value.a_nostr_relay
 export type a_nostr_relay = z.output<typeof a_nostr_relay>
 
 /**
- * The address of a relay (BND-4), an ADT: a relay of Cumino's, its URL as
- * it was always written; or a relay of Nostr's, by its case. Another kind
- * of relay is another case. [Q, C, 11 Dec 2026]
+ * The address of a relay (BND-4), an ADT: a relay of Cumino's or a relay of
+ * Nostr's, each by its case. Another kind of relay is another case.
+ * [Q, C, 11 Dec 2026; each case an object, 12 Dec 2026]
  *
  * @see {@link value.relay_address}
  */

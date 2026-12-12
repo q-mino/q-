@@ -78,8 +78,7 @@ export type draw_a_mailbox_key_input = z.output<typeof draw_a_mailbox_key_input>
 /**
  * The safe keeps the collect secret its machine drew, the deposit address
  * that hashes it (SEA-4) and its deposit address on Nostr (SEA-10): the
- * return of the draw. A return without the last, as the machine gave it
- * before the safe 1.1.0, keeps a key that has no key on Nostr.
+ * return of the draw.
  *
  * @see {@link command.keep_a_mailbox_key}
  */

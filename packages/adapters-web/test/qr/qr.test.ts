@@ -11,7 +11,14 @@ import {
   type ALook,
   type Modules,
 } from '../../src/index.ts'
-import { a_blank_frame, a_frame_of, a_ticket, lucas_ticket, the_page } from '../fixtures.ts'
+import {
+  a_blank_frame,
+  a_frame_of,
+  a_ticket,
+  lucas_ticket,
+  lucas_ticket_on_nostr,
+  the_page,
+} from '../fixtures.ts'
 
 // QRs drawn and read (WEB-2): a text drawn as a QR, read back from a
 // camera's frame; the SVG of the same modules; the texts seen through a
@@ -74,9 +81,14 @@ describe("a ticket's QR", () => {
     expect(modules[4]?.[4]).toBe(true)
   })
 
-  test('of a ticket on a relay of a usual address fits a phone screen: version 16 at most, 81 modules and its quiet zone', () => {
+  test('of a ticket on a relay of a usual address fits a phone screen: version 17 at most, 85 modules and its quiet zone', () => {
     const modules = modules_of(link_of(lucas_ticket))
-    expect(modules.length).toBeLessThanOrEqual(81 + 8)
+    expect(modules.length).toBeLessThanOrEqual(85 + 8)
+  })
+
+  test('of a ticket on the relays of the release, Cumino’s and three Nostr relays: version 22 at most, 105 modules and its quiet zone', () => {
+    const modules = modules_of(link_of(lucas_ticket_on_nostr))
+    expect(modules.length).toBeLessThanOrEqual(105 + 8)
   })
 
   test('in SVG draws the same modules, dark on light', () => {
@@ -100,7 +112,10 @@ describe("a ticket's QR", () => {
     })
     expect(the_qr_of('é'.repeat(Math.ceil((the_bytes_a_qr_holds + 1) / 2))).drawn).toBe('nothing')
     const far_relay = `https://relay.example/${'r'.repeat(2000)}`
-    const ticket = { ...lucas_ticket, mailbox: { ...lucas_ticket.mailbox, relays: [far_relay] } }
+    const ticket = {
+      ...lucas_ticket,
+      mailbox: { ...lucas_ticket.mailbox, relays: [{ a_cumino_relay: { address: far_relay } }] },
+    }
     expect(the_qr_of(link_of(ticket)).drawn).toBe('nothing')
   })
 

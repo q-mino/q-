@@ -15,7 +15,7 @@ export const bruno_s_card = ui_value.a_contact_card.parse({
   introduced_as: 'Bruno',
   confirmation: { state: 'received', at: ten_in_rome },
   handshake: { way: 'in_person', at: ten_in_rome },
-  their_relays: ['wss://relay.example'],
+  their_relays: [{ a_cumino_relay: { address: 'https://relay.example' } }],
 })
 
 export const carla_s_card = ui_value.a_contact_card.parse({

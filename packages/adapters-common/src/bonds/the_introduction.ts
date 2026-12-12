@@ -46,21 +46,6 @@ const the_mailbox_declared = (
     : { nostr_deposit_address: mailbox.nostr_deposit_address }),
 })
 
-/** The version of `unknown` before a mailbox could have relays of Nostr's: every node of the major reads it. */
-const the_version_before_nostr = '1.0.0'
-
-/**
- * The version of `unknown` an introduction speaks (PER-17, readers first):
- * its current with a relay of Nostr's in my mailbox, which a node of 1.0.0
- * cannot read, and tells so (`version_not_supported`); else 1.0.0, so that
- * a phone not updated still bonds with a mailbox on Cumino's relay alone.
- * Once every phone reads 1.1.0, the current always. [Q, C, 11 Dec 2026]
- */
-const the_version_an_introduction_speaks = (mailbox: AMailbox): zz.Semver =>
-  mailbox.relays.some((relay) => typeof relay !== 'string')
-    ? unknown[zz.$Version]
-    : the_version_before_nostr
-
 /**
  * The address book's reads the introduction needs (BND-10): a bond kept, my
  * face of it and my mailbox; my faces, by id with the name each is
@@ -119,9 +104,8 @@ type MySide =
  * read now (the bond kept, my face of it and its name, my mailbox of the
  * bond); then the kernel's port of requests called with the effect's path
  * and the entry's id (the request's identity, F7), the bond, the leaf
- * `introduce_myself` of `unknown` at the version my mailbox needs
- * (`the_version_an_introduction_speaks`, PER-17), their ticket's secret, my
- * face's name and my mailbox,
+ * `introduce_myself` of `unknown` at the version the node speaks (its
+ * current, PER-17), their ticket's secret, my face's name and my mailbox,
  * waiting the ticket's 48 hours. The effect has no return: a response that
  * says the bond is made or confirmed delivers it; any other answer
  * exhausts it with its reason, a dead letter shown to the user (DOM-15,
@@ -160,7 +144,7 @@ export const the_delivery_of_my_introduction =
       invokes: {
         persona: 'unknown',
         use_case: the_leaf,
-        version: the_version_an_introduction_speaks(mine.mailbox),
+        version: unknown[zz.$Version],
       },
       input: {
         secret: entry.payload.their_ticket.secret,

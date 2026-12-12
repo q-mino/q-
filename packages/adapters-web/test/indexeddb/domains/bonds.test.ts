@@ -15,7 +15,7 @@ import { bonds_ports_on_the_node_s_database } from '@q-mino/adapters-common'
 // The domains' suites over the adapter are the conformance's (TST-1).
 
 const time_zone = zz.time_zone.parse('UTC')
-const the_relay = 'https://relay.q-mino.test'
+const the_relay = { a_cumino_relay: { address: 'https://relay.q-mino.test' } }
 const at = zz.date_time.parse('2026-11-16T10:00:00.000Z')
 
 /** Every event of a stream, in order. */
@@ -112,7 +112,11 @@ const annas_ticket = async () => {
       ticket,
     ),
   )
-  const mailbox = { bond_id: 'L_b', deposit_address: D }
+  const mailbox = {
+    bond_id: 'L_b',
+    deposit_address: D,
+    nostr_deposit_address: base64url_of(new Uint8Array(32).fill(8)),
+  }
   await all(
     address_book.keep_the_mailbox_of_a_ticket(
       sent_as('bonds/address_book/usecase/keep_the_mailbox_of_a_ticket', mailbox)(),
@@ -158,7 +162,11 @@ test('a first face made, then a ticket ready: the reads give them back', async (
   // Being prepared, the ticket has no mailbox to show.
   expect(entries_of(await all(address_book.my_ticket(when(), { bond_id: 'L_b' })))).toEqual([])
   const D = base64url_of(new Uint8Array(32).fill(9))
-  const mailbox = { bond_id: 'L_b', deposit_address: D }
+  const mailbox = {
+    bond_id: 'L_b',
+    deposit_address: D,
+    nostr_deposit_address: base64url_of(new Uint8Array(32).fill(8)),
+  }
   await all(
     address_book.keep_the_mailbox_of_a_ticket(
       sent_as('bonds/address_book/usecase/keep_the_mailbox_of_a_ticket', mailbox)(),

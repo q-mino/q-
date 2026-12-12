@@ -78,7 +78,10 @@ export const a_node_of_test = (start = '2026-11-28T09:00:00.000Z') => {
           ? their_ticket.parse({
               key: 'A'.repeat(43),
               introduced_as: 'Assistente di Cumino',
-              mailbox: { deposit_address: bond, relays: ['https://relay.q-mino.test'] },
+              mailbox: {
+                deposit_address: bond,
+                relays: [{ a_cumino_relay: { address: 'https://relay.q-mino.test' } }],
+              },
               secret: 'A'.repeat(86),
             })
           : undefined,

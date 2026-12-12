@@ -25,7 +25,7 @@ async function* a_snapshot<entry>(entries: readonly entry[]) {
 }
 
 /** The relay of the story. */
-const relays = ['https://relay.q-mino.test']
+const relays = [{ a_cumino_relay: { address: 'https://relay.q-mino.test' } }]
 
 /**
  * Anna's phone collecting her mailboxes of L_b (D_mb) and L_c (D_mc), with

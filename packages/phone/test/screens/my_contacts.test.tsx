@@ -51,7 +51,7 @@ const carla = ui_value.a_contact_seen.parse({
 const bruno_s_card = ui_value.a_contact_card.parse({
   ...bruno,
   handshake: { way: 'in_person', at: ten_in_rome },
-  their_relays: ['wss://relay.example'],
+  their_relays: [{ a_cumino_relay: { address: 'https://relay.example' } }],
 })
 
 /** The entry of her contacts that holds these words. */

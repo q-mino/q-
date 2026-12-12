@@ -40,7 +40,7 @@ export const face_position = value.face_position
 export type face_position = z.output<typeof face_position>
 
 /**
- * A relay of Cumino's: its `https` URL, `https://relay.q-mino.test`.
+ * A relay of Cumino's: its `https` URL, under the case's name, `https://relay.q-mino.test`.
  *
  * @see {@link value.a_cumino_relay}
  */
@@ -56,7 +56,7 @@ export const a_nostr_relay = value.a_nostr_relay
 export type a_nostr_relay = z.output<typeof a_nostr_relay>
 
 /**
- * The address of a relay (BND-4): a relay of Cumino's, its URL as it was always written, or a relay of Nostr's.
+ * The address of a relay (BND-4): a relay of Cumino's or a relay of Nostr's, each by its case.
  *
  * @see {@link value.relay_address}
  */

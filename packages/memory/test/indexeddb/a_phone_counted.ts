@@ -21,6 +21,9 @@ import { a_node_on_indexeddb, a_phone_s_storage } from './storage.ts'
 /** The relay of the story (BND-4): one, in stage 1. */
 export const the_relay = 'https://relay.q-mino.test'
 
+/** The same relay as a mailbox declares it: a relay of Cumino's, by its case (BND-4). */
+export const the_cumino_relay = { a_cumino_relay: { address: the_relay } }
+
 /** The scope of the user's entry (`self`, step 15). */
 export const the_scope_of_the_user = 'self/the_user'
 
@@ -228,7 +231,7 @@ export const a_phone_over = async (
     },
     collect: () => Promise.resolve([]),
     extensions: [],
-    relays: [the_relay],
+    relays: [the_cumino_relay],
   })
   const when = (): zz.RootContext => ({
     now: clock.now(),
@@ -321,7 +324,7 @@ export const a_phone_over = async (
         their_face: { key: a_face_of(2).key, introduced_as: 'Bruno' },
         their_mailbox: {
           deposit_address: base64url_of(Uint8Array.from({ length: 32 }, () => 3)),
-          relays: [the_relay],
+          relays: [the_cumino_relay],
         },
         declared_at: when().now,
       }
@@ -329,13 +332,17 @@ export const a_phone_over = async (
         await sends(
           address_book.prepare_a_ticket,
           'prepare_a_ticket',
-          { bond_id: 'L_b', face_id: 'F_a', relays: [the_relay] },
+          { bond_id: 'L_b', face_id: 'F_a', relays: [the_cumino_relay] },
           'anna-ticket-L_b',
         ),
         await sends(
           address_book.keep_the_mailbox_of_a_ticket,
           'keep_the_mailbox_of_a_ticket',
-          { bond_id: 'L_b', deposit_address: D },
+          {
+            bond_id: 'L_b',
+            deposit_address: D,
+            nostr_deposit_address: base64url_of(Uint8Array.from({ length: 32 }, () => 8)),
+          },
           'anna-mailbox-L_b',
           'reaction/ticket',
         ),

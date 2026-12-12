@@ -46,6 +46,7 @@ import {
   composed_from,
   entries_of,
   ping_pong_manifest,
+  the_cumino_relay,
   the_hash_of_a_collect_secret,
   the_relay,
   the_scope_of_an_introduction,
@@ -123,7 +124,7 @@ const annas_phone = async (story: Story) => {
       hash: the_hash_of_a_collect_secret(story.primitives),
     }).collect,
     extensions: [{ manifest: ping_pong_manifest, realm: ping_pong }],
-    relays: [the_relay],
+    relays: [the_cumino_relay],
   })
   let operations = 0
   const parts_traced: TheKernelsTraced[] = []
@@ -408,7 +409,7 @@ describe('her node, over a phone of the stack', () => {
       introduced_as: 'Bruno',
       confirmation: { state: 'received', at: '2026-11-20T10:00:00.000Z' },
       handshake: { way: 'at_a_distance', at: '2026-11-20T10:00:00.000Z' },
-      their_relays: [the_relay],
+      their_relays: [the_cumino_relay],
     })
     expect(await anna.her.a_contact('L_x')).toBeUndefined()
     // Ping pong not active: her node offers Bruno nothing; once she activates it, ping pong.

@@ -19,8 +19,8 @@ export const the_safe_draws_the_key_of_the_ticket_s_mailbox =
 /**
  * When the safe has drawn a mailbox key, the address book keeps its D and
  * its deposit address on Nostr on the ticket, which is ready: of the safe's
- * fact, the key's id, its D and its address on Nostr only (absent on a key
- * drawn before the safe 1.1.0, SEA-10), never its collect secret (SEA-7).
+ * fact, the key's id, its D and its address on Nostr only (SEA-10), never
+ * its collect secret (SEA-7).
  * In stage 1 every mailbox key of the node is a ticket's (BND-7).
  *
  * @see {@link reaction.the_ticket_gets_its_mailbox}

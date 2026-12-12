@@ -180,7 +180,7 @@ export const the_node_started = async (wiring: TheNodesWiring): Promise<TheNodeS
       mailbox: post.mailbox,
       collect: transports.collect,
       extensions: the_extensions_carried,
-      relays: [wiring.relay],
+      relays: [{ a_cumino_relay: { address: wiring.relay } }],
     })
   } catch (fault) {
     await opened.close()

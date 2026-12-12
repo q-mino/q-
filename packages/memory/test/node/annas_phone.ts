@@ -4,7 +4,7 @@ import {
   a_story,
   bonded_by_a_link,
   bonded_in_person,
-  the_relay,
+  the_cumino_relay,
   type NodeUnderTest,
   type Signed,
   type Story,
@@ -63,7 +63,7 @@ export const introduce_myself = the_kernels('unknown', 'usecase/introduce_myself
 export const greetings_at_1 = { extension: 'greetings', majors: [1] }
 
 /** A mailbox at the story's relay. */
-export const at = (deposit_address: string) => ({ deposit_address, relays: [the_relay] })
+export const at = (deposit_address: string) => ({ deposit_address, relays: [the_cumino_relay] })
 
 /** Greetings on Anna's phone: not installed, installed and not activated, or activated (the default). */
 export type AnnasGreetings = 'not_installed' | 'installed' | 'active'

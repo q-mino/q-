@@ -9,8 +9,8 @@ import * as value from './value.ts'
 
 /**
  * Their ticket, as she scanned it or opened its link (BND-7, WEB-1), in her
- * words: a relay of Cumino's by its URL, one of Nostr's by its case, and
- * the deposit address on Nostr beside them (BND-4).
+ * words: a relay of Cumino's or of Nostr's, each by its case, and the
+ * deposit address on Nostr beside them (BND-4).
  *
  * @see {@link value.their_ticket}
  */

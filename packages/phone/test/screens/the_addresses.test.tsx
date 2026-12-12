@@ -52,7 +52,7 @@ const bruno = ui_value.a_contact_seen.parse({
 const bruno_s_card = ui_value.a_contact_card.parse({
   ...bruno,
   handshake: { way: 'in_person', at: ten_in_rome },
-  their_relays: ['wss://relay.example'],
+  their_relays: [{ a_cumino_relay: { address: 'https://relay.example' } }],
 })
 
 const ping_pong = ui_value.an_extension_seen.parse({
@@ -305,7 +305,10 @@ describe("the invitation's ticket and the address", () => {
   const luca = activities_value.their_ticket.parse({
     key: `${'l'.repeat(42)}A`,
     introduced_as: 'Luca',
-    mailbox: { deposit_address: 'D_luca', relays: ['https://relay.example'] },
+    mailbox: {
+      deposit_address: 'D_luca',
+      relays: [{ a_cumino_relay: { address: 'https://relay.example' } }],
+    },
     secret: `${'l'.repeat(85)}A`,
   })
   const the_link = ui_value.what_it_holds.parse({ holds: 'a_ticket', ticket: luca })

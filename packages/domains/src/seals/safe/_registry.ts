@@ -68,8 +68,6 @@ export const registry = {
     mailbox_key_selection.the_mailbox_key_has_this_id,
   'seals/safe/selection/mailbox_key/the_mailbox_key_is_drawn':
     mailbox_key_selection.the_mailbox_key_is_drawn,
-  'seals/safe/selection/mailbox_key/the_mailbox_key_is_on_nostr':
-    mailbox_key_selection.the_mailbox_key_is_on_nostr,
   'seals/safe/calculation/face/the_signature_of_a_content':
     face_calculation.the_signature_of_a_content,
   'seals/safe/calculation/face/the_sealed_content_opened':
@@ -90,8 +88,6 @@ export const registry = {
   'seals/safe/query/the_face_is_made_under_this_id': query.the_face_is_made_under_this_id,
   'seals/safe/query/the_mailbox_key_is_drawn_under_this_id':
     query.the_mailbox_key_is_drawn_under_this_id,
-  'seals/safe/query/the_mailbox_key_is_on_nostr_under_this_id':
-    query.the_mailbox_key_is_on_nostr_under_this_id,
   'seals/safe/query/a_content_signed_by_a_face': query.a_content_signed_by_a_face,
   'seals/safe/query/a_content_signed_by_a_face_input': query.a_content_signed_by_a_face_input,
   'seals/safe/query/a_sealed_content_opened_by_a_face': query.a_sealed_content_opened_by_a_face,

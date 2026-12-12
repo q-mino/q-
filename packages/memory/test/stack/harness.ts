@@ -74,6 +74,9 @@ export const time_zone = zz.time_zone.parse('UTC')
 /** The relay of the stack (BND-4): one, in stage 1. */
 export const the_relay = 'https://relay.q-mino.test'
 
+/** The same relay as a mailbox declares it: a relay of Cumino's, by its case (BND-4). */
+export const the_cumino_relay = { a_cumino_relay: { address: the_relay } }
+
 /**
  * The relay of a story, as a factory makes it: each phone's transports to
  * it, from the stack's in process; and its end, at the story's.
@@ -432,7 +435,7 @@ export const a_story = async (factory: AFactory, plan: AFaultPlan) => {
         elapsed: time.elapsed,
         primitives: a_world_of(factory.primitives, start.phone),
         extensions: (start.carries ?? ['ping_pong']).map((name) => the_extensions_carried[name]),
-        relays: factory.relays ?? [the_relay],
+        relays: factory.relays ?? [the_cumino_relay],
       },
       release: {
         the_realm_s_time: the_realm_s_time(time, timers.a_timer),

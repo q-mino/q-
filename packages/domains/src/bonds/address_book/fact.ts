@@ -54,15 +54,14 @@ export const a_ticket_has_been_asked_for = fact({
 
 /**
  * The safe drew the key of the ticket's mailbox (BND-8): the ticket has its
- * D, and its deposit address on Nostr if the key has one (SEA-10), and is
- * ready. The mailbox keeps the address on Nostr if a relay of it is Nostr's
+ * D and its deposit address on Nostr (SEA-10), and is ready. The mailbox keeps the address on Nostr if a relay of it is Nostr's
  * (`dsl.my_mailbox_drawn`, BND-4).
  */
 export const a_ticket_has_been_prepared = fact({
   payload: z.strictObject({
     bond_id: id.bond_id,
     deposit_address: value.deposit_address,
-    nostr_deposit_address: value.nostr_deposit_address.optional(),
+    nostr_deposit_address: value.nostr_deposit_address,
   }),
 })
 

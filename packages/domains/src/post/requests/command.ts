@@ -237,7 +237,7 @@ export const take_a_response = command({
   input: z.strictObject({
     request_id: id.request_id,
     from: _post.value.face_key,
-    event: _post.value.content_received,
+    event: _post.value.content,
   }),
   outcomes: {
     the_request_waits_for_this_face_so_it_is_answered: [

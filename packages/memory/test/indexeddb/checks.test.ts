@@ -12,7 +12,7 @@ import {
   last_of,
   the_entries_queued,
   the_facts_logged,
-  the_relay,
+  the_cumino_relay,
   the_ticket_s_wait,
   type APhoneCounted,
 } from './a_phone_counted.ts'
@@ -138,7 +138,7 @@ test('L_b renamed and removed twice at the same time: the outcomes of one serial
 })
 
 test('the ticket L_c asked for under two operations, one sent twice, through the leaves of self: one serial order', async () => {
-  const ticket = { bond_id: 'L_c', face_id: 'F_a', relays: [the_relay] }
+  const ticket = { bond_id: 'L_c', face_id: 'F_a', relays: [the_cumino_relay] }
   const requests: readonly ARequest[] = [
     (phone) => phone.the_user('usecase/prepare_a_ticket', ticket, 'anna-asks-for-L_c'),
     (phone) =>
@@ -173,7 +173,7 @@ test('a rejection leaves no fact: the records, the position, the log, the versio
   const before = await kept()
   expect(before.queued).toHaveLength(1)
   // A ticket for a bond that is there already: its branch would queue a wait.
-  const ticket = { bond_id: 'L_b', face_id: 'F_a', relays: [the_relay] }
+  const ticket = { bond_id: 'L_b', face_id: 'F_a', relays: [the_cumino_relay] }
   const refused = await anna.sends(
     anna.node.address_book.prepare_a_ticket,
     'prepare_a_ticket',
@@ -241,7 +241,7 @@ test('a second tab composes nothing; "use here" takes the writer, and the first 
   expect(await first.opened.lost).toBe('used_elsewhere')
   expect(here.opened.term).toBe(first.opened.term + 1)
   const before = await everything_kept(here.opened.connection)
-  const ticket = { bond_id: 'L_b', face_id: 'F_a', relays: [the_relay] }
+  const ticket = { bond_id: 'L_b', face_id: 'F_a', relays: [the_cumino_relay] }
   await expect(
     first.sends(
       first.node.address_book.prepare_a_ticket,
@@ -325,7 +325,7 @@ test('a command the first tab began before "use here" and commits after it write
   // Its lookup waits behind a transaction over the address book's store.
   const held = a_transaction_held(first.opened.connection, 'domain bonds/address_book')
   const count = first.transactions.so_far()
-  const ticket = { bond_id: 'L_b', face_id: 'F_a', relays: [the_relay] }
+  const ticket = { bond_id: 'L_b', face_id: 'F_a', relays: [the_cumino_relay] }
   const begun = first
     .sends(
       first.node.address_book.prepare_a_ticket,

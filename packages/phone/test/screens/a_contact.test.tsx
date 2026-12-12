@@ -34,7 +34,7 @@ const bruno_s_card = ui_value.a_contact_card.parse({
   introduced_as: 'Bruno',
   confirmation: { state: 'received', at: ten_in_rome },
   handshake: { way: 'in_person', at: ten_in_rome },
-  their_relays: ['wss://relay.example'],
+  their_relays: [{ a_cumino_relay: { address: 'https://relay.example' } }],
 })
 
 const carla_s_card = ui_value.a_contact_card.parse({
@@ -129,7 +129,7 @@ describe('a contact', () => {
     expect(the_words(app)).not.toContain(words.a_contact.introduced_as('Bruno'))
     expect(the_words(app)).toContain(words.a_contact.the_handshake.in_person(when))
     expect(the_words(app)).toContain(words.a_contact.the_confirmation.received)
-    expect(the_words(app)).toContain('wss://relay.example')
+    expect(the_words(app)).toContain('https://relay.example')
   })
 
   test('renaming keeps the bond’s name as a draft, renames it once, and drops the draft when done', async () => {
@@ -326,7 +326,7 @@ describe('a contact', () => {
       name: 'Dario',
       introduced_as: 'Dario',
       their_relays: [
-        'https://relay.cumino.test',
+        { a_cumino_relay: { address: 'https://relay.cumino.test' } },
         { a_nostr_relay: { address: 'wss://auth.nostr1.com' } },
       ],
     })

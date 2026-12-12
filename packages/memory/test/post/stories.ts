@@ -19,8 +19,8 @@ import {
   a_story,
   ask_for_a_pong,
   last_of,
+  the_cumino_relay,
   the_post_on_a_cell,
-  the_relay,
   type APostsFactory,
   type Face,
   type PhoneUnderTest,
@@ -205,9 +205,6 @@ export const stories_of_the_post = (
         expect(post_value.content.safeParse(`${the_most}x`).success).toBe(false)
         const envelope = await sealed_text(A, fullest, B.key)
         expect(envelope.length).toBeLessThanOrEqual(31_500)
-        // A letter received carries up to 32 KiB, as a phone not updated wrote it.
-        expect(post_value.content_received.safeParse('x'.repeat(32_766)).success).toBe(true)
-        expect(post_value.content_received.safeParse('x'.repeat(32_767)).success).toBe(false)
       })
     })
 
@@ -388,7 +385,7 @@ export const stories_of_the_post = (
                       },
                       face_id: 'F_a',
                       their_key: bruno.key,
-                      relays: [the_relay],
+                      relays: [the_cumino_relay],
                     },
                   },
                 },

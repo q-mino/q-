@@ -141,6 +141,7 @@ const a_safe = async () => {
         mailbox_key_id,
         collect_secret: told(collect_secret),
         deposit_address: dsl.the_deposit_address_of(primitives)(told(collect_secret)),
+        nostr_deposit_address: dsl.the_nostr_deposit_address_of(primitives)(told(collect_secret)),
       }
       return all(
         ports.keep_a_mailbox_key(

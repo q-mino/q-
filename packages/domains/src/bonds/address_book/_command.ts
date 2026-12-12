@@ -113,9 +113,8 @@ export type prepare_a_ticket_input = z.output<typeof prepare_a_ticket_input>
 
 /**
  * The safe drew the key of the ticket's mailbox (BND-8): the address book
- * keeps its D and its deposit address on Nostr (a key drawn since the safe
- * 1.1.0 has one, SEA-10), by a reaction (`reaction/ticket`), and the ticket
- * is ready to be shown. Come after the ticket expired, it changes nothing
+ * keeps its D and its deposit address on Nostr (SEA-10), by a reaction
+ * (`reaction/ticket`), and the ticket is ready to be shown. Come after the ticket expired, it changes nothing
  * (DOM-23: a step's outcome is a fact).
  *
  * @see {@link command.keep_the_mailbox_of_a_ticket}
