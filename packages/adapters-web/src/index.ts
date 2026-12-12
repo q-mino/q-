@@ -122,8 +122,11 @@ export {
   the_window_of_a_collect,
   the_longest_wait_for_a_nostr_relay,
   the_idle_time_of_a_connection,
+  the_wraps_checked_once,
+  type ACheckOfAWrap,
   type AnAnswerToAWrap,
   type Heard,
+  type TheWrapsCheckedOnce,
   type TheNostrRelaysAsMet,
   type TheNostrWiring,
 } from './nostr_client/index.ts'
