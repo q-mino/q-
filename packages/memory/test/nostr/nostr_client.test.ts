@@ -1,10 +1,15 @@
 import { schnorr } from '@noble/curves/secp256k1.js'
-import { the_answer_to_a_wrap, the_nostr_client, type Heard } from '@q-mino/adapters-web'
+import {
+  the_answer_to_a_wrap,
+  the_nostr_client,
+  the_wraps_checked_once,
+  type Heard,
+} from '@q-mino/adapters-web'
 import * as zz from '@q-mino/domains/library'
 import type { Deposited } from '@q-mino/domains/post/_dsl.ts'
 import { SendingOnClosedConnection } from 'nostr-tools/abstract-relay'
 import { finalizeEvent, generateSecretKey, verifyEvent, type NostrEvent } from 'nostr-tools/pure'
-import { describe, expect, test } from 'vitest'
+import { describe, expect, test, vi } from 'vitest'
 import * as z from 'zod'
 import { a_nostr_network, type ANostrRelay, type ARelaysWays } from './a_nostr_network.ts'
 
@@ -91,6 +96,21 @@ const a_wrap_left_by_another = (
     },
     generateSecretKey(),
   )
+
+/** A signature that does not hold: the first digit of one that does, changed. */
+const another_signature = (sig: string): string =>
+  sig.replace(/^./, (first) => (first === '0' ? '1' : '0'))
+
+/** A wrap as it comes over the wire: its fields alone, none of what nostr-tools remembers of a check on the object. */
+const as_from_the_wire = (wrap: NostrEvent): NostrEvent => ({
+  id: wrap.id,
+  pubkey: wrap.pubkey,
+  created_at: wrap.created_at,
+  kind: wrap.kind,
+  tags: wrap.tags,
+  content: wrap.content,
+  sig: wrap.sig,
+})
 
 /** The one thing in a list, or a failure of the test. */
 const the_only = <thing>(things: readonly thing[]): thing => {
@@ -517,13 +537,44 @@ describe('a collect', () => {
     const client = a_client(network)
     const mailbox = a_mailbox_key()
     const forged = a_wrap_left_by_another(mailbox.p, 'a-forged-one')
-    relay.keeps({
-      ...forged,
-      sig: forged.sig.replace(/^./, (first) => (first === '0' ? '1' : '0')),
-    })
+    relay.keeps({ ...forged, sig: another_signature(forged.sig) })
     relay.keeps(a_wrap_left_by_another(mailbox.p, 'a-true-one'))
     const collected = await client.collect(a_collect(mailbox, nostr_relays(relay)))
     expect(collected.map((each) => each.envelope)).toEqual(['a-true-one'])
+    client.closes()
+  })
+
+  test('a wrap whose signature does not hold is skipped at every collect, not only the first', async () => {
+    const network = a_nostr_network(() => now)
+    const relay = network.relay('wss://one.nostr.test')
+    const client = a_client(network)
+    const mailbox = a_mailbox_key()
+    const forged = a_wrap_left_by_another(mailbox.p, 'a-forged-one')
+    relay.keeps({ ...forged, sig: another_signature(forged.sig) })
+    relay.keeps(a_wrap_left_by_another(mailbox.p, 'a-true-one'))
+    for (let pass = 0; pass < 3; pass += 1) {
+      const collected = await client.collect(a_collect(mailbox, nostr_relays(relay)))
+      expect(collected.map((each) => each.envelope)).toEqual(['a-true-one'])
+    }
+    client.closes()
+  })
+
+  test('a wrap collected before, given again with its content changed under its id and signature, is skipped', async () => {
+    const network = a_nostr_network(() => now)
+    const one = network.relay('wss://one.nostr.test')
+    const another = network.relay('wss://another.nostr.test')
+    const client = a_client(network)
+    const mailbox = a_mailbox_key()
+    const true_one = a_wrap_left_by_another(mailbox.p, 'the-true-one')
+    one.keeps(true_one)
+    const first = await client.collect(a_collect(mailbox, nostr_relays(one)))
+    expect(first.map((each) => each.envelope)).toEqual(['the-true-one'])
+    // Another relay gives the same id and signature over another content, before the true one:
+    // taken, it would stand for the true one, which the client takes once by its id.
+    another.keeps({ ...true_one, content: 'a-changed-one' })
+    another.keeps(true_one)
+    const second = await client.collect(a_collect(mailbox, nostr_relays(another)))
+    expect(second).toEqual(first)
     client.closes()
   })
 
@@ -579,6 +630,74 @@ describe('a collect', () => {
     expect(await client.collect(a_collect(a_mailbox_key(), nostr_relays(relay)))).toEqual([])
     expect(client.the_relays.last(relay.address)).toBe('answered')
     client.closes()
+  })
+})
+
+describe('the wraps checked once', () => {
+  /** The check of the wraps over nostr-tools' own, the content of each wrap it was asked about kept. */
+  const counted = () => {
+    const asked: string[] = []
+    const wraps = the_wraps_checked_once((wrap) => {
+      asked.push(wrap.content)
+      return verifyEvent(wrap)
+    })
+    return { wraps, asked }
+  }
+
+  /** A mailbox's `p`, for the wraps of these tests. */
+  const p = 'ab'.repeat(32)
+
+  test('a signature is checked the first time a wrap comes; met again, the wrap holds by its id', () => {
+    const { wraps, asked } = counted()
+    const wrap = a_wrap_left_by_another(p, 'a-wrap')
+    for (let pass = 0; pass < 5; pass += 1) expect(wraps.holds(as_from_the_wire(wrap))).toBe(true)
+    expect(asked).toEqual(['a-wrap'])
+  })
+
+  test('met again with a field changed under its id and signature, a wrap does not hold, by its id', () => {
+    const { wraps, asked } = counted()
+    const wrap = a_wrap_left_by_another(p, 'a-wrap')
+    expect(wraps.holds(as_from_the_wire(wrap))).toBe(true)
+    expect(wraps.holds(as_from_the_wire({ ...wrap, content: 'a-changed-one' }))).toBe(false)
+    expect(wraps.holds(as_from_the_wire({ ...wrap, created_at: wrap.created_at - 1 }))).toBe(false)
+    expect(wraps.holds(as_from_the_wire({ ...wrap, tags: [['p', 'cd'.repeat(32)]] }))).toBe(false)
+    expect(asked).toEqual(['a-wrap'])
+  })
+
+  test('met again with another signature or another key, a wrap is checked again', () => {
+    const { wraps, asked } = counted()
+    const wrap = a_wrap_left_by_another(p, 'a-wrap')
+    expect(wraps.holds(as_from_the_wire(wrap))).toBe(true)
+    expect(wraps.holds(as_from_the_wire({ ...wrap, sig: another_signature(wrap.sig) }))).toBe(false)
+    expect(wraps.holds(as_from_the_wire({ ...wrap, pubkey: 'cd'.repeat(32) }))).toBe(false)
+    expect(asked).toEqual(['a-wrap', 'a-wrap', 'a-wrap'])
+    // The one that held is still remembered.
+    expect(wraps.holds(as_from_the_wire(wrap))).toBe(true)
+    expect(asked).toHaveLength(3)
+  })
+
+  test('a wrap that did not hold is not remembered: met again, it is checked again', () => {
+    const { wraps, asked } = counted()
+    const wrap = a_wrap_left_by_another(p, 'a-forged-one')
+    const forged = { ...as_from_the_wire(wrap), sig: another_signature(wrap.sig) }
+    expect(wraps.holds(forged)).toBe(false)
+    expect(wraps.holds(as_from_the_wire(forged))).toBe(false)
+    expect(asked).toEqual(['a-forged-one', 'a-forged-one'])
+  })
+
+  test('those older than a time are forgotten: met again, their signature is checked again', () => {
+    const { wraps, asked } = counted()
+    const old = a_wrap_left_by_another(p, 'an-old-one')
+    const recent = finalizeEvent(
+      { kind: 1059, created_at: now, tags: [['p', p]], content: 'a-recent-one' },
+      generateSecretKey(),
+    )
+    expect(wraps.holds(as_from_the_wire(old))).toBe(true)
+    expect(wraps.holds(as_from_the_wire(recent))).toBe(true)
+    wraps.forgets_those_before(now - 30)
+    expect(wraps.holds(as_from_the_wire(old))).toBe(true)
+    expect(wraps.holds(as_from_the_wire(recent))).toBe(true)
+    expect(asked).toEqual(['an-old-one', 'a-recent-one', 'an-old-one'])
   })
 })
 
@@ -675,16 +794,33 @@ describe.each([
     const client = a_client(network)
     const mailbox = a_mailbox_key()
     const wrong = a_mailbox_key()
-    await expect(
-      client.collect({
-        deposit_address: 'D',
-        relays: nostr_relays(relay),
-        key_on_nostr: {
-          nostr_deposit_address: mailbox.key.nostr_deposit_address,
-          signs: wrong.key.signs,
-        },
-      }),
-    ).rejects.toThrow(/signature does not hold/)
+    // nostr-tools meets a challenge the moment the relay sends it (`onauth`), and the client's own
+    // meeting of it is the same attempt (one per connection): the fault is the collect's, and
+    // nostr-tools tells it again on the console, as "automatic auth failed". Expected here, where
+    // the key that signs is not the mailbox's; nothing else is told there.
+    const told = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+    try {
+      await expect(
+        client.collect({
+          deposit_address: 'D',
+          relays: nostr_relays(relay),
+          key_on_nostr: {
+            nostr_deposit_address: mailbox.key.nostr_deposit_address,
+            signs: wrong.key.signs,
+          },
+        }),
+      ).rejects.toThrow(/signature does not hold/)
+      expect(told.mock.calls).toEqual([
+        [
+          'automatic auth failed:',
+          expect.objectContaining({
+            message: `the safe's signature does not hold for ${mailbox.p}`,
+          }),
+        ],
+      ])
+    } finally {
+      told.mockRestore()
+    }
     expect([...relay.proven().values()].flat()).toEqual([])
     client.closes()
   })
