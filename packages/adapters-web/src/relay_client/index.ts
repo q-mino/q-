@@ -297,7 +297,7 @@ export const the_relay_s_http_transports = (
    * [Q, C, 11 Dec 2026]
    */
   const the_cumino_relay_of = (relays: readonly post_value.relay_address[]): string | undefined =>
-    relays.find((relay) => typeof relay === 'string')
+    relays.flatMap((relay) => ('a_cumino_relay' in relay ? [relay.a_cumino_relay.address] : []))[0]
 
   const mailbox: MailboxPort = {
     deposit: async (deposit) => {

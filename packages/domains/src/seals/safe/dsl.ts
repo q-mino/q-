@@ -357,7 +357,3 @@ export const a_mailbox_key_is_there = (
 
 export const the_mailbox_key_is_being_drawn = (the_key: value.mailbox_key | undefined): boolean =>
   the_key?.status === 'being_drawn'
-
-/** Whether a mailbox key has its key on Nostr: drawn since the safe 1.1.0 (SEA-10). */
-export const the_mailbox_key_is_on_nostr = (the_key: value.mailbox_key): boolean =>
-  the_key.status === 'drawn' && the_key.nostr_deposit_address !== undefined

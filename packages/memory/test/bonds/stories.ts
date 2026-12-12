@@ -9,7 +9,7 @@ import {
   entries_of,
   last_of,
   the_address_book_on_a_cell,
-  the_relay,
+  the_cumino_relay,
   type AnAddressBooksFactory,
   type PhoneUnderTest,
   type Shown,
@@ -44,7 +44,7 @@ const wednesday = (time: string): string => `2026-11-18T${time}.000Z`
 const instant = (text: string | undefined): number => Date.parse(text ?? '')
 
 /** The relays of a mailbox on the stories' relay. */
-const on_the_relay = [the_relay]
+const on_the_relay = [the_cumino_relay]
 
 /** The paths of the parts of the facts recorded, fact by fact. */
 const paths_of = (facts: Awaited<ReturnType<PhoneUnderTest['recorded']>>) =>
@@ -1275,7 +1275,10 @@ export const stories_of_the_address_book = (
       const his = await bruno.carries(the_last_letter(bruno))
       const elsewhere = {
         ...his,
-        their_mailbox: { deposit_address: 'another-mailbox', relays: ['https://other.relay.test'] },
+        their_mailbox: {
+          deposit_address: 'another-mailbox',
+          relays: [{ a_cumino_relay: { address: 'https://other.relay.test' } }],
+        },
       }
       expect(last_of((await anna.receives(elsewhere)) ?? [])).toMatchObject({
         outcome: 'applied',
@@ -1295,7 +1298,10 @@ export const stories_of_the_address_book = (
         last_of(
           (await bruno.receives({
             ...hers,
-            their_mailbox: { deposit_address: 'another', relays: ['https://other.relay.test'] },
+            their_mailbox: {
+              deposit_address: 'another',
+              relays: [{ a_cumino_relay: { address: 'https://other.relay.test' } }],
+            },
           })) ?? [],
         ),
       ).toMatchObject({ branch: 'their_introduction_came_already_so_nothing_changes' })
@@ -1309,18 +1315,18 @@ export const stories_of_the_address_book = (
       const T_b = await shown(bruno, 'L_a')
       const facts = (await anna.recorded()).length
       const out_of_form = [
-        ['http://relay.q-mino.test'],
-        ['relay.q-mino.test'],
+        [{ a_cumino_relay: { address: 'http://relay.q-mino.test' } }],
+        [{ a_cumino_relay: { address: 'relay.q-mino.test' } }],
         // A relay of Nostr's is a case, never Cumino's URL with another scheme (BND-4).
-        ['wss://nos.lol'],
+        [{ a_cumino_relay: { address: 'wss://nos.lol' } }],
         [{ a_nostr_relay: { address: 'https://nos.lol' } }],
         [{ a_nostr_relay: { address: 'wss://nos.lol', read: true } }],
         [
-          the_relay,
-          'https://b.relay.test',
-          'https://c.relay.test',
-          'https://d.relay.test',
-          'https://e.relay.test',
+          the_cumino_relay,
+          { a_cumino_relay: { address: 'https://b.relay.test' } },
+          { a_cumino_relay: { address: 'https://c.relay.test' } },
+          { a_cumino_relay: { address: 'https://d.relay.test' } },
+          { a_cumino_relay: { address: 'https://e.relay.test' } },
         ],
         [],
       ]
@@ -1351,7 +1357,7 @@ export const stories_of_the_address_book = (
     test("a ticket on relays of Nostr's declares its deposit address on Nostr, which their bond keeps", async () => {
       const { anna, carla } = await three_phones(primitives, storage)
       const T_c = await shown(carla, 'L_a')
-      const on_nostr = [the_relay, { a_nostr_relay: { address: 'wss://nos.lol' } }]
+      const on_nostr = [the_cumino_relay, { a_nostr_relay: { address: 'wss://nos.lol' } }]
       anna.at(tuesday('18:30:00'))
       await anna.prepare_a_ticket({ bond_id: 'L_c', face_id: 'F_a', relays: on_nostr })
       await anna.runs()
@@ -1383,7 +1389,10 @@ export const stories_of_the_address_book = (
       const an_address_on_nostr = T_b.key
       const out_of_form = [
         // A relay of Nostr's with no deposit address on Nostr: nothing could be deposited there.
-        { ...T_b.mailbox, relays: [the_relay, { a_nostr_relay: { address: 'wss://nos.lol' } }] },
+        {
+          ...T_b.mailbox,
+          relays: [the_cumino_relay, { a_nostr_relay: { address: 'wss://nos.lol' } }],
+        },
         // A deposit address on Nostr with no relay of Nostr's.
         { ...T_b.mailbox, nostr_deposit_address: an_address_on_nostr },
         // Not 32 bytes.

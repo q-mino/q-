@@ -78,7 +78,6 @@ export const common = {
     'Ogni relay vede l’indirizzo di rete di chi deposita e di chi ritira, e può supporre che più caselle ritirate dallo stesso telefono siano della stessa persona: con più relay, più occhi.',
     'Un relay può tacere, perdere o rifiutare: una lettera arriva almeno una volta, da almeno un relay, oppure aspetta.',
     'Le lettere di Cumino si riconoscono dal loro formato: fra gli altri messaggi di Nostr non si confondono del tutto.',
-    'Un telefono con Cumino non aggiornato non legge un biglietto con relay Nostr: chi lo riceve aggiorni l’app.',
   ],
   the_points: {
     opens_the_page: (label) => `Apri la pagina «${label}»`,

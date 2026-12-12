@@ -130,7 +130,7 @@ export interface TheNostrRelaysAsMet {
 /** The Nostr relays of a mailbox: their `wss` addresses, each once (a relay named twice is deposited on once). */
 const the_nostr_relays_of = (relays: readonly post_value.relay_address[]): readonly string[] => [
   ...new Set(
-    relays.flatMap((relay) => (typeof relay === 'string' ? [] : [relay.a_nostr_relay.address])),
+    relays.flatMap((relay) => ('a_nostr_relay' in relay ? [relay.a_nostr_relay.address] : [])),
   ),
 ]
 

@@ -98,37 +98,32 @@ export const my_introduction_is_sent = (the_bond: value.bond | undefined): boole
 export const the_confirmation_is_received = (the_bond: value.bond | undefined): boolean =>
   the_bond?.confirmation?.state === 'received'
 
-/** A relay of Nostr's, not of Cumino's (BND-4). */
+/** A relay of Nostr's, by its case (BND-4). */
 export const is_a_nostr_relay = (relay: value.relay_address): relay is value.a_nostr_relay =>
-  typeof relay !== 'string'
+  'a_nostr_relay' in relay
 
-/** A relay of Cumino's, its `https` URL (BND-4). */
+/** A relay of Cumino's, by its case (BND-4). */
 export const is_a_cumino_relay = (relay: value.relay_address): relay is value.a_cumino_relay =>
-  typeof relay === 'string'
+  'a_cumino_relay' in relay
 
 /**
  * My mailbox once the safe drew its key (BND-8, BND-4): the relays I
  * declared, its D, and its deposit address on Nostr if a relay of it is
- * Nostr's, so that a ticket on Cumino's relay alone is written as before
- * and a phone not updated reads it. With no address on Nostr (a key drawn
- * before the safe 1.1.0, SEA-10) the relays of Nostr's go: nothing would be
- * deposited there. A ticket asked for with relays of Nostr's alone meets no
- * such key: both come with the same version. [Q, C, 11 Dec 2026]
+ * Nostr's: a mailbox declares what is deposited on, no more. Every key the
+ * safe draws has its address on Nostr (SEA-10). [Q, C, 11 Dec 2026; the key
+ * with no address on Nostr gone, 12 Dec 2026]
  */
 export const my_mailbox_drawn = (
   being_drawn: value.my_mailbox_being_drawn,
   drawn: {
     readonly deposit_address: value.deposit_address
-    readonly nostr_deposit_address?: value.nostr_deposit_address | undefined
+    readonly nostr_deposit_address: value.nostr_deposit_address
   },
 ): value.my_mailbox =>
-  drawn.nostr_deposit_address !== undefined && being_drawn.relays.some(is_a_nostr_relay)
+  being_drawn.relays.some(is_a_nostr_relay)
     ? {
         deposit_address: drawn.deposit_address,
         relays: being_drawn.relays,
         nostr_deposit_address: drawn.nostr_deposit_address,
       }
-    : {
-        deposit_address: drawn.deposit_address,
-        relays: being_drawn.relays.filter(is_a_cumino_relay),
-      }
+    : { deposit_address: drawn.deposit_address, relays: being_drawn.relays }

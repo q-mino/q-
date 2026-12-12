@@ -929,7 +929,7 @@ describe('a collect that finds a relay at fault', () => {
 })
 
 describe('a mailbox the client cannot serve', () => {
-  const relay_of_cumino = 'https://relay.q-mino.test'
+  const relay_of_cumino = { a_cumino_relay: { address: 'https://relay.q-mino.test' } }
 
   test('a deposit at a mailbox with only Cumino relays throws', async () => {
     const network = a_nostr_network(() => now)

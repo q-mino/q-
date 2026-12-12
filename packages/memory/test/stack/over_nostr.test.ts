@@ -4,7 +4,7 @@ import { the_nostr_client } from '@q-mino/adapters-web'
 import type { Primitives } from '@q-mino/domains/seals/safe/_dsl.ts'
 import { a_nostr_network, type ANostrRelay } from '../nostr/a_nostr_network.ts'
 import { fake_primitives } from '../seals/primitives.ts'
-import { the_relay, type AFactory } from './harness.ts'
+import { the_cumino_relay, type AFactory } from './harness.ts'
 import { stories_of_the_stack } from './stories.ts'
 
 // The scenarios of stage 1 over Nostr relays (Nostr's stage 1, part T3;
@@ -43,7 +43,7 @@ const over_nostr = (
 ): AFactory => ({
   primitives,
   relays: [
-    ...(with_cumino_s === 'and_the_stack_s_relay' ? [the_relay] : []),
+    ...(with_cumino_s === 'and_the_stack_s_relay' ? [the_cumino_relay] : []),
     { a_nostr_relay: { address: guarded } },
     { a_nostr_relay: { address: lossy } },
   ],

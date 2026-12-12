@@ -28,12 +28,18 @@ async function* a_snapshot<entry>(entries: readonly entry[]) {
 }
 
 /** Bruno's mailbox of the bond, his ticket's: at the story's relay. */
-const his_mailbox = { deposit_address: 'D_b', relays: ['https://relay.q-mino.test'] }
+const his_mailbox = {
+  deposit_address: 'D_b',
+  relays: [{ a_cumino_relay: { address: 'https://relay.q-mino.test' } }],
+}
 
 /** Bruno's mailbox of the bond on a relay of Nostr's too, with its deposit address on Nostr (BND-4, SEA-10). */
 const his_mailbox_on_nostr = {
   deposit_address: 'D_b',
-  relays: ['https://relay.q-mino.test', { a_nostr_relay: { address: 'wss://nos.lol' } }],
+  relays: [
+    { a_cumino_relay: { address: 'https://relay.q-mino.test' } },
+    { a_nostr_relay: { address: 'wss://nos.lol' } },
+  ],
   nostr_deposit_address: `${'N'.repeat(42)}A`,
 }
 
@@ -41,7 +47,10 @@ const his_mailbox_on_nostr = {
 const her_ticket = {
   key: `${'K'.repeat(42)}A`,
   introduced_as: 'Anna',
-  mailbox: { deposit_address: 'D_md', relays: ['https://relay.q-mino.test'] },
+  mailbox: {
+    deposit_address: 'D_md',
+    relays: [{ a_cumino_relay: { address: 'https://relay.q-mino.test' } }],
+  },
   secret: `${'s'.repeat(85)}A`,
 }
 
@@ -79,7 +88,7 @@ const delivered_when = (answer: AnAnswerToTheKernelsRequest) =>
   })(l_a)
 
 describe('the delivery of my introduction (BND-10, F7)', () => {
-  test('the request: unknown’s introduce_myself at 1.0.0 for a mailbox on Cumino’s relay alone, her ticket’s secret, his name and mailbox, the effect and the entry’s id, the bond, 48 hours', async () => {
+  test('the request: unknown’s introduce_myself at the version of unknown, her ticket’s secret, his name and mailbox, the effect and the entry’s id, the bond, 48 hours', async () => {
     const { port, called } = a_port({ answer: 'no_response' })
     await the_delivery_of_my_introduction({
       clock,
@@ -94,7 +103,7 @@ describe('the delivery of my introduction (BND-10, F7)', () => {
         invokes: {
           persona: 'unknown',
           use_case: 'usecase/introduce_myself',
-          version: '1.0.0',
+          version: unknown[zz.$Version],
         },
         input: { secret: her_ticket.secret, introduced_as: 'Bruno', mailbox: his_mailbox },
         waits: 172_800,
@@ -102,14 +111,13 @@ describe('the delivery of my introduction (BND-10, F7)', () => {
     ])
   })
 
-  test('a mailbox on a relay of Nostr’s: the request speaks unknown’s current version, its deposit address on Nostr in the mailbox (PER-17, readers first)', async () => {
+  test('a mailbox on a relay of Nostr’s: the request speaks the version of unknown, its deposit address on Nostr in the mailbox', async () => {
     const { port, called } = a_port({ answer: 'no_response' })
     await the_delivery_of_my_introduction({
       clock,
       address_book: his_address_book('nothing', his_mailbox_on_nostr),
       the_kernels_port: port,
     })(l_a)
-    expect(unknown[zz.$Version]).toBe('1.1.0')
     expect(called).toMatchObject([
       {
         invokes: { persona: 'unknown', version: unknown[zz.$Version] },

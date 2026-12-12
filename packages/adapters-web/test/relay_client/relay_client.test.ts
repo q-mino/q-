@@ -15,18 +15,19 @@ import type * as post_value from '@q-mino/domains/post/_value.ts'
 // the relay's real interface it is proved in `memory` (WEB-7).
 
 const relay = 'https://relay.cumino.example'
+const cumino_relay = { a_cumino_relay: { address: relay } }
 const D = 'D-of-bruno'
 const R = 'R-of-bruno'
 const operation = 'A'.repeat(42) + 'A'
 const envelope = 'ZW52ZWxvcGU'
 
-const a_deposit = (relays: readonly post_value.relay_address[] = [relay]) => ({
+const a_deposit = (relays: readonly post_value.relay_address[] = [cumino_relay]) => ({
   operation,
   deposit_address: D,
   relays: [...relays],
   envelope,
 })
-const a_mailbox = { deposit_address: D, collect_secret: R, relays: [relay] }
+const a_mailbox = { deposit_address: D, collect_secret: R, relays: [cumino_relay] }
 
 /** A body of these chunks of text, then its end, or the fault it breaks with. */
 const a_body = (chunks: readonly string[], then: 'ends' | 'stays_open' | Error = 'ends') => {
@@ -132,7 +133,7 @@ describe("the relay's HTTP client: the post's mailbox port (WEB-6, PST-10)", () 
         ndjson({ event: 'the_envelope_is_kept', payload: {} }),
       )
       await the_relay_s_http_transports({ fetch, elapsed: no_time }).mailbox.deposit(
-        a_deposit([at]),
+        a_deposit([{ a_cumino_relay: { address: at } }]),
       )
       expect(asked[0]?.address).toBe(address)
     }
@@ -365,7 +366,7 @@ describe("the relay's HTTP client: the post's mailbox port (WEB-6, PST-10)", () 
     const kept = answering(200, ndjson({ event: 'the_envelope_is_kept' }))
     expect(
       await the_relay_s_http_transports({ fetch: kept.fetch, elapsed: no_time }).mailbox.deposit(
-        a_deposit([nostr, relay]),
+        a_deposit([nostr, cumino_relay]),
       ),
     ).toEqual({ outcome: 'kept' })
     expect(kept.asked.map((one) => one.address)).toEqual([`${relay}/depositor/deposit_an_envelope`])

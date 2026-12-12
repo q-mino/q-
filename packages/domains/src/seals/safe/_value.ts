@@ -215,9 +215,7 @@ export const mailbox_key_being_drawn = value.mailbox_key_being_drawn
 export type mailbox_key_being_drawn = z.output<typeof mailbox_key_being_drawn>
 
 /**
- * A mailbox key with its collect secret R, its deposit address D, and its
- * deposit address on Nostr (SEA-10): none on a key drawn before the safe
- * 1.1.0, whose mailbox stays on Cumino's relay (decision 4 of Nostr's stage).
+ * A mailbox key with its collect secret R, its deposit address D, and its deposit address on Nostr (SEA-10).
  *
  * @see {@link value.drawn_mailbox_key}
  */

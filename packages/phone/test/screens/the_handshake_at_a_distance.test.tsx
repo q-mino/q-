@@ -36,7 +36,10 @@ const anna_s_ticket_for = (bond: string): HerTicket => ({
     activities_value.their_ticket.parse({
       key: `${'a'.repeat(42)}A`,
       introduced_as: 'Anna',
-      mailbox: { deposit_address: `D_${bond}`, relays: ['https://relay.example'] },
+      mailbox: {
+        deposit_address: `D_${bond}`,
+        relays: [{ a_cumino_relay: { address: 'https://relay.example' } }],
+      },
       secret: `${'a'.repeat(85)}A`,
     }),
   ),

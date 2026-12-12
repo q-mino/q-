@@ -136,15 +136,14 @@ export const draw_a_mailbox_key = command({
 /**
  * The safe keeps the collect secret its machine drew, the deposit address
  * that hashes it (SEA-4) and its deposit address on Nostr (SEA-10): the
- * return of the draw. A return without the last, as the machine gave it
- * before the safe 1.1.0, keeps a key that has no key on Nostr.
+ * return of the draw.
  */
 export const keep_a_mailbox_key = command({
   input: z.strictObject({
     mailbox_key_id: id.mailbox_key_id,
     collect_secret: value.collect_secret,
     deposit_address: value.deposit_address,
-    nostr_deposit_address: value.nostr_deposit_address.optional(),
+    nostr_deposit_address: value.nostr_deposit_address,
   }),
   outcomes: {
     the_mailbox_key_is_being_drawn_so_it_is_kept: [
@@ -161,9 +160,7 @@ export const keep_a_mailbox_key = command({
           status: 'drawn',
           collect_secret: input.collect_secret,
           deposit_address: input.deposit_address,
-          ...(input.nostr_deposit_address === undefined
-            ? {}
-            : { nostr_deposit_address: input.nostr_deposit_address }),
+          nostr_deposit_address: input.nostr_deposit_address,
         },
       },
     ],

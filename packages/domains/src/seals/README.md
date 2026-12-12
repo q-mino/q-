@@ -26,7 +26,6 @@ Each story is the test named after it (part 9.2), in one suite parametrized by t
 15. **The key on Nostr of a mailbox** (`a mailbox's key on Nostr is derived from its collect secret`). `the_nostr_deposit_address_of` R1 calls the port's HMAC under "q-nostr-mailbox" over R1's bytes and the counter 0, then its x-only public key of the HMAC's first 32 bytes, and tells it in base64url, 43 characters; the same R the same address, another R another, never D.
 16. **The next counter** (`a key out of secp256k1's range is derived at the next counter`). A port whose HMAC gives 64 bytes 0xff (above the group's order), then 64 zero bytes, then its own: the key is the third HMAC's, at counters 0, 1, 2. A port whose HMAC gives no key in 256 counters is no HMAC: the derivation throws.
 17. **A digest signed on Nostr** (`a mailbox key on Nostr signs a digest`). Before M1 is drawn, `a_digest_signed_by_a_mailbox_key` (M1, G1) gives no entry; drawn, it gives M1, its deposit address on Nostr and the port's BIP-340 signature of G1 by its key on Nostr with 32 zero auxiliary bytes, which noble's verifier holds for that address over G1 and not over another digest; the same digest, the same signature; nothing is recorded; a key never asked for, no entry.
-18. **A key drawn before Nostr** (`a mailbox key drawn before Nostr signs nothing on Nostr`). The return of a draw as the machine of 1.0.0 gave it, R and D only, is kept: `the_key_of_a_mailbox` gives R and D, `a_digest_signed_by_a_mailbox_key` no entry.
 
 ## Open
 

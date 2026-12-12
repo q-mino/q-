@@ -46,8 +46,8 @@ import {
   composed_from,
   entries_of,
   ping_pong_manifest,
+  the_cumino_relay,
   the_hash_of_a_collect_secret,
-  the_relay,
   the_scope_of_an_introduction,
   the_scope_of_the_user,
   until,
@@ -195,7 +195,7 @@ const a_node = async (story: Story, start: Start, factory: AFactory) => {
     mailbox: transport.port,
     collect,
     extensions: [{ manifest: ping_pong_manifest, realm: ping_pong }],
-    relays: [the_relay],
+    relays: [the_cumino_relay],
   })
   const { address_book, user } = node
 
@@ -314,7 +314,7 @@ const a_node = async (story: Story, start: Start, factory: AFactory) => {
     shows: (bond_id: string): Promise<Shown | undefined> => node.the_ticket_shown(bond_id),
     /** The user prepares a ticket for a bond to be, on the relay (BND-8); ready once the node ran. */
     prepares_a_ticket: async (bond_id: string) => {
-      const input = { bond_id, face_id: start.face_id, relays: [the_relay] }
+      const input = { bond_id, face_id: start.face_id, relays: [the_cumino_relay] }
       await all(
         address_book.prepare_a_ticket(
           sent_as('bonds/address_book/usecase/prepare_a_ticket', input, the_scope_of_the_user)(),

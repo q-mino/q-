@@ -179,16 +179,15 @@ export const prepare_a_ticket = command({
 
 /**
  * The safe drew the key of the ticket's mailbox (BND-8): the address book
- * keeps its D and its deposit address on Nostr (a key drawn since the safe
- * 1.1.0 has one, SEA-10), by a reaction (`reaction/ticket`), and the ticket
- * is ready to be shown. Come after the ticket expired, it changes nothing
+ * keeps its D and its deposit address on Nostr (SEA-10), by a reaction
+ * (`reaction/ticket`), and the ticket is ready to be shown. Come after the ticket expired, it changes nothing
  * (DOM-23: a step's outcome is a fact).
  */
 export const keep_the_mailbox_of_a_ticket = command({
   input: z.strictObject({
     bond_id: id.bond_id,
     deposit_address: value.deposit_address,
-    nostr_deposit_address: value.nostr_deposit_address.optional(),
+    nostr_deposit_address: value.nostr_deposit_address,
   }),
   outcomes: {
     the_ticket_is_being_prepared_so_it_is_ready: [

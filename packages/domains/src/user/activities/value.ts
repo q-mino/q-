@@ -7,8 +7,8 @@ import { _user, id } from './_scope_value.ts'
 
 /**
  * Their ticket, as she scanned it or opened its link (BND-7, WEB-1), in her
- * words: a relay of Cumino's by its URL, one of Nostr's by its case, and
- * the deposit address on Nostr beside them (BND-4).
+ * words: a relay of Cumino's or of Nostr's, each by its case, and the
+ * deposit address on Nostr beside them (BND-4).
  */
 export const their_ticket = z.strictObject({
   key: z.string().min(1).max(128),
@@ -18,7 +18,9 @@ export const their_ticket = z.strictObject({
     relays: z
       .array(
         z.union([
-          z.string().min(1).max(512),
+          z.strictObject({
+            a_cumino_relay: z.strictObject({ address: z.string().min(1).max(512) }),
+          }),
           z.strictObject({
             a_nostr_relay: z.strictObject({ address: z.string().min(1).max(512) }),
           }),

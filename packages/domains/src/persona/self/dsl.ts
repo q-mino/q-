@@ -18,9 +18,11 @@ export const their_face = (face: value.their_face): value.their_face => ({
   introduced_as: face.introduced_as,
 })
 
-/** A relay, as she reads it: Cumino's by its URL, Nostr's by its case. */
+/** A relay, as she reads it: Cumino's or Nostr's, by its case. */
 export const the_relay = (relay: value.relay_address): value.relay_address =>
-  typeof relay === 'string' ? relay : { a_nostr_relay: { address: relay.a_nostr_relay.address } }
+  'a_cumino_relay' in relay
+    ? { a_cumino_relay: { address: relay.a_cumino_relay.address } }
+    : { a_nostr_relay: { address: relay.a_nostr_relay.address } }
 
 /** A mailbox, as she reads it. */
 export const the_mailbox = (mailbox: value.mailbox): value.mailbox => ({

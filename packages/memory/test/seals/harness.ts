@@ -251,7 +251,7 @@ export const a_safe = async (
         readonly mailbox_key_id: string
         readonly collect_secret: string
         readonly deposit_address: string
-        readonly nostr_deposit_address?: string
+        readonly nostr_deposit_address: string
       },
       sent: Sent = {},
     ) =>

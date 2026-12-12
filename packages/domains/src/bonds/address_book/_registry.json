@@ -262,7 +262,26 @@
       "shapes": {
         "schema": {
           "direction": "carried",
-          "schema": { "type": "string", "maxLength": 2048, "format": "uri", "x-lossy": ["url"] }
+          "schema": {
+            "type": "object",
+            "properties": {
+              "a_cumino_relay": {
+                "type": "object",
+                "properties": {
+                  "address": {
+                    "type": "string",
+                    "maxLength": 2048,
+                    "format": "uri",
+                    "x-lossy": ["url"]
+                  }
+                },
+                "required": ["address"],
+                "additionalProperties": false
+              }
+            },
+            "required": ["a_cumino_relay"],
+            "additionalProperties": false
+          }
         }
       }
     },
@@ -301,7 +320,26 @@
           "direction": "carried",
           "schema": {
             "anyOf": [
-              { "type": "string", "maxLength": 2048, "format": "uri", "x-lossy": ["url"] },
+              {
+                "type": "object",
+                "properties": {
+                  "a_cumino_relay": {
+                    "type": "object",
+                    "properties": {
+                      "address": {
+                        "type": "string",
+                        "maxLength": 2048,
+                        "format": "uri",
+                        "x-lossy": ["url"]
+                      }
+                    },
+                    "required": ["address"],
+                    "additionalProperties": false
+                  }
+                },
+                "required": ["a_cumino_relay"],
+                "additionalProperties": false
+              },
               {
                 "type": "object",
                 "properties": {
@@ -338,7 +376,26 @@
             "type": "array",
             "items": {
               "anyOf": [
-                { "type": "string", "maxLength": 2048, "format": "uri", "x-lossy": ["url"] },
+                {
+                  "type": "object",
+                  "properties": {
+                    "a_cumino_relay": {
+                      "type": "object",
+                      "properties": {
+                        "address": {
+                          "type": "string",
+                          "maxLength": 2048,
+                          "format": "uri",
+                          "x-lossy": ["url"]
+                        }
+                      },
+                      "required": ["address"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["a_cumino_relay"],
+                  "additionalProperties": false
+                },
                 {
                   "type": "object",
                   "properties": {
@@ -419,7 +476,26 @@
                 "type": "array",
                 "items": {
                   "anyOf": [
-                    { "type": "string", "maxLength": 2048, "format": "uri", "x-lossy": ["url"] },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "a_cumino_relay": {
+                          "type": "object",
+                          "properties": {
+                            "address": {
+                              "type": "string",
+                              "maxLength": 2048,
+                              "format": "uri",
+                              "x-lossy": ["url"]
+                            }
+                          },
+                          "required": ["address"],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": ["a_cumino_relay"],
+                      "additionalProperties": false
+                    },
                     {
                       "type": "object",
                       "properties": {
@@ -474,7 +550,26 @@
                 "type": "array",
                 "items": {
                   "anyOf": [
-                    { "type": "string", "maxLength": 2048, "format": "uri", "x-lossy": ["url"] },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "a_cumino_relay": {
+                          "type": "object",
+                          "properties": {
+                            "address": {
+                              "type": "string",
+                              "maxLength": 2048,
+                              "format": "uri",
+                              "x-lossy": ["url"]
+                            }
+                          },
+                          "required": ["address"],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": ["a_cumino_relay"],
+                      "additionalProperties": false
+                    },
                     {
                       "type": "object",
                       "properties": {
@@ -524,7 +619,26 @@
                 "type": "array",
                 "items": {
                   "anyOf": [
-                    { "type": "string", "maxLength": 2048, "format": "uri", "x-lossy": ["url"] },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "a_cumino_relay": {
+                          "type": "object",
+                          "properties": {
+                            "address": {
+                              "type": "string",
+                              "maxLength": 2048,
+                              "format": "uri",
+                              "x-lossy": ["url"]
+                            }
+                          },
+                          "required": ["address"],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": ["a_cumino_relay"],
+                      "additionalProperties": false
+                    },
                     {
                       "type": "object",
                       "properties": {
@@ -589,10 +703,24 @@
                     "items": {
                       "anyOf": [
                         {
-                          "type": "string",
-                          "maxLength": 2048,
-                          "format": "uri",
-                          "x-lossy": ["url"]
+                          "type": "object",
+                          "properties": {
+                            "a_cumino_relay": {
+                              "type": "object",
+                              "properties": {
+                                "address": {
+                                  "type": "string",
+                                  "maxLength": 2048,
+                                  "format": "uri",
+                                  "x-lossy": ["url"]
+                                }
+                              },
+                              "required": ["address"],
+                              "additionalProperties": false
+                            }
+                          },
+                          "required": ["a_cumino_relay"],
+                          "additionalProperties": false
                         },
                         {
                           "type": "object",
@@ -802,10 +930,24 @@
                     "items": {
                       "anyOf": [
                         {
-                          "type": "string",
-                          "maxLength": 2048,
-                          "format": "uri",
-                          "x-lossy": ["url"]
+                          "type": "object",
+                          "properties": {
+                            "a_cumino_relay": {
+                              "type": "object",
+                              "properties": {
+                                "address": {
+                                  "type": "string",
+                                  "maxLength": 2048,
+                                  "format": "uri",
+                                  "x-lossy": ["url"]
+                                }
+                              },
+                              "required": ["address"],
+                              "additionalProperties": false
+                            }
+                          },
+                          "required": ["a_cumino_relay"],
+                          "additionalProperties": false
                         },
                         {
                           "type": "object",
@@ -880,10 +1022,24 @@
                     "items": {
                       "anyOf": [
                         {
-                          "type": "string",
-                          "maxLength": 2048,
-                          "format": "uri",
-                          "x-lossy": ["url"]
+                          "type": "object",
+                          "properties": {
+                            "a_cumino_relay": {
+                              "type": "object",
+                              "properties": {
+                                "address": {
+                                  "type": "string",
+                                  "maxLength": 2048,
+                                  "format": "uri",
+                                  "x-lossy": ["url"]
+                                }
+                              },
+                              "required": ["address"],
+                              "additionalProperties": false
+                            }
+                          },
+                          "required": ["a_cumino_relay"],
+                          "additionalProperties": false
                         },
                         {
                           "type": "object",
@@ -965,10 +1121,24 @@
                         "items": {
                           "anyOf": [
                             {
-                              "type": "string",
-                              "maxLength": 2048,
-                              "format": "uri",
-                              "x-lossy": ["url"]
+                              "type": "object",
+                              "properties": {
+                                "a_cumino_relay": {
+                                  "type": "object",
+                                  "properties": {
+                                    "address": {
+                                      "type": "string",
+                                      "maxLength": 2048,
+                                      "format": "uri",
+                                      "x-lossy": ["url"]
+                                    }
+                                  },
+                                  "required": ["address"],
+                                  "additionalProperties": false
+                                }
+                              },
+                              "required": ["a_cumino_relay"],
+                              "additionalProperties": false
                             },
                             {
                               "type": "object",
@@ -1012,10 +1182,24 @@
                         "items": {
                           "anyOf": [
                             {
-                              "type": "string",
-                              "maxLength": 2048,
-                              "format": "uri",
-                              "x-lossy": ["url"]
+                              "type": "object",
+                              "properties": {
+                                "a_cumino_relay": {
+                                  "type": "object",
+                                  "properties": {
+                                    "address": {
+                                      "type": "string",
+                                      "maxLength": 2048,
+                                      "format": "uri",
+                                      "x-lossy": ["url"]
+                                    }
+                                  },
+                                  "required": ["address"],
+                                  "additionalProperties": false
+                                }
+                              },
+                              "required": ["a_cumino_relay"],
+                              "additionalProperties": false
                             },
                             {
                               "type": "object",
@@ -1099,10 +1283,24 @@
                     "items": {
                       "anyOf": [
                         {
-                          "type": "string",
-                          "maxLength": 2048,
-                          "format": "uri",
-                          "x-lossy": ["url"]
+                          "type": "object",
+                          "properties": {
+                            "a_cumino_relay": {
+                              "type": "object",
+                              "properties": {
+                                "address": {
+                                  "type": "string",
+                                  "maxLength": 2048,
+                                  "format": "uri",
+                                  "x-lossy": ["url"]
+                                }
+                              },
+                              "required": ["address"],
+                              "additionalProperties": false
+                            }
+                          },
+                          "required": ["a_cumino_relay"],
+                          "additionalProperties": false
                         },
                         {
                           "type": "object",
@@ -1151,10 +1349,24 @@
                     "items": {
                       "anyOf": [
                         {
-                          "type": "string",
-                          "maxLength": 2048,
-                          "format": "uri",
-                          "x-lossy": ["url"]
+                          "type": "object",
+                          "properties": {
+                            "a_cumino_relay": {
+                              "type": "object",
+                              "properties": {
+                                "address": {
+                                  "type": "string",
+                                  "maxLength": 2048,
+                                  "format": "uri",
+                                  "x-lossy": ["url"]
+                                }
+                              },
+                              "required": ["address"],
+                              "additionalProperties": false
+                            }
+                          },
+                          "required": ["a_cumino_relay"],
+                          "additionalProperties": false
                         },
                         {
                           "type": "object",
@@ -1332,10 +1544,24 @@
                     "items": {
                       "anyOf": [
                         {
-                          "type": "string",
-                          "maxLength": 2048,
-                          "format": "uri",
-                          "x-lossy": ["url"]
+                          "type": "object",
+                          "properties": {
+                            "a_cumino_relay": {
+                              "type": "object",
+                              "properties": {
+                                "address": {
+                                  "type": "string",
+                                  "maxLength": 2048,
+                                  "format": "uri",
+                                  "x-lossy": ["url"]
+                                }
+                              },
+                              "required": ["address"],
+                              "additionalProperties": false
+                            }
+                          },
+                          "required": ["a_cumino_relay"],
+                          "additionalProperties": false
                         },
                         {
                           "type": "object",
@@ -1384,10 +1610,24 @@
                     "items": {
                       "anyOf": [
                         {
-                          "type": "string",
-                          "maxLength": 2048,
-                          "format": "uri",
-                          "x-lossy": ["url"]
+                          "type": "object",
+                          "properties": {
+                            "a_cumino_relay": {
+                              "type": "object",
+                              "properties": {
+                                "address": {
+                                  "type": "string",
+                                  "maxLength": 2048,
+                                  "format": "uri",
+                                  "x-lossy": ["url"]
+                                }
+                              },
+                              "required": ["address"],
+                              "additionalProperties": false
+                            }
+                          },
+                          "required": ["a_cumino_relay"],
+                          "additionalProperties": false
                         },
                         {
                           "type": "object",
@@ -1560,10 +1800,24 @@
                         "items": {
                           "anyOf": [
                             {
-                              "type": "string",
-                              "maxLength": 2048,
-                              "format": "uri",
-                              "x-lossy": ["url"]
+                              "type": "object",
+                              "properties": {
+                                "a_cumino_relay": {
+                                  "type": "object",
+                                  "properties": {
+                                    "address": {
+                                      "type": "string",
+                                      "maxLength": 2048,
+                                      "format": "uri",
+                                      "x-lossy": ["url"]
+                                    }
+                                  },
+                                  "required": ["address"],
+                                  "additionalProperties": false
+                                }
+                              },
+                              "required": ["a_cumino_relay"],
+                              "additionalProperties": false
                             },
                             {
                               "type": "object",
@@ -1630,10 +1884,24 @@
                         "items": {
                           "anyOf": [
                             {
-                              "type": "string",
-                              "maxLength": 2048,
-                              "format": "uri",
-                              "x-lossy": ["url"]
+                              "type": "object",
+                              "properties": {
+                                "a_cumino_relay": {
+                                  "type": "object",
+                                  "properties": {
+                                    "address": {
+                                      "type": "string",
+                                      "maxLength": 2048,
+                                      "format": "uri",
+                                      "x-lossy": ["url"]
+                                    }
+                                  },
+                                  "required": ["address"],
+                                  "additionalProperties": false
+                                }
+                              },
+                              "required": ["a_cumino_relay"],
+                              "additionalProperties": false
                             },
                             {
                               "type": "object",
@@ -1707,10 +1975,24 @@
                             "items": {
                               "anyOf": [
                                 {
-                                  "type": "string",
-                                  "maxLength": 2048,
-                                  "format": "uri",
-                                  "x-lossy": ["url"]
+                                  "type": "object",
+                                  "properties": {
+                                    "a_cumino_relay": {
+                                      "type": "object",
+                                      "properties": {
+                                        "address": {
+                                          "type": "string",
+                                          "maxLength": 2048,
+                                          "format": "uri",
+                                          "x-lossy": ["url"]
+                                        }
+                                      },
+                                      "required": ["address"],
+                                      "additionalProperties": false
+                                    }
+                                  },
+                                  "required": ["a_cumino_relay"],
+                                  "additionalProperties": false
                                 },
                                 {
                                   "type": "object",
@@ -1754,10 +2036,24 @@
                             "items": {
                               "anyOf": [
                                 {
-                                  "type": "string",
-                                  "maxLength": 2048,
-                                  "format": "uri",
-                                  "x-lossy": ["url"]
+                                  "type": "object",
+                                  "properties": {
+                                    "a_cumino_relay": {
+                                      "type": "object",
+                                      "properties": {
+                                        "address": {
+                                          "type": "string",
+                                          "maxLength": 2048,
+                                          "format": "uri",
+                                          "x-lossy": ["url"]
+                                        }
+                                      },
+                                      "required": ["address"],
+                                      "additionalProperties": false
+                                    }
+                                  },
+                                  "required": ["a_cumino_relay"],
+                                  "additionalProperties": false
                                 },
                                 {
                                   "type": "object",
@@ -1836,10 +2132,24 @@
                         "items": {
                           "anyOf": [
                             {
-                              "type": "string",
-                              "maxLength": 2048,
-                              "format": "uri",
-                              "x-lossy": ["url"]
+                              "type": "object",
+                              "properties": {
+                                "a_cumino_relay": {
+                                  "type": "object",
+                                  "properties": {
+                                    "address": {
+                                      "type": "string",
+                                      "maxLength": 2048,
+                                      "format": "uri",
+                                      "x-lossy": ["url"]
+                                    }
+                                  },
+                                  "required": ["address"],
+                                  "additionalProperties": false
+                                }
+                              },
+                              "required": ["a_cumino_relay"],
+                              "additionalProperties": false
                             },
                             {
                               "type": "object",
@@ -1888,10 +2198,24 @@
                         "items": {
                           "anyOf": [
                             {
-                              "type": "string",
-                              "maxLength": 2048,
-                              "format": "uri",
-                              "x-lossy": ["url"]
+                              "type": "object",
+                              "properties": {
+                                "a_cumino_relay": {
+                                  "type": "object",
+                                  "properties": {
+                                    "address": {
+                                      "type": "string",
+                                      "maxLength": 2048,
+                                      "format": "uri",
+                                      "x-lossy": ["url"]
+                                    }
+                                  },
+                                  "required": ["address"],
+                                  "additionalProperties": false
+                                }
+                              },
+                              "required": ["a_cumino_relay"],
+                              "additionalProperties": false
                             },
                             {
                               "type": "object",
@@ -2064,10 +2388,24 @@
                         "items": {
                           "anyOf": [
                             {
-                              "type": "string",
-                              "maxLength": 2048,
-                              "format": "uri",
-                              "x-lossy": ["url"]
+                              "type": "object",
+                              "properties": {
+                                "a_cumino_relay": {
+                                  "type": "object",
+                                  "properties": {
+                                    "address": {
+                                      "type": "string",
+                                      "maxLength": 2048,
+                                      "format": "uri",
+                                      "x-lossy": ["url"]
+                                    }
+                                  },
+                                  "required": ["address"],
+                                  "additionalProperties": false
+                                }
+                              },
+                              "required": ["a_cumino_relay"],
+                              "additionalProperties": false
                             },
                             {
                               "type": "object",
@@ -2116,10 +2454,24 @@
                         "items": {
                           "anyOf": [
                             {
-                              "type": "string",
-                              "maxLength": 2048,
-                              "format": "uri",
-                              "x-lossy": ["url"]
+                              "type": "object",
+                              "properties": {
+                                "a_cumino_relay": {
+                                  "type": "object",
+                                  "properties": {
+                                    "address": {
+                                      "type": "string",
+                                      "maxLength": 2048,
+                                      "format": "uri",
+                                      "x-lossy": ["url"]
+                                    }
+                                  },
+                                  "required": ["address"],
+                                  "additionalProperties": false
+                                }
+                              },
+                              "required": ["a_cumino_relay"],
+                              "additionalProperties": false
                             },
                             {
                               "type": "object",
@@ -2353,10 +2705,24 @@
                     "items": {
                       "anyOf": [
                         {
-                          "type": "string",
-                          "maxLength": 2048,
-                          "format": "uri",
-                          "x-lossy": ["url"]
+                          "type": "object",
+                          "properties": {
+                            "a_cumino_relay": {
+                              "type": "object",
+                              "properties": {
+                                "address": {
+                                  "type": "string",
+                                  "maxLength": 2048,
+                                  "format": "uri",
+                                  "x-lossy": ["url"]
+                                }
+                              },
+                              "required": ["address"],
+                              "additionalProperties": false
+                            }
+                          },
+                          "required": ["a_cumino_relay"],
+                          "additionalProperties": false
                         },
                         {
                           "type": "object",
@@ -2405,10 +2771,24 @@
                     "items": {
                       "anyOf": [
                         {
-                          "type": "string",
-                          "maxLength": 2048,
-                          "format": "uri",
-                          "x-lossy": ["url"]
+                          "type": "object",
+                          "properties": {
+                            "a_cumino_relay": {
+                              "type": "object",
+                              "properties": {
+                                "address": {
+                                  "type": "string",
+                                  "maxLength": 2048,
+                                  "format": "uri",
+                                  "x-lossy": ["url"]
+                                }
+                              },
+                              "required": ["address"],
+                              "additionalProperties": false
+                            }
+                          },
+                          "required": ["a_cumino_relay"],
+                          "additionalProperties": false
                         },
                         {
                           "type": "object",
@@ -2547,10 +2927,24 @@
                     "items": {
                       "anyOf": [
                         {
-                          "type": "string",
-                          "maxLength": 2048,
-                          "format": "uri",
-                          "x-lossy": ["url"]
+                          "type": "object",
+                          "properties": {
+                            "a_cumino_relay": {
+                              "type": "object",
+                              "properties": {
+                                "address": {
+                                  "type": "string",
+                                  "maxLength": 2048,
+                                  "format": "uri",
+                                  "x-lossy": ["url"]
+                                }
+                              },
+                              "required": ["address"],
+                              "additionalProperties": false
+                            }
+                          },
+                          "required": ["a_cumino_relay"],
+                          "additionalProperties": false
                         },
                         {
                           "type": "object",
@@ -2637,10 +3031,24 @@
                     "items": {
                       "anyOf": [
                         {
-                          "type": "string",
-                          "maxLength": 2048,
-                          "format": "uri",
-                          "x-lossy": ["url"]
+                          "type": "object",
+                          "properties": {
+                            "a_cumino_relay": {
+                              "type": "object",
+                              "properties": {
+                                "address": {
+                                  "type": "string",
+                                  "maxLength": 2048,
+                                  "format": "uri",
+                                  "x-lossy": ["url"]
+                                }
+                              },
+                              "required": ["address"],
+                              "additionalProperties": false
+                            }
+                          },
+                          "required": ["a_cumino_relay"],
+                          "additionalProperties": false
                         },
                         {
                           "type": "object",
@@ -2848,10 +3256,24 @@
                         "items": {
                           "anyOf": [
                             {
-                              "type": "string",
-                              "maxLength": 2048,
-                              "format": "uri",
-                              "x-lossy": ["url"]
+                              "type": "object",
+                              "properties": {
+                                "a_cumino_relay": {
+                                  "type": "object",
+                                  "properties": {
+                                    "address": {
+                                      "type": "string",
+                                      "maxLength": 2048,
+                                      "format": "uri",
+                                      "x-lossy": ["url"]
+                                    }
+                                  },
+                                  "required": ["address"],
+                                  "additionalProperties": false
+                                }
+                              },
+                              "required": ["a_cumino_relay"],
+                              "additionalProperties": false
                             },
                             {
                               "type": "object",
@@ -2920,7 +3342,7 @@
                 "pattern": "^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$"
               }
             },
-            "required": ["bond_id", "deposit_address"],
+            "required": ["bond_id", "deposit_address", "nostr_deposit_address"],
             "additionalProperties": false
           }
         }
@@ -3019,10 +3441,24 @@
                         "items": {
                           "anyOf": [
                             {
-                              "type": "string",
-                              "maxLength": 2048,
-                              "format": "uri",
-                              "x-lossy": ["url"]
+                              "type": "object",
+                              "properties": {
+                                "a_cumino_relay": {
+                                  "type": "object",
+                                  "properties": {
+                                    "address": {
+                                      "type": "string",
+                                      "maxLength": 2048,
+                                      "format": "uri",
+                                      "x-lossy": ["url"]
+                                    }
+                                  },
+                                  "required": ["address"],
+                                  "additionalProperties": false
+                                }
+                              },
+                              "required": ["a_cumino_relay"],
+                              "additionalProperties": false
                             },
                             {
                               "type": "object",
@@ -3319,10 +3755,24 @@
                         "items": {
                           "anyOf": [
                             {
-                              "type": "string",
-                              "maxLength": 2048,
-                              "format": "uri",
-                              "x-lossy": ["url"]
+                              "type": "object",
+                              "properties": {
+                                "a_cumino_relay": {
+                                  "type": "object",
+                                  "properties": {
+                                    "address": {
+                                      "type": "string",
+                                      "maxLength": 2048,
+                                      "format": "uri",
+                                      "x-lossy": ["url"]
+                                    }
+                                  },
+                                  "required": ["address"],
+                                  "additionalProperties": false
+                                }
+                              },
+                              "required": ["a_cumino_relay"],
+                              "additionalProperties": false
                             },
                             {
                               "type": "object",
@@ -3906,10 +4356,24 @@
                         "items": {
                           "anyOf": [
                             {
-                              "type": "string",
-                              "maxLength": 2048,
-                              "format": "uri",
-                              "x-lossy": ["url"]
+                              "type": "object",
+                              "properties": {
+                                "a_cumino_relay": {
+                                  "type": "object",
+                                  "properties": {
+                                    "address": {
+                                      "type": "string",
+                                      "maxLength": 2048,
+                                      "format": "uri",
+                                      "x-lossy": ["url"]
+                                    }
+                                  },
+                                  "required": ["address"],
+                                  "additionalProperties": false
+                                }
+                              },
+                              "required": ["a_cumino_relay"],
+                              "additionalProperties": false
                             },
                             {
                               "type": "object",
@@ -4181,7 +4645,26 @@
                 "type": "array",
                 "items": {
                   "anyOf": [
-                    { "type": "string", "maxLength": 2048, "format": "uri", "x-lossy": ["url"] },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "a_cumino_relay": {
+                          "type": "object",
+                          "properties": {
+                            "address": {
+                              "type": "string",
+                              "maxLength": 2048,
+                              "format": "uri",
+                              "x-lossy": ["url"]
+                            }
+                          },
+                          "required": ["address"],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": ["a_cumino_relay"],
+                      "additionalProperties": false
+                    },
                     {
                       "type": "object",
                       "properties": {
@@ -4232,7 +4715,7 @@
                 "pattern": "^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$"
               }
             },
-            "required": ["bond_id", "deposit_address"],
+            "required": ["bond_id", "deposit_address", "nostr_deposit_address"],
             "additionalProperties": false
           }
         }
@@ -4549,10 +5032,24 @@
                         "items": {
                           "anyOf": [
                             {
-                              "type": "string",
-                              "maxLength": 2048,
-                              "format": "uri",
-                              "x-lossy": ["url"]
+                              "type": "object",
+                              "properties": {
+                                "a_cumino_relay": {
+                                  "type": "object",
+                                  "properties": {
+                                    "address": {
+                                      "type": "string",
+                                      "maxLength": 2048,
+                                      "format": "uri",
+                                      "x-lossy": ["url"]
+                                    }
+                                  },
+                                  "required": ["address"],
+                                  "additionalProperties": false
+                                }
+                              },
+                              "required": ["a_cumino_relay"],
+                              "additionalProperties": false
                             },
                             {
                               "type": "object",
@@ -4906,10 +5403,24 @@
                     "items": {
                       "anyOf": [
                         {
-                          "type": "string",
-                          "maxLength": 2048,
-                          "format": "uri",
-                          "x-lossy": ["url"]
+                          "type": "object",
+                          "properties": {
+                            "a_cumino_relay": {
+                              "type": "object",
+                              "properties": {
+                                "address": {
+                                  "type": "string",
+                                  "maxLength": 2048,
+                                  "format": "uri",
+                                  "x-lossy": ["url"]
+                                }
+                              },
+                              "required": ["address"],
+                              "additionalProperties": false
+                            }
+                          },
+                          "required": ["a_cumino_relay"],
+                          "additionalProperties": false
                         },
                         {
                           "type": "object",

@@ -54,7 +54,7 @@ export const time_zone = zz.time_zone.parse('Europe/Rome')
 export const the_scope_of_the_user = 'persona/self'
 
 /** The relay of the stories (BND-4). */
-const the_relay = 'https://relay.q-mino.test'
+const the_relay = { a_cumino_relay: { address: 'https://relay.q-mino.test' } }
 
 /** A phone's cell: the office of the extensions and the address book, side by side (MBX-7, GR-3). */
 type PhoneState = ExtensionsState & BondsState
@@ -314,6 +314,7 @@ export const the_address_book_made_through_its_commands = async (
     await sends('keep_the_mailbox_of_a_ticket', address_book.keep_the_mailbox_of_a_ticket, {
       bond_id: bond.id,
       deposit_address: `D-mine-${bond.id}`,
+      nostr_deposit_address: a_key('N'),
     })
     await sends('open_their_ticket', address_book.open_their_ticket, {
       bond_id: bond.id,

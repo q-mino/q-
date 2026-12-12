@@ -101,8 +101,8 @@ const a_scripted_transport = (
 const a_promise_to_settle = <value>() => Promise.withResolvers<value>()
 
 /** The relays of the story: two of Cumino's, two of Nostr's. */
-const cumino_a = 'https://a.relay.test'
-const cumino_b = 'https://b.relay.test'
+const cumino_a = { a_cumino_relay: { address: 'https://a.relay.test' } }
+const cumino_b = { a_cumino_relay: { address: 'https://b.relay.test' } }
 const nostr_x = { a_nostr_relay: { address: 'wss://x.relay.test' } }
 const nostr_y = { a_nostr_relay: { address: 'wss://y.relay.test' } }
 

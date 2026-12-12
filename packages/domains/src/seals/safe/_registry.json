@@ -431,7 +431,13 @@
                 "pattern": "^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$"
               }
             },
-            "required": ["id", "status", "collect_secret", "deposit_address"],
+            "required": [
+              "id",
+              "status",
+              "collect_secret",
+              "deposit_address",
+              "nostr_deposit_address"
+            ],
             "additionalProperties": false
           }
         }
@@ -474,7 +480,13 @@
                     "pattern": "^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$"
                   }
                 },
-                "required": ["id", "status", "collect_secret", "deposit_address"],
+                "required": [
+                  "id",
+                  "status",
+                  "collect_secret",
+                  "deposit_address",
+                  "nostr_deposit_address"
+                ],
                 "additionalProperties": false
               }
             ]
@@ -668,7 +680,13 @@
                     "pattern": "^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$"
                   }
                 },
-                "required": ["id", "status", "collect_secret", "deposit_address"],
+                "required": [
+                  "id",
+                  "status",
+                  "collect_secret",
+                  "deposit_address",
+                  "nostr_deposit_address"
+                ],
                 "additionalProperties": false
               }
             },
@@ -800,15 +818,6 @@
       }
     },
     "seals/safe/selection/mailbox_key/the_mailbox_key_is_drawn": {
-      "kind": "selection",
-      "shapes": {
-        "schema": {
-          "direction": "carried",
-          "schema": { "type": "object", "properties": {}, "additionalProperties": false }
-        }
-      }
-    },
-    "seals/safe/selection/mailbox_key/the_mailbox_key_is_on_nostr": {
       "kind": "selection",
       "shapes": {
         "schema": {
@@ -994,7 +1003,12 @@
                 "pattern": "^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$"
               }
             },
-            "required": ["mailbox_key_id", "collect_secret", "deposit_address"],
+            "required": [
+              "mailbox_key_id",
+              "collect_secret",
+              "deposit_address",
+              "nostr_deposit_address"
+            ],
             "additionalProperties": false
           }
         }
@@ -1047,32 +1061,6 @@
               }
             },
             "required": ["the_mailbox_key_has_the_id", "the_mailbox_key_is_drawn"],
-            "additionalProperties": false
-          }
-        }
-      }
-    },
-    "seals/safe/query/the_mailbox_key_is_on_nostr_under_this_id": {
-      "kind": "query",
-      "shapes": {
-        "schema": {
-          "direction": "carried",
-          "schema": {
-            "type": "object",
-            "properties": {
-              "the_mailbox_key_has_the_id": {
-                "type": "object",
-                "properties": { "mailbox_key_id": { "type": "string", "minLength": 1 } },
-                "required": ["mailbox_key_id"],
-                "additionalProperties": false
-              },
-              "the_mailbox_key_is_on_nostr": {
-                "type": "object",
-                "properties": {},
-                "additionalProperties": false
-              }
-            },
-            "required": ["the_mailbox_key_has_the_id", "the_mailbox_key_is_on_nostr"],
             "additionalProperties": false
           }
         }

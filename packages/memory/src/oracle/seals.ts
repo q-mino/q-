@@ -24,7 +24,6 @@ import {
   opened_with,
   the_face_is_being_made,
   the_mailbox_key_is_being_drawn,
-  the_mailbox_key_is_on_nostr,
   the_nostr_signature_of,
   the_signature_of,
   type Primitives,
@@ -108,8 +107,6 @@ export const mailbox_key_selection: zz.Algebra<
       the_key.id === p.mailbox_key_id,
     'seals/safe/selection/mailbox_key/the_mailbox_key_is_drawn': () => () => (the_key) =>
       the_key.status === 'drawn',
-    'seals/safe/selection/mailbox_key/the_mailbox_key_is_on_nostr': () => () => (the_key) =>
-      the_mailbox_key_is_on_nostr(the_key),
   },
 }
 

@@ -39,7 +39,10 @@ const a_ticket = (introduced_as: string, letter: string): activities_value.their
   activities_value.their_ticket.parse({
     key: `${letter.repeat(42)}A`,
     introduced_as,
-    mailbox: { deposit_address: `D_${letter}`, relays: ['https://relay.example'] },
+    mailbox: {
+      deposit_address: `D_${letter}`,
+      relays: [{ a_cumino_relay: { address: 'https://relay.example' } }],
+    },
     secret: `${letter.repeat(85)}A`,
   })
 

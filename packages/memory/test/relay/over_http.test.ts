@@ -12,6 +12,7 @@ import { a_relay_served, type ARelayServed } from './served.ts'
 
 const time_zone = zz.time_zone.parse('UTC')
 const the_relay = 'https://relay.q-mino.test'
+const the_cumino_relay = { a_cumino_relay: { address: the_relay } }
 const R = 'R_of_bruno'
 const D = `hash-of-${R}`
 const anna_s_sending = 'A'.repeat(42) + 'A'
@@ -50,10 +51,10 @@ afterEach(async () => {
 const a_deposit = (operation: string, envelope: string) => ({
   operation,
   deposit_address: D,
-  relays: [the_relay],
+  relays: [the_cumino_relay],
   envelope,
 })
-const bruno_s_mailbox = { deposit_address: D, collect_secret: R, relays: [the_relay] }
+const bruno_s_mailbox = { deposit_address: D, collect_secret: R, relays: [the_cumino_relay] }
 
 /** The envelopes the relay keeps at Bruno's mailbox, as the holder collects them. */
 const kept_at_bruno_s = async (client: ReturnType<typeof the_relay_s_http_transports>) =>

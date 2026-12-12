@@ -3,7 +3,7 @@ import * as zz from '@q-mino/domains/library'
 import { carry_out_an_activity } from '@q-mino/domains/user/activities/_effect.ts'
 import type * as activities_value from '@q-mino/domains/user/activities/_value.ts'
 import { afterEach, describe, expect, test } from 'vitest'
-import { the_relay } from '../node/harness.ts'
+import { the_cumino_relay } from '../node/harness.ts'
 import {
   annas_story,
   asks_and_it_ends,
@@ -301,7 +301,7 @@ export const stories_of_user = (name: string, factory: AFactory): void => {
       const their_ticket = {
         key: 'not a key',
         introduced_as: 'Dario',
-        mailbox: { deposit_address: 'D', relays: [the_relay] },
+        mailbox: { deposit_address: 'D', relays: [the_cumino_relay] },
         secret: 'S',
       }
       const opens = {
@@ -319,7 +319,7 @@ export const stories_of_user = (name: string, factory: AFactory): void => {
         clock: story.clock,
         self: (context, request) => anna.personas().self(context, request),
         speaks: zz.semver.parse('9.0.0'),
-        relays: [the_relay],
+        relays: [the_cumino_relay],
         the_extension: () => undefined,
         the_kernels_letters: {
           held: () => Promise.resolve([]),

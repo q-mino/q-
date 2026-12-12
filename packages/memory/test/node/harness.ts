@@ -78,12 +78,19 @@ import {
   the_relay_s_transports,
   type PhoneState,
 } from '../../src/index.ts'
-import { a_clock, a_transport, all, entries_of, the_relay, type Fault } from '../post/harness.ts'
+import {
+  a_clock,
+  a_transport,
+  all,
+  entries_of,
+  the_cumino_relay,
+  type Fault,
+} from '../post/harness.ts'
 import { the_timers_of_a_node, until_quiet } from '../quiet.ts'
 import { a_relay, type RelayUnderTest } from '../relay/harness.ts'
 import { fake_primitives } from '../seals/primitives.ts'
 
-export { all, entries_of, the_relay } from '../post/harness.ts'
+export { all, entries_of, the_cumino_relay, the_relay } from '../post/harness.ts'
 
 /** Greetings' manifest as its build writes it (EXT-10): what a node installs. */
 export const greetings_manifest: unknown = manifest_json
@@ -410,7 +417,7 @@ export const a_node = async (story: Story, start: Start) => {
     mailbox: transport.port,
     collect,
     extensions: carried === undefined ? [] : [{ manifest: carried.manifest, realm: carried.realm }],
-    relays: [the_relay],
+    relays: [the_cumino_relay],
   })
   const { address_book, user } = node
   const post = node.post
@@ -610,7 +617,7 @@ export const a_node = async (story: Story, start: Start) => {
     },
     /** The user prepares a ticket for a bond to be, on the relay (BND-8); ready once the node ran. */
     prepares_a_ticket: async (bond_id: string, sent?: string) => {
-      const input = { bond_id, face_id: start.face_id, relays: [the_relay] }
+      const input = { bond_id, face_id: start.face_id, relays: [the_cumino_relay] }
       const events = await all(
         address_book.prepare_a_ticket(
           sent_as(
@@ -884,7 +891,7 @@ export const a_node = async (story: Story, start: Start) => {
         operation:
           operation ?? the_operation_of_a_deposit(machine())(content_of(envelope), deposit_address),
         deposit_address,
-        relays: [the_relay],
+        relays: [the_cumino_relay],
         envelope,
       }),
     /** The next deposits of the node's transport meet these faults (TST-4). */

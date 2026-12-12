@@ -19,7 +19,6 @@ export const registry = {
   'post/value/nostr_deposit_address': value.nostr_deposit_address,
   'post/value/mailbox': value.mailbox,
   'post/value/content': value.content,
-  'post/value/content_received': value.content_received,
   'post/value/some_bytes': value.some_bytes,
   'post/value/persona': value.persona,
   'post/value/invocation': value.invocation,

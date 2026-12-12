@@ -27,7 +27,13 @@ const carla = thirty_two_bytes('c')
 const a_ping = {
   request_id: P1,
   from: { face_id: 'anna', key: anna },
-  to: { key: bruno, mailbox: { deposit_address: 'DB', relays: ['https://relay.q-mino.test'] } },
+  to: {
+    key: bruno,
+    mailbox: {
+      deposit_address: 'DB',
+      relays: [{ a_cumino_relay: { address: 'https://relay.q-mino.test' } }],
+    },
+  },
   invokes: {
     of: 'an_extension' as const,
     extension: 'ping_pong',

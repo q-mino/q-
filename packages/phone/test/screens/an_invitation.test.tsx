@@ -39,7 +39,10 @@ const opens = (wiring: Parameters<typeof opens_the_app>[0]): TheAppOpened => {
 const luca_s_ticket = activities_value.their_ticket.parse({
   key: `${'l'.repeat(42)}A`,
   introduced_as: 'Luca',
-  mailbox: { deposit_address: 'D_luca', relays: ['https://relay.example'] },
+  mailbox: {
+    deposit_address: 'D_luca',
+    relays: [{ a_cumino_relay: { address: 'https://relay.example' } }],
+  },
   secret: `${'l'.repeat(85)}A`,
 })
 const luca_s_link: ui_value.what_it_holds = { holds: 'a_ticket', ticket: luca_s_ticket }
