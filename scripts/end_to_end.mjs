@@ -41,8 +41,14 @@
 // JSON in `--out` (default `end-to-end.json` in the system's temporary
 // folder). Exit code 0 if every step is ok, 1 otherwise.
 //
+// Since Nostr's stage 1 (REL-8) the page's policy and screen 1c must name the
+// release's Nostr relays too, and the last step reports the WebSockets the
+// pages opened; `--nostr-alone` asks a build whose bonds declare the Nostr
+// relays alone (`Q_NOSTR_ALONE=1`), served locally, and no request of the
+// pages to the Cumino relay: every letter went by the Nostr relays.
+//
 // Usage: node scripts/end_to_end.mjs [--url <the site>] [--relay <origin>]
-//   [--commit <sha>] [--out <file>] [--tries <n>]
+//   [--commit <sha>] [--out <file>] [--tries <n>] [--nostr-alone]
 //   default: --url https://q-mino-prova.github.io/q-/
 //            --relay https://relay.cumino.aleclofabbro.it
 // [Q, C, 25 Nov 2026]
@@ -51,6 +57,7 @@ import { tmpdir } from 'node:os'
 import { writeFileSync } from 'node:fs'
 import console from 'node:console'
 import process from 'node:process'
+import { URL } from 'node:url'
 import { a_round } from './a_round.mjs'
 
 const args = process.argv.slice(2)
@@ -60,6 +67,10 @@ const relay = option('--relay') ?? 'https://relay.cumino.aleclofabbro.it'
 const out_file = resolve(option('--out') ?? join(tmpdir(), 'end-to-end.json'))
 const tries = Number(option('--tries') ?? '4')
 const commit = option('--commit')
+// The round on Nostr alone (Nostr's stage 1, REL-8): the site must be a build
+// whose bonds declare the Nostr relays alone (`Q_NOSTR_ALONE=1`), and the
+// pages must ask nothing of the Cumino relay.
+const nostr_alone = args.includes('--nostr-alone')
 const chrome_path = process.env.CHROME ?? '/usr/bin/google-chrome'
 
 const round = a_round({ site, relay, tries, chrome_path })
@@ -101,7 +112,11 @@ let anna
 let bruno
 try {
   await step("the site's release", async () => {
-    return round.the_site_s_release(commit)
+    const said = await round.the_site_s_release(commit)
+    if (nostr_alone && report.release.declares !== 'the_nostr_relays_alone') {
+      throw new Error(`--nostr-alone, and the site declares ${report.release.declares}`)
+    }
+    return said
   })
   anna = await open_node('anna')
   const anna_ok = await step("Anna's first face", () => the_first_face(anna, 'Anna'))
@@ -298,6 +313,22 @@ try {
       })
     }
   }
+  // The relays the pages reached (Nostr's stage 1): the WebSockets to the
+  // Nostr relays of the release; on Nostr alone, no request to the Cumino relay.
+  await step('The relays the pages reached', async () => {
+    for (const [node, seen] of Object.entries(report.relays)) {
+      const sockets = Object.keys(seen.web_sockets)
+      for (const one of report.release.nostr_relays) {
+        if (!sockets.some((socket) => socket.startsWith(new URL(one).origin))) {
+          throw new Error(`${node} opened no WebSocket to ${one}: ${JSON.stringify(seen)}`)
+        }
+      }
+      if (nostr_alone && seen.to_the_cumino_relay > 0) {
+        throw new Error(`${node} asked the Cumino relay ${seen.to_the_cumino_relay} times`)
+      }
+    }
+    return JSON.stringify(report.relays)
+  })
 } catch (fault) {
   report.steps.push({ step: 'the round', outcome: 'failed', why: String(fault) })
   console.log(`FAIL  the round: ${fault}`)
@@ -308,7 +339,7 @@ console.log(
   `answers 429: ${JSON.stringify(report.too_many_requests)}; loads: ${JSON.stringify(report.loads)}; the worker: ${JSON.stringify(report.worker)}; report: ${out_file}`,
 )
 // The round's steps: the release, the faces, the install, the handshake (3),
-// ping pong (7), messaging (story 20: 7).
-const all_ok = report.steps.length === 22 && report.steps.every((one) => one.outcome === 'ok')
+// ping pong (7), messaging (story 20: 7), the relays reached.
+const all_ok = report.steps.length === 23 && report.steps.every((one) => one.outcome === 'ok')
 clean_all()
 process.exit(all_ok ? 0 : 1)

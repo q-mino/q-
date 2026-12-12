@@ -58,6 +58,8 @@ import { a_timer, the_timers_of_a_node, until_quiet } from '../quiet.ts'
 
 /** The address of the phone's page, where her tickets' links point (WEB-1). */
 const the_page = 'https://cumino.test/'
+/** A Nostr relay of the configuration (Nostr's stage 1), as the stories name it. */
+const the_nostr_relay = 'wss://nostr.test'
 
 /** The real timers of the phones' (their realms' short waits, their releases' pauses), counted while they run (TST-11). */
 const the_phones_timers = the_timers_of_a_node()
@@ -132,6 +134,13 @@ const annas_phone = async (story: Story) => {
     met = now
     for (const tell of told_of_the_relay) tell()
   }
+  // How the Nostr client last met each Nostr relay of the configuration (UI-5; Nostr's stage 1).
+  let nostr_met: TheRelayMet = 'not_met_yet'
+  let told_of_the_nostr_relays: readonly (() => void)[] = []
+  const the_nostr_relay_meets = (now: TheRelayMet): void => {
+    nostr_met = now
+    for (const tell of told_of_the_nostr_relays) tell()
+  }
   // The device's network (UI-5): the source, over a page the story turns off and on.
   const the_device = { navigator: { onLine: true }, listeners: new Set<() => void>() }
   const the_network_goes = (now: 'online' | 'offline'): void => {
@@ -174,6 +183,18 @@ const annas_phone = async (story: Story) => {
           told_of_the_relay = [...told_of_the_relay, tell]
           return () => {
             told_of_the_relay = told_of_the_relay.filter((one) => one !== tell)
+          }
+        },
+      },
+    },
+    the_nostr_relays: {
+      addresses: [the_nostr_relay],
+      as_met: {
+        last: (relay) => (relay === the_nostr_relay ? nostr_met : 'not_met_yet'),
+        when_it_changes: (tell) => {
+          told_of_the_nostr_relays = [...told_of_the_nostr_relays, tell]
+          return () => {
+            told_of_the_nostr_relays = told_of_the_nostr_relays.filter((one) => one !== tell)
           }
         },
       },
@@ -221,6 +242,7 @@ const annas_phone = async (story: Story) => {
     parts_traced: (): readonly TheKernelsTraced[] => parts_traced,
     /** The relay client meets the relay, as a collect would (UI-5). */
     the_relay_meets,
+    the_nostr_relay_meets,
     the_network_goes,
 
     how_it_ended,
@@ -458,7 +480,12 @@ describe('her node, over a phone of the stack', () => {
   })
   test('the relay, its address and how it was last met, each change told; no question asked of a bond yet (UI-5)', async () => {
     const anna = await annas_phone(await a_story())
-    expect(await anna.her.the_relay()).toEqual({ address: the_relay, met: 'answered' })
+    const the_nostr_relays = (met: string) => [{ address: the_nostr_relay, met }]
+    expect(await anna.her.the_relay()).toEqual({
+      address: the_relay,
+      met: 'answered',
+      nostr_relays: the_nostr_relays('answered'),
+    })
     expect(await anna.her.the_extensions_in_common_with('L_b')).toEqual({ answer: 'not_asked' })
     let told = 0
     const stops = anna.her.when_it_changes(() => {
@@ -466,12 +493,17 @@ describe('her node, over a phone of the stack', () => {
     })
     anna.the_relay_meets('did_not_answer')
     expect(told).toBe(1)
-    expect(await anna.her.the_relay()).toEqual({ address: the_relay, met: 'did_not_answer' })
+    expect(await anna.her.the_relay()).toMatchObject({ address: the_relay, met: 'did_not_answer' })
     anna.the_relay_meets('is_full')
-    expect(await anna.her.the_relay()).toEqual({ address: the_relay, met: 'is_full' })
+    expect(await anna.her.the_relay()).toMatchObject({ address: the_relay, met: 'is_full' })
+    // A Nostr relay met is told as the Cumino relay is (Nostr's stage 1).
+    anna.the_nostr_relay_meets('did_not_answer')
+    expect(told).toBe(3)
+    expect((await anna.her.the_relay()).nostr_relays).toEqual(the_nostr_relays('did_not_answer'))
     stops()
     anna.the_relay_meets('answered')
-    expect(told).toBe(2)
+    anna.the_nostr_relay_meets('answered')
+    expect(told).toBe(3)
   })
 
   test('the device’s network, each change told: no network, else nothing told (UI-5)', async () => {

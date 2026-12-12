@@ -33,7 +33,7 @@ In one SQLite database on the machine's disk (MBX-8):
 - the stand's **invitations** (INV-1..INV-4): at most five on the stand, each a ticket of at most 4 KiB, when it was left and until when it can be taken (24 hours, at most 48); a taken one keeps its ticket, for the one who took it to read once, until it is forgotten; one nobody took loses its ticket when its time is over;
 - the **facts** of what the deposits and the stand did, in order (MBX-8, INV-8): among them each invitation's leave, which holds its ticket.
 
-A collected envelope is discarded by its holder's phone; whatever is left is **forgotten after eight days** (MBX-8), checked every hour. An invitation is **forgotten a day after its time to be taken is over** (INV-8): its row within three days. The fact of its leave, with its ticket, stays as long as the log keeps a fact older than it, the deposit of an envelope not yet forgotten among them: **at most eight days** (B6). A ticket is a link to bond with the assistant, nothing more.
+A collect changes nothing on the relay (MBX-3): no envelope is deleted when its holder's phone collects it, and every envelope, collected or not, is **forgotten after eight days** (MBX-8), checked every hour. An invitation is **forgotten a day after its time to be taken is over** (INV-8): its row within three days. The fact of its leave, with its ticket, stays as long as the log keeps a fact older than it, the deposit of an envelope not yet forgotten among them: **at most eight days** (B6). A ticket is a link to bond with the assistant, nothing more.
 
 ## What it does not keep
 
@@ -74,6 +74,34 @@ Every answer allows any origin (CORS, MBX-9): a page served anywhere, a fork's i
 - Open to the world: ports 443 and 80 (Caddy), 22 (SSH, by key only, no root, no passwords). The relay itself listens on `127.0.0.1` only, as a user made for it at each start, and may write only its own database (systemd's isolation, REL-7).
 - Debian's security updates installed every day by themselves, and the machine restarted at 04:00 UTC when an update asks for it; the relay starts again with it. Node is updated by the operator.
 - Deployed by the operator from a commit pushed to this repository; if a new release does not answer with its commit, the release before comes back by itself (REL-7).
+
+## The Nostr relays
+
+Since Nostr's stage 1 (December 2026; REL-8, WEB-33, STK-7) a phone of the test and the release channels also declares, for every bond it makes, three **Nostr relays** beside this one: `wss://auth.nostr1.com`, `wss://nip17.com` and `wss://nos.lol`. A bond made before keeps this relay alone. The list is provisional until the end of December 2026, while the project checks how long they keep what they get. The phone's screen 1c names them and points here; a contact's screen tells their flaws when its mailbox has one.
+
+### Who runs them
+
+**Others, not the Cumino project**: they are public, free relays of the Nostr network, each run by its own operator under its own rules, which this project does not set, verify or contract. Each may change its rules, refuse, or stop at any time. Each relay's own declaration, if it has one, is its NIP-11 document (`curl -H 'Accept: application/nostr+json' https://<its host>`). auth.nostr1.com runs strfry; nip17.com runs Chapar; nos.lol runs strfry.
+
+### What a phone leaves there
+
+For each letter, one **wrap**: a Nostr event of kind 1059 (NIP-59's gift wrap) whose content is the sealed envelope, exactly as this relay would get it; tagged with the mailbox's **deposit address on Nostr** (a public key derived from the mailbox's secret, not D) and with `expiration` seven days later (NIP-40); dated up to two days back at random; signed by a **throwaway key**, drawn for that letter and kept nowhere. The same wrap goes to every Nostr relay of the mailbox. To collect, the phone asks each relay for the wraps of the last nine days for that address; a relay that asks proof (NIP-42) gets a challenge signed with the mailbox's key on Nostr, which never leaves the phone's safe (no secret is sent, unlike R on this relay).
+
+### What they see
+
+- **The mailboxes' deposit addresses on Nostr**, when wraps arrive and how large they are, and when a mailbox is collected.
+- **The wraps, sealed**: no relay can open an envelope. Who wrote one, to whom, and what it says are inside the seal.
+- **The IP address** of whoever deposits and collects, as any server does, kept as each operator decides. A relay may guess that the mailboxes collected from one address are one phone's; the phone proves each mailbox on a connection of its own, which hides nothing from the IP. With more relays, more eyes.
+- **That a wrap is Cumino's**: its content is a Cumino envelope, not NIP-44's form, so whoever reads the 1059s can tell Cumino's from the direct messages of other Nostr apps.
+
+### What they do not guarantee
+
+- **Privacy of the mailbox**: auth.nostr1.com and nip17.com give a mailbox's wraps only to who proves its key; nos.lol gives them to **anyone** who names the address (as most Nostr relays do, measured on 11 Dec 2026), who can then download them, sealed, and see their times and sizes.
+- **Forgetting**: `expiration` asks to be forgotten after seven days; a relay may keep everything for ever. Nothing on the network proves a wrap deleted.
+- **Keeping**: a relay may lose a wrap at once, refuse it (too large, too many, a key it does not like), or not answer. A letter is delivered **at least once, from at least one relay**: the phone deposits on every relay of the mailbox and, when none keeps it, tries again; the receiving phone drops a letter it already has.
+- **An order**: a wrap's date is the sender's claim, moved back on purpose; the letters are ordered by their own declared times.
+- **Old phones**: a phone not updated since 12 Dec 2026 does not read a ticket that names Nostr relays (it tells the ticket out of its form), and answers its introduction `version_not_supported`. Updating the app is enough.
+- **Being reached**: the app reaches only the relays its build names (its page's policy); a relay removed from the list is still reached for eight days, then no more.
 
 ## Flaws, declared
 

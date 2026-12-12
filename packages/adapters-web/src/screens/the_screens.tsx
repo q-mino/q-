@@ -298,18 +298,21 @@ export const TheScreens = (props: TheScreensWiring) => {
     }
   })
   // The strip over every screen (UI-5), read again at each change of her
-  // node: no network, else the relay that did not answer; only the last
-  // read started is kept.
+  // node: no network, else the relay that did not answer, else the Nostr
+  // relays none of which answered; only the last read started is kept.
   useEffect(() => {
     let latest = 0
     return root.changes.subscribe(() => {
       latest += 1
       const this_read = latest
-      void (async () =>
-        ui.the_strip({
-          relay: (await props.node.the_relay()).met,
+      void (async () => {
+        const relays = await props.node.the_relay()
+        return ui.the_strip({
+          relay: relays.met,
+          nostr_relays: relays.nostr_relays.map((each) => each.met),
           network: await props.node.the_network(),
-        }))().then((strip) => {
+        })
+      })().then((strip) => {
         if (this_read === latest) root.the_strip.value = strip
       })
     })
@@ -416,6 +419,11 @@ export const TheScreens = (props: TheScreensWiring) => {
         {strip === 'the_relay_is_full' && (
           <div data-part="strip" data-state={strip}>
             <Strip glyph="circle_alert">{props.texts.common.the_relay_is_full}</Strip>
+          </div>
+        )}
+        {strip === 'the_nostr_relays_do_not_answer' && (
+          <div data-part="strip" data-state={strip}>
+            <Strip glyph="clock">{props.texts.common.the_nostr_relays_do_not_answer}</Strip>
           </div>
         )}
         {why !== undefined ? (

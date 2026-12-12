@@ -103,6 +103,12 @@ export interface TheCommonTexts {
   readonly the_relay_does_not_answer: string
   /** Over every screen while the relay answered it is full (UI-5's strip, REL-3): her letters wait for its room. */
   readonly the_relay_is_full: string
+  /** Over every screen while none of the Nostr relays of her configuration answered (UI-5's strip; Nostr's stage 1). */
+  readonly the_nostr_relays_do_not_answer: string
+  /** The title over the flaws of the Nostr relays (Nostr's stage 1, plan § 2.9): on the server's screen and a contact's with a Nostr relay. */
+  readonly what_the_nostr_relays_do_not_guarantee: string
+  /** The flaws of the Nostr relays, one sentence each (plan § 2.9; V16, V18, V21, V22, STK-7, BND-4). */
+  readonly the_flaws_of_the_nostr_relays: readonly string[]
   /** The kernel's words around an extension's points in its mark (EXT-16, WEB-22). */
   readonly the_points: ThePointsTexts
 }

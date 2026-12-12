@@ -1419,8 +1419,19 @@ describe('ui, the screens of stage 1 (part 16.2)', () => {
   test('the server is shown once after the introduction, read again from the menu, and goes on to the start', () => {
     const shown = the_server.what_it_shows(the_server.at_the_start(), {
       relay: 'https://relay.cumino.test',
+      nostr_relays: [],
     })
-    expect(shown).toEqual({ relay: 'https://relay.cumino.test' })
+    expect(shown).toEqual({ relay: 'https://relay.cumino.test', nostr_relays: { are: 'none' } })
+    // Nostr's stage 1: the Nostr relays of the configuration, by their addresses.
+    expect(
+      the_server.what_it_shows(the_server.at_the_start(), {
+        relay: 'https://relay.cumino.test',
+        nostr_relays: ['wss://auth.nostr1.com', 'wss://nos.lol'],
+      }),
+    ).toEqual({
+      relay: 'https://relay.cumino.test',
+      nostr_relays: { are: 'these', addresses: ['wss://auth.nostr1.com', 'wss://nos.lol'] },
+    })
     for (const happens of [{ happens: 'she_goes_on' }, { happens: 'she_goes_back' }] as const) {
       expect(the_server.after(the_server.at_the_start(), happens)).toEqual({
         state: {},
@@ -1538,24 +1549,64 @@ describe('ui, the screens of stage 1 (part 16.2)', () => {
   })
 
   test('a strip over every screen while the relay does not answer, none once it answers', () => {
-    expect(ui.the_strip({ relay: 'did_not_answer', network: 'not_told' })).toEqual({
+    expect(
+      ui.the_strip({ relay: 'did_not_answer', nostr_relays: [], network: 'not_told' }),
+    ).toEqual({
       strip: 'the_relay_does_not_answer',
     })
-    expect(ui.the_strip({ relay: 'answered', network: 'not_told' })).toEqual({ strip: 'none' })
+    expect(ui.the_strip({ relay: 'answered', nostr_relays: [], network: 'not_told' })).toEqual({
+      strip: 'none',
+    })
   })
 
   test('a strip while the relay answered it is full (REL-3), no network first', () => {
-    expect(ui.the_strip({ relay: 'is_full', network: 'not_told' })).toEqual({
+    expect(ui.the_strip({ relay: 'is_full', nostr_relays: [], network: 'not_told' })).toEqual({
       strip: 'the_relay_is_full',
     })
-    expect(ui.the_strip({ relay: 'is_full', network: 'offline' })).toEqual({ strip: 'no_network' })
+    expect(ui.the_strip({ relay: 'is_full', nostr_relays: [], network: 'offline' })).toEqual({
+      strip: 'no_network',
+    })
+  })
+
+  test('a strip while none of the Nostr relays answered, after the Cumino relay’s; none while one answers (Nostr’s stage 1)', () => {
+    const strip = (nostr_relays: ('answered' | 'did_not_answer')[], relay = 'answered' as const) =>
+      ui.the_strip({ relay, nostr_relays, network: 'not_told' })
+    expect(strip(['did_not_answer', 'did_not_answer'])).toEqual({
+      strip: 'the_nostr_relays_do_not_answer',
+    })
+    expect(strip(['did_not_answer', 'answered'])).toEqual({ strip: 'none' })
+    expect(strip([])).toEqual({ strip: 'none' })
+    expect(
+      ui.the_strip({
+        relay: 'did_not_answer',
+        nostr_relays: ['did_not_answer'],
+        network: 'not_told',
+      }),
+    ).toEqual({ strip: 'the_relay_does_not_answer' })
+    expect(
+      ui.the_strip({ relay: 'answered', nostr_relays: ['did_not_answer'], network: 'offline' }),
+    ).toEqual({ strip: 'no_network' })
+  })
+
+  test('a relay of a contact by its address, and whether one is a Nostr relay (Nostr’s stage 1)', () => {
+    const relays = ['https://relay.cumino.test', { a_nostr_relay: { address: 'wss://nos.lol' } }]
+    expect(relays.map(ui.the_address_of_a_relay)).toEqual([
+      'https://relay.cumino.test',
+      'wss://nos.lol',
+    ])
+    expect(ui.it_has_a_nostr_relay(relays)).toBe(true)
+    expect(ui.it_has_a_nostr_relay(['https://relay.cumino.test'])).toBe(false)
   })
 
   test('no network, when her phone tells it, told apart from a relay silent, whatever the relay last did', () => {
-    expect(ui.the_strip({ relay: 'did_not_answer', network: 'offline' })).toEqual({
+    expect(ui.the_strip({ relay: 'did_not_answer', nostr_relays: [], network: 'offline' })).toEqual(
+      {
+        strip: 'no_network',
+      },
+    )
+    expect(ui.the_strip({ relay: 'answered', nostr_relays: [], network: 'offline' })).toEqual({
       strip: 'no_network',
     })
-    expect(ui.the_strip({ relay: 'answered', network: 'offline' })).toEqual({ strip: 'no_network' })
   })
 
   test('the answer of the extensions in common is shown beside its question, the last one asked', () => {

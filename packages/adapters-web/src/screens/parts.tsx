@@ -3,9 +3,10 @@
 // an extension and the points it holds at a place (EXT-16, WEB-22); since
 // the MVP's part 2 drawn with the design's components (WEB-27, WEB-29);
 // since part M4 of messaging each slot holds its part (K-3), and the
-// marks of a row of her contacts hold only slots, compact (MSG-15).
+// marks of a row of her contacts hold only slots, compact (MSG-15); since
+// Nostr's stage 1 the flaws of the Nostr relays.
 
-import { Gesture, List, Mark, Notice, Row, Slot, type ANoticeKind } from '../design/index.ts'
+import { Flaw, Gesture, List, Mark, Notice, Row, Slot, type ANoticeKind } from '../design/index.ts'
 import * as ui from '@q-mino/domains/ui/_dsl.ts'
 import type * as ui_value from '@q-mino/domains/ui/_value.ts'
 import type * as activities_value from '@q-mino/domains/user/activities/_value.ts'
@@ -188,5 +189,23 @@ export const ThePoints = (props: {
         </List>
       )}
     </>
+  )
+}
+
+/**
+ * The flaws of the Nostr relays (Nostr's stage 1, plan § 2.9), declared: on
+ * the server's screen when the configuration has Nostr relays, on a
+ * contact's when its mailbox has one. [Q, C, 12 Dec 2026]
+ */
+export const TheFlawsOfTheNostrRelays = () => {
+  const app = the_app()
+  return (
+    <Flaw title={app.common.what_the_nostr_relays_do_not_guarantee}>
+      <ul data-part="the_flaws_of_the_nostr_relays">
+        {app.common.the_flaws_of_the_nostr_relays.map((flaw) => (
+          <li key={flaw}>{flaw}</li>
+        ))}
+      </ul>
+    </Flaw>
   )
 }

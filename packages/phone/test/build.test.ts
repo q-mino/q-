@@ -7,7 +7,9 @@ import type { TheBuild } from '../src/build_info.ts'
 import {
   compose,
   the_precache_of,
-  the_relay_of,
+  the_cumino_relay_of_a_channel,
+  the_nostr_relays_of_a_channel,
+  the_relays_the_app_reaches,
   the_release,
   type AComposition,
 } from '../build/compose.ts'
@@ -24,6 +26,8 @@ const a_release: TheBuild = {
   committed_at: '2026-11-24T00:00:00.000Z',
   channel: 'test',
   relay: 'https://relay.cumino.test/some/path',
+  nostr_relays: ['wss://auth.nostr1.com', 'wss://nos.lol/'],
+  declares: 'the_relay_and_the_nostr_relays',
   base: '/q-/',
 }
 
@@ -53,10 +57,14 @@ const the_import_map = (): { readonly text: string; readonly imports: Record<str
 }
 
 describe('the app’s policy', () => {
-  test('its own files and its import map, WebAssembly, the relay’s origin, no frame', () => {
-    const policy = the_policy_of_the_app(a_release.relay, "'sha256-x'").split('; ')
+  test('its own files and its import map, WebAssembly, the relays’ origins, no frame', () => {
+    const policy = the_policy_of_the_app(the_relays_the_app_reaches(a_release), "'sha256-x'").split(
+      '; ',
+    )
     expect(policy).toContain("script-src 'self' 'wasm-unsafe-eval' 'sha256-x'")
-    expect(policy).toContain("connect-src 'self' https://relay.cumino.test")
+    expect(policy).toContain(
+      "connect-src 'self' https://relay.cumino.test wss://auth.nostr1.com wss://nos.lol",
+    )
     expect(policy).toContain("frame-src 'none'")
     expect(policy).toContain("default-src 'self'")
     expect(policy.some((each) => each.includes("'unsafe-eval'"))).toBe(false)
@@ -66,7 +74,9 @@ describe('the app’s policy', () => {
     const page = the_page()
     const hash = createHash('sha256').update(the_import_map().text).digest('base64')
     const policy = /<meta http-equiv="Content-Security-Policy" content="([^"]*)"/.exec(page)?.[1]
-    expect(policy).toBe(the_policy_of_the_app(a_release.relay, `'sha256-${hash}'`))
+    expect(policy).toBe(
+      the_policy_of_the_app(the_relays_the_app_reaches(a_release), `'sha256-${hash}'`),
+    )
     expect(page.indexOf('Content-Security-Policy')).toBeLessThan(page.indexOf('importmap'))
     expect(policy?.match(/'sha256-/g)).toHaveLength(1)
   })
@@ -85,28 +95,80 @@ describe('the page’s viewport (WEB-31)', () => {
   })
 })
 
-describe('the relay a channel declares (REL-8)', () => {
+describe('the relays a channel declares (REL-8)', () => {
   afterEach(() => {
     vi.unstubAllEnvs()
   })
 
   test('the project’s on the test and the release channels, an address of no relay locally', () => {
-    expect(the_relay_of('test')).toBe('https://relay.cumino.aleclofabbro.it')
-    expect(the_relay_of('release')).toBe('https://relay.cumino.aleclofabbro.it')
-    expect(the_relay_of('dev')).toBe('https://relay.cumino.test')
-    expect(the_policy_of_the_app(the_relay_of('test'), "'sha256-x'").split('; ')).toContain(
-      "connect-src 'self' https://relay.cumino.aleclofabbro.it",
+    expect(the_cumino_relay_of_a_channel('test')).toBe('https://relay.cumino.aleclofabbro.it')
+    expect(the_cumino_relay_of_a_channel('release')).toBe('https://relay.cumino.aleclofabbro.it')
+    expect(the_cumino_relay_of_a_channel('dev')).toBe('https://relay.cumino.test')
+  })
+
+  test('the project’s Nostr relays on the test and the release channels, none locally', () => {
+    const the_defaults = ['wss://auth.nostr1.com', 'wss://nip17.com', 'wss://nos.lol']
+    expect(the_nostr_relays_of_a_channel('test')).toEqual(the_defaults)
+    expect(the_nostr_relays_of_a_channel('release')).toEqual(the_defaults)
+    expect(the_nostr_relays_of_a_channel('dev')).toEqual([])
+  })
+
+  test('the policy of the test channel names its four relays, nothing else', () => {
+    vi.stubEnv('Q_CHANNEL', 'test')
+    vi.stubEnv('Q_RELAY', undefined)
+    vi.stubEnv('Q_NOSTR_RELAYS', undefined)
+    vi.stubEnv('Q_NOSTR_ALONE', undefined)
+    expect(
+      the_policy_of_the_app(the_relays_the_app_reaches(the_release()), "'sha256-x'").split('; '),
+    ).toContain(
+      "connect-src 'self' https://relay.cumino.aleclofabbro.it wss://auth.nostr1.com wss://nip17.com wss://nos.lol",
     )
   })
 
-  test('the release reads its channel’s, or the one `Q_RELAY` names', () => {
+  test('a relay withdrawn is reached for eight days after, then no more', () => {
+    const withdrawn = [{ relay: 'wss://relay.primal.net', on: '2026-11-20T00:00:00.000Z' }]
+    const at = (committed_at: string) =>
+      the_relays_the_app_reaches({ ...a_release, committed_at }, withdrawn)
+    expect(at('2026-11-27T23:59:59.000Z')).toContain('wss://relay.primal.net')
+    expect(at('2026-11-28T00:00:00.000Z')).not.toContain('wss://relay.primal.net')
+    expect(at('unknown')).toContain('wss://relay.primal.net')
+  })
+
+  test('the release reads its channel’s, or those `Q_RELAY` and `Q_NOSTR_RELAYS` name', () => {
     vi.stubEnv('Q_CHANNEL', 'test')
     vi.stubEnv('Q_RELAY', undefined)
-    expect(the_release().relay).toBe('https://relay.cumino.aleclofabbro.it')
+    vi.stubEnv('Q_NOSTR_RELAYS', undefined)
+    vi.stubEnv('Q_NOSTR_ALONE', undefined)
+    expect(the_release()).toMatchObject({
+      relay: 'https://relay.cumino.aleclofabbro.it',
+      nostr_relays: ['wss://auth.nostr1.com', 'wss://nip17.com', 'wss://nos.lol'],
+      declares: 'the_relay_and_the_nostr_relays',
+    })
     vi.stubEnv('Q_CHANNEL', 'dev')
-    expect(the_release().relay).toBe('https://relay.cumino.test')
+    expect(the_release()).toMatchObject({ relay: 'https://relay.cumino.test', nostr_relays: [] })
     vi.stubEnv('Q_RELAY', 'https://another.relay.example')
-    expect(the_release().relay).toBe('https://another.relay.example')
+    vi.stubEnv('Q_NOSTR_RELAYS', 'wss://one.example, wss://two.example')
+    expect(the_release()).toMatchObject({
+      relay: 'https://another.relay.example',
+      nostr_relays: ['wss://one.example', 'wss://two.example'],
+    })
+    vi.stubEnv('Q_CHANNEL', 'test')
+    vi.stubEnv('Q_NOSTR_RELAYS', '')
+    expect(the_release().nostr_relays).toEqual([])
+  })
+
+  test('the Nostr relays alone, for the round on Nostr; out of form, a fault of the build', () => {
+    vi.stubEnv('Q_CHANNEL', 'test')
+    vi.stubEnv('Q_NOSTR_RELAYS', undefined)
+    vi.stubEnv('Q_NOSTR_ALONE', '1')
+    expect(the_release().declares).toBe('the_nostr_relays_alone')
+    vi.stubEnv('Q_NOSTR_RELAYS', '')
+    expect(() => the_release()).toThrow('Q_NOSTR_ALONE with no Nostr relay')
+    vi.stubEnv('Q_NOSTR_ALONE', undefined)
+    vi.stubEnv('Q_NOSTR_RELAYS', 'https://not.nostr.example')
+    expect(() => the_release()).toThrow('not a wss URL')
+    vi.stubEnv('Q_NOSTR_RELAYS', 'wss://a.example,wss://b.example,wss://c.example,wss://d.example')
+    expect(() => the_release()).toThrow('at most 3')
   })
 })
 

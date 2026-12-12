@@ -38,7 +38,12 @@ import { tmpdir } from 'node:os'
 import { dirname, join, relative, sep } from 'node:path'
 import ts from 'typescript'
 import type { TheBuild } from '../src/build_info.ts'
-import { the_project_s_relay } from '../src/the_project.ts'
+import {
+  the_nostr_relays_withdrawn,
+  the_project_s_nostr_relays,
+  the_project_s_relay,
+  type ANostrRelayWithdrawn,
+} from '../src/the_project.ts'
 import { the_policy_of_the_app } from './the_policy.ts'
 
 const the_phone = join(import.meta.dirname, '..')
@@ -373,7 +378,7 @@ const the_page = (
     2,
   )
   const hash = `'sha256-${sha256(map).digest('base64')}'`
-  const policy = the_policy_of_the_app(build.relay, hash)
+  const policy = the_policy_of_the_app(the_relays_the_app_reaches(build), hash)
   return template.replace(
     the_marker,
     [
@@ -500,14 +505,86 @@ const git = (...command: string[]): string => {
 }
 
 /**
- * The relay a channel declares (REL-8): the project's on the test and the
- * release channels (A, 25 Nov 2026: "lo inseriremo come default nella
+ * The Cumino relay a channel declares (REL-8): the project's on the test and
+ * the release channels (A, 25 Nov 2026: "lo inseriremo come default nella
  * PWA"); locally, an address of no relay (`.test`, RFC 2606), where the node
  * starts and collects nothing, unless `Q_RELAY` names one. A relay is an
  * `https` URL (BND-4), so no relay of 127.0.0.1 without a certificate.
+ * Named for its case since Nostr's stage 1, apart from the relay client's
+ * `the_relay_of` (WEB-6). [Q, C, 12 Dec 2026]
  */
-export const the_relay_of = (channel: TheBuild['channel']): string =>
+export const the_cumino_relay_of_a_channel = (channel: TheBuild['channel']): string =>
   channel === 'dev' ? 'https://relay.cumino.test' : the_project_s_relay
+
+/**
+ * The Nostr relays a channel declares beside its Cumino relay (REL-8; Nostr's
+ * stage 1, decision 4 (a)): the project's defaults on the test and the
+ * release channels; none locally, unless `Q_NOSTR_RELAYS` names some (a dev
+ * build's mailboxes stay off the relays of the world). [Q, C, 12 Dec 2026]
+ */
+export const the_nostr_relays_of_a_channel = (channel: TheBuild['channel']): readonly string[] =>
+  channel === 'dev' ? [] : the_project_s_nostr_relays
+
+/** How long the policy names a Nostr relay withdrawn from the defaults (REL-8): eight days, a wrap's seven and a day. */
+export const how_long_a_withdrawn_relay_is_reached = 8 * 24 * 60 * 60 * 1000
+
+/**
+ * The relays the app's policy names (REL-8, PWA-4): the release's Cumino
+ * relay, its Nostr relays, and those withdrawn from the defaults less than
+ * eight days before the release's commit (any withdrawn, when its time is
+ * unknown). [Q, C, 12 Dec 2026]
+ */
+export const the_relays_the_app_reaches = (
+  build: TheBuild,
+  withdrawn: readonly ANostrRelayWithdrawn[] = the_nostr_relays_withdrawn,
+): readonly string[] => {
+  const at = Date.parse(build.committed_at)
+  return [
+    build.relay,
+    ...build.nostr_relays,
+    ...withdrawn
+      .filter(
+        (each) =>
+          Number.isNaN(at) || at < Date.parse(each.on) + how_long_a_withdrawn_relay_is_reached,
+      )
+      .map((each) => each.relay),
+  ]
+}
+
+/** A Nostr relay named by `Q_NOSTR_RELAYS`: a `wss` URL (BND-4), or a fault of the build. */
+const a_nostr_relay = (address: string): string => {
+  if (!URL.canParse(address) || new URL(address).protocol !== 'wss:') {
+    throw new Error(`Q_NOSTR_RELAYS names ${address}, not a wss URL`)
+  }
+  return address
+}
+
+/**
+ * The Nostr relays of the release (REL-8): `Q_NOSTR_RELAYS`, addresses
+ * separated by commas (empty, none), or the channel's; at most three beside
+ * the Cumino relay, four alone (a mailbox has at most four relays, BND-4).
+ */
+const the_nostr_relays_of_the_release = (
+  channel: TheBuild['channel'],
+  declares: TheBuild['declares'],
+): readonly string[] => {
+  const named = process.env['Q_NOSTR_RELAYS']
+  const relays =
+    named === undefined
+      ? the_nostr_relays_of_a_channel(channel)
+      : named
+          .split(',')
+          .map((each) => each.trim())
+          .filter((each) => each !== '')
+          .map(a_nostr_relay)
+  const most = declares === 'the_nostr_relays_alone' ? 4 : 3
+  if (relays.length > most)
+    throw new Error(`${String(relays.length)} Nostr relays, at most ${String(most)}`)
+  if (declares === 'the_nostr_relays_alone' && relays.length === 0) {
+    throw new Error('Q_NOSTR_ALONE with no Nostr relay')
+  }
+  return relays
+}
 
 /** The release of this checkout: from the CI's variables, or from git. */
 export const the_release = (): TheBuild => {
@@ -516,6 +593,12 @@ export const the_release = (): TheBuild => {
   if (channel !== 'release' && channel !== 'test' && channel !== 'dev') {
     throw new Error(`Q_CHANNEL is ${channel}`)
   }
+  // `Q_NOSTR_ALONE=1`: the tickets declare the Nostr relays alone, the build
+  // of the round on Nostr (`scripts/end_to_end.mjs`, REL-8), never released.
+  const declares =
+    process.env['Q_NOSTR_ALONE'] === '1'
+      ? 'the_nostr_relays_alone'
+      : 'the_relay_and_the_nostr_relays'
   return {
     version: process.env['Q_VERSION'] ?? git('describe', '--tags', '--always', '--dirty'),
     commit: process.env['GITHUB_SHA'] ?? git('rev-parse', 'HEAD'),
@@ -524,9 +607,11 @@ export const the_release = (): TheBuild => {
       ? 'unknown'
       : new Date(committed).toISOString(),
     channel,
-    // The relay the node's tickets declare (PWA-2, REL-8): `Q_RELAY`, or the
-    // channel's.
-    relay: process.env['Q_RELAY'] ?? the_relay_of(channel),
+    // The Cumino relay (PWA-2, REL-8): `Q_RELAY`, or the channel's; the Nostr
+    // relays beside it: `Q_NOSTR_RELAYS`, or the channel's.
+    relay: process.env['Q_RELAY'] ?? the_cumino_relay_of_a_channel(channel),
+    nostr_relays: the_nostr_relays_of_the_release(channel, declares),
+    declares,
     base: '/q-/',
   }
 }

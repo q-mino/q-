@@ -12,11 +12,15 @@ import { describe, expect, test, vi } from 'vitest'
 // deposit (met by a throwaway key) and the collect (met by the mailbox's
 // key, on a connection of each mailbox's own); nos.lol challenges neither.
 // The outcome is noted in the pull request of the part, not asserted
-// beyond what the client promises.
+// beyond what the client promises. `Q_NOSTR_RELAYS` (addresses separated
+// by commas) names other relays to try (part T4).
 
 vi.setConfig({ testTimeout: 90_000 })
 
-const the_relays = ['wss://auth.nostr1.com', 'wss://nos.lol']
+const the_relays = process.env['Q_NOSTR_RELAYS']?.split(',') ?? [
+  'wss://auth.nostr1.com',
+  'wss://nos.lol',
+]
 
 const base64url = (bytes: Uint8Array): string => Buffer.from(bytes).toString('base64url')
 

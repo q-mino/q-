@@ -289,6 +289,69 @@ describe('a contact', () => {
     expect(app.root.textContent).not.toContain(words.common.the_relay_does_not_answer)
   })
 
+  test('a strip while none of the Nostr relays answers, gone once one answers (UI-5; Nostr’s stage 1)', async () => {
+    const anna_s = a_node_of_test(anna)
+    opened = opens_the_app({ node: anna_s.node, device: a_device_of_test([]) })
+    const app = opened
+    await opens_the_contact(app, 'Bruno')
+    const met = (first: ui_value.the_relay_met, second: ui_value.the_relay_met): void => {
+      anna_s.comes_to_hold((held) => ({
+        ...held,
+        the_relay: {
+          ...held.the_relay,
+          nostr_relays: [
+            { address: 'wss://auth.nostr1.com', met: first },
+            { address: 'wss://nos.lol', met: second },
+          ],
+        },
+      }))
+    }
+    met('did_not_answer', 'answered')
+    // One of the two answered: no strip, as before any was met.
+    expect(app.root.textContent).not.toContain(words.common.the_nostr_relays_do_not_answer)
+    met('did_not_answer', 'did_not_answer')
+    await until(() => {
+      expect(app.root.textContent).toContain(words.common.the_nostr_relays_do_not_answer)
+    })
+    met('answered', 'did_not_answer')
+    await until(() => {
+      expect(app.root.textContent).not.toContain(words.common.the_nostr_relays_do_not_answer)
+    })
+  })
+
+  test('the flaws of the Nostr relays on a contact whose mailbox has one, not on one with Cumino’s relay alone (Nostr’s stage 1)', async () => {
+    const dario_s_card = ui_value.a_contact_card.parse({
+      ...carla_s_card,
+      bond: 'L_d',
+      name: 'Dario',
+      introduced_as: 'Dario',
+      their_relays: [
+        'https://relay.cumino.test',
+        { a_nostr_relay: { address: 'wss://auth.nostr1.com' } },
+      ],
+    })
+    const anna_s = a_node_of_test({
+      ...anna,
+      contacts: [...(anna.contacts ?? []), seen(dario_s_card)],
+      cards: [...(anna.cards ?? []), dario_s_card],
+    })
+    opened = opens_the_app({ node: anna_s.node, device: a_device_of_test([]) })
+    const app = opened
+    await opens_the_contact(app, 'Bruno')
+    expect(app.root.textContent).not.toContain(words.common.what_the_nostr_relays_do_not_guarantee)
+    opened.closes()
+    opened = opens_the_app({ node: anna_s.node, device: a_device_of_test([]) })
+    const again = opened
+    await opens_the_contact(again, 'Dario')
+    await until(() => {
+      expect(again.root.textContent).toContain('https://relay.cumino.test · wss://auth.nostr1.com')
+    })
+    expect(again.root.textContent).toContain(words.common.what_the_nostr_relays_do_not_guarantee)
+    for (const flaw of words.common.the_flaws_of_the_nostr_relays) {
+      expect(again.root.textContent).toContain(flaw)
+    }
+  })
+
   test('no network, while her phone tells it, told apart from a relay silent (UI-5)', async () => {
     const anna_s = a_node_of_test(anna)
     opened = opens_the_app({ node: anna_s.node, device: a_device_of_test([]) })

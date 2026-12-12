@@ -40,6 +40,7 @@ import type * as drafts_value from '@q-mino/domains/user/drafts/_value.ts'
 import { z } from 'zod'
 import type { TheDeviceSNetwork } from '../network/index.ts'
 import type { TheRelayAsMet } from '../relay_client/index.ts'
+import type { TheNostrRelaysAsMet } from '../nostr_client/index.ts'
 import { the_link_of_a_ticket } from '../ticket_link/index.ts'
 import type { APartServed, AnEventOfALeaf, HerNode, HerTicket } from './her_node.ts'
 
@@ -118,6 +119,11 @@ export interface HerNodesWiring {
   readonly the_log: zz.FactLog
   readonly the_parts: ThePartsOfHerNode
   readonly the_relay: { readonly address: string; readonly as_met: TheRelayAsMet }
+  /** The Nostr relays of the configuration (REL-8), and how the Nostr client last met each (UI-5). */
+  readonly the_nostr_relays: {
+    readonly addresses: readonly string[]
+    readonly as_met: TheNostrRelaysAsMet
+  }
   readonly the_network: TheDeviceSNetwork
 }
 
@@ -283,10 +289,6 @@ const a_contact_seen = (bond: MyBond): ui_value.a_contact_seen =>
     confirmation: the_confirmation_of(bond.confirmation),
   })
 
-/** A relay of a mailbox, as the screens show it: its URL, `https` for Cumino's, `wss` for Nostr's (BND-4). */
-const the_address_of = (relay: ABond['their_mailbox']['relays'][number]): string =>
-  typeof relay === 'string' ? relay : relay.a_nostr_relay.address
-
 /** A contact's card, as the screens show it. */
 const a_contact_card = (bond: ABond): ui_value.a_contact_card =>
   ui_value.a_contact_card.parse({
@@ -295,7 +297,7 @@ const a_contact_card = (bond: ABond): ui_value.a_contact_card =>
     introduced_as: bond.their_face.introduced_as,
     confirmation: the_confirmation_of(bond.confirmation),
     handshake: { way: the_ways[bond.handshake.way], at: bond.handshake.at },
-    their_relays: bond.their_mailbox.relays.map(the_address_of),
+    their_relays: bond.their_mailbox.relays,
   })
 
 /** Her ticket ready, as the screens show it. */
@@ -477,12 +479,14 @@ export const her_node_over = (wiring: HerNodesWiring): HerNode => {
     void follows().catch(told)
     const stop_the_news = wiring.the_news.when_written(told)
     const stop_the_relay = wiring.the_relay.as_met.when_it_changes(told)
+    const stop_the_nostr_relays = wiring.the_nostr_relays.as_met.when_it_changes(told)
     const stop_the_network = wiring.the_network.when_it_changes(told)
     return () => {
       following = false
       stop_now()
       stop_the_news()
       stop_the_relay()
+      stop_the_nostr_relays()
       stop_the_network()
       void log.return?.().catch(() => undefined)
     }
@@ -557,6 +561,10 @@ export const her_node_over = (wiring: HerNodesWiring): HerNode => {
       Promise.resolve({
         address: wiring.the_relay.address,
         met: the_relay_met(wiring.the_relay.as_met.last()),
+        nostr_relays: wiring.the_nostr_relays.addresses.map((address) => ({
+          address,
+          met: the_relay_met(wiring.the_nostr_relays.as_met.last(address)),
+        })),
       }),
     the_network: () => Promise.resolve(wiring.the_network.now()),
     an_activity: async (activity_id) =>

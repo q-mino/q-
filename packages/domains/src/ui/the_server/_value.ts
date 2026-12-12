@@ -32,7 +32,9 @@ export const a_turn = value.a_turn
 export type a_turn = z.output<typeof a_turn>
 
 /**
- * What the screen is given: the address of the relay of the configuration.
+ * What the screen is given: the address of the Cumino relay of the
+ * configuration and, since Nostr's stage 1, those of its Nostr relays, the
+ * ones the bonds made since declare beside it (REL-8). [Q, C, 12 Dec 2026]
  *
  * @see {@link value.what_it_is_given}
  */
@@ -40,7 +42,9 @@ export const what_it_is_given = value.what_it_is_given
 export type what_it_is_given = z.output<typeof what_it_is_given>
 
 /**
- * What the screen shows: the relay's address; what it declares, sees and does not see are the screen's words.
+ * What the screen shows: the relay's address; what it declares, sees and
+ * does not see are the screen's words; the Nostr relays, by their
+ * addresses, with their flaws (the screen's words), when there are some.
  *
  * @see {@link value.what_it_shows}
  */
