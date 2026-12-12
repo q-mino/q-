@@ -1,0 +1,206 @@
+/*
+ * The screens' look (WEB-29): the frame of the way (the strip over the
+ * screen shown, held at the top), the fault at the start, and what the
+ * screens hold that only they hold (the points of a mark, a form's
+ * gestures); everything else is the components' (WEB-27). By static classes
+ * and parts, never a class or a style chosen in code. [Q, C, 24 Nov 2026]
+ */
+@layer screens {
+  .screens {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    /* The page's height; a frame's in the gallery. */
+    min-block-size: var(--screen-height);
+  }
+
+  .screens > [data-part='strip'] {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 2;
+  }
+
+  /* The screen shown fills what the strip leaves. */
+  .screens > div:not([data-part]) {
+    display: grid;
+  }
+
+  .screens .screen {
+    --screen-height: auto;
+  }
+
+  .screens > [data-part='opening'],
+  .screens > [data-part='went-wrong'] {
+    padding: var(--space-4);
+  }
+
+  /* The fault at the start: sober, its reason folded under «Perché». */
+  .it-does-not-start {
+    display: grid;
+    align-content: start;
+    gap: var(--space-4);
+    inline-size: 100%;
+    max-inline-size: var(--measure);
+    margin-inline: auto;
+    padding: var(--space-6) var(--space-4);
+  }
+
+  .it-does-not-start > h1 {
+    font-size: var(--text-xl);
+  }
+
+  /* The gesture of the menu, at the end of the head. */
+  .screen > header > [data-part='the-menu'] {
+    order: 1;
+    margin-inline-start: auto;
+  }
+
+  /* A form of a screen: its fields, then its gestures in a row. */
+  .screen form {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .screen form > [data-part='gestures'],
+  .screen [data-part='gestures'] {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  /* A held letter: its words, then her gestures and her reason under them, the row's full width. */
+  .screen .row:has(> [data-part='trail'] form) {
+    grid-template-areas:
+      'lead main'
+      'lead trail';
+    grid-template-columns: auto minmax(0, 1fr);
+    row-gap: var(--space-2);
+    padding-block: var(--space-3);
+  }
+
+  .screen .row:has(> [data-part='trail'] form) > [data-part='lead'] {
+    align-self: start;
+  }
+
+  .screen .row:has(> [data-part='trail'] form) > [data-part='trail'] {
+    display: grid;
+    gap: var(--space-2);
+    justify-items: start;
+  }
+
+  /*
+   * The theme (WEB-32): the three themes, one under the other, each as tall
+   * as a thumb at least, its radio before its name, what it is under it; the
+   * one chosen edged in the cumin.
+   */
+  .screen [data-part='themes'] {
+    display: grid;
+    gap: var(--space-2);
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .screen [data-part='themes'] > legend {
+    margin-block-end: var(--space-2);
+    padding: 0;
+    color: var(--ink-soft);
+  }
+
+  .screen [data-part='theme'] {
+    display: grid;
+    grid-template-areas:
+      'radio name'
+      'radio detail';
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: var(--space-3);
+    align-items: center;
+    min-block-size: var(--tap);
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--roan-line);
+    border-radius: var(--radius-m);
+    background: var(--paper-raised);
+    cursor: pointer;
+  }
+
+  .screen [data-part='theme']:has(> input:checked) {
+    border-color: var(--cumin);
+  }
+
+  .screen [data-part='theme'] > input {
+    grid-area: radio;
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    margin: 0;
+    accent-color: var(--cumin);
+  }
+
+  .screen [data-part='theme'] > [data-part='name'] {
+    grid-area: name;
+    font-weight: var(--weight-strong);
+  }
+
+  .screen [data-part='theme'] > [data-part='detail'] {
+    grid-area: detail;
+    color: var(--ink-soft);
+    font-size: var(--text-s);
+  }
+
+  /* The corner of a page: who has the screen, held at its top end while she scrolls. */
+  .screen > [data-part='body'] > .corner {
+    position: sticky;
+    inset-block-start: var(--space-2);
+    z-index: 1;
+  }
+
+  /* An action of an extension and how it ended, beside it. */
+  .screen [data-part='action'] {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-2);
+  }
+
+  /*
+   * The introduction (UI-6): its card in the middle of the body, its glyph
+   * large in the cumin over its title; under it, where she is among the
+   * cards, a dot each, the one shown long.
+   */
+  .screen > [data-part='body'] > [data-part='card'] {
+    display: grid;
+    align-content: center;
+    gap: var(--space-4);
+    min-block-size: 100%;
+  }
+
+  [data-part='card'] > .card > [data-part='glyph'] {
+    order: -1;
+    color: var(--cumin-ink);
+    font-size: calc(var(--text-xl) * 2);
+    line-height: 1;
+  }
+
+  [data-part='card'] > .card > p {
+    max-inline-size: var(--measure);
+  }
+
+  [data-part='card'] > [data-part='cards'] {
+    display: flex;
+    justify-content: center;
+    gap: var(--space-2);
+    padding: 0;
+    list-style: none;
+  }
+
+  [data-part='cards'] > li {
+    inline-size: var(--space-2);
+    block-size: var(--space-2);
+    border-radius: var(--radius-round);
+    background: var(--ink-soft);
+    transition: inline-size var(--duration-short);
+  }
+
+  [data-part='cards'] > li[aria-current='step'] {
+    inline-size: var(--space-5);
+    background: var(--cumin);
+  }
+}

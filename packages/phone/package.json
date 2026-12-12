@@ -5,23 +5,26 @@
   "type": "module",
   "license": "AGPL-3.0-only",
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "preview": "vite preview"
+    "dev": "node build/serve.ts --watch",
+    "build": "node build/compose.ts",
+    "preview": "node build/serve.ts",
+    "gallery": "node build/serve.ts --gallery"
   },
   "dependencies": {
+    "@preact/signals": "2.11.4",
     "@q-mino/adapters-common": "workspace:*",
     "@q-mino/adapters-web": "workspace:*",
+    "@q-mino/boundary": "workspace:*",
     "@q-mino/domains": "workspace:*",
-    "solid-js": "^1.9.18",
-    "workbox-precaching": "^7.4.1",
-    "workbox-window": "^7.4.1"
+    "@q-mino/greetings": "workspace:*",
+    "@q-mino/memory": "workspace:*",
+    "@q-mino/messaging": "workspace:*",
+    "@q-mino/ping_pong": "workspace:*",
+    "preact": "11.2.0"
   },
   "devDependencies": {
     "@types/node": "^24.19.2",
-    "vite": "^8.3.6",
-    "vite-plugin-pwa": "^2.0.0",
-    "vite-plugin-solid": "^2.11.15",
-    "workbox-build": "^7.4.1"
+    "fake-indexeddb": "6.2.7",
+    "happy-dom": "21.0.4"
   }
 }

@@ -1,0 +1,5 @@
+{
+  "typecheck": { "seconds": 200, "gib": 6 },
+  "lint": { "seconds": 140, "gib": 7 },
+  "test": { "seconds": 160, "gib": 7 }
+}

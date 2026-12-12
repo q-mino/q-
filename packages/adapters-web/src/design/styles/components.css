@@ -1,0 +1,714 @@
+/*
+ * The components' look (WEB-27): one static class per component, its parts
+ * by `data-part` (the anatomy of Zag.js, the headless library A noted for
+ * later), its variant by `data-kind`, its case by `data-state`; never a
+ * class or a style chosen in code by the case (CLAUDE.md, § Preact).
+ * [Q, C, 24 Nov 2026]
+ */
+@layer components {
+  /* Icon: a glyph of Lucide's, in the colour of its text. */
+  .icon {
+    flex: none;
+    inline-size: 1.25em;
+    block-size: 1.25em;
+  }
+
+  /* Gesture: what she taps; its kind says how much it weighs. */
+  .gesture {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    min-block-size: var(--tap);
+    min-inline-size: var(--tap);
+    padding-inline: var(--space-4);
+    border: 1px solid transparent;
+    border-radius: var(--radius-round);
+    background: transparent;
+    color: var(--ink);
+    font-weight: var(--weight-strong);
+    text-align: center;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition:
+      background-color var(--duration-short),
+      transform var(--duration-short);
+  }
+
+  .gesture[data-kind='primary'] {
+    background: var(--cumin);
+    color: var(--on-cumin);
+  }
+
+  .gesture[data-kind='secondary'] {
+    border-color: var(--roan-edge);
+    background: var(--paper-raised);
+  }
+
+  .gesture[data-kind='quiet'] {
+    padding-inline: var(--space-2);
+    color: var(--cumin-ink);
+  }
+
+  .gesture[data-kind='dangerous'] {
+    border-color: currentColor;
+    color: var(--danger);
+  }
+
+  .gesture:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+
+  .gesture:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  /* Strip: a band over every screen, what the phone tells of the network. */
+  .strip {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-4);
+    background: var(--paper-sunken);
+    border-block-end: 1px solid var(--roan-line);
+    color: var(--waiting);
+    font-size: var(--text-s);
+  }
+
+  /* Notice: what a screen tells, by its kind. */
+  .notice {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    gap: var(--space-2);
+    padding: var(--space-3);
+    border-radius: var(--radius-m);
+    background: var(--paper-sunken);
+    color: var(--ink);
+  }
+
+  .notice > .icon {
+    margin-block-start: 0.125em;
+  }
+
+  .notice[data-kind='waiting'] > .icon {
+    color: var(--waiting);
+  }
+
+  .notice[data-kind='done'] > .icon {
+    color: var(--cumin-ink);
+  }
+
+  .notice[data-kind='fault'] {
+    color: var(--fault);
+  }
+
+  /* Flaw: what Cumino does not guarantee, always with the same sign, the roan's speckle and an eye. */
+  .flaw {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-3) var(--space-3) calc(var(--space-3) + var(--speckle-step));
+    border: 1px solid var(--roan-line);
+    border-radius: var(--radius-m);
+    background-color: var(--paper-raised);
+    background-image: var(--speckle);
+    background-size: var(--speckle-step) var(--speckle-step);
+    background-position: 0.125rem 0;
+    background-repeat: repeat-y;
+  }
+
+  .flaw > .icon {
+    color: var(--cumin-ink);
+  }
+
+  .flaw > [data-part='text'] {
+    display: grid;
+    gap: var(--space-1);
+  }
+
+  .flaw > [data-part='text'] > strong {
+    font-weight: var(--weight-strong);
+  }
+
+  /* List and Row: things one under the other, each a row she may open. */
+  .list {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    border-block: 1px solid var(--roan-line);
+  }
+
+  .row {
+    position: relative;
+    display: grid;
+    grid-template-areas:
+      'lead main trail'
+      '. below below';
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: var(--space-3);
+    min-block-size: var(--tap);
+    padding: var(--space-2) var(--space-1);
+  }
+
+  .row + .row {
+    border-block-start: 1px solid var(--roan-line);
+  }
+
+  .row > [data-part='lead'] {
+    grid-area: lead;
+    color: var(--ink-soft);
+  }
+
+  .row > [data-part='main'] {
+    grid-area: main;
+    display: grid;
+    min-inline-size: 0;
+  }
+
+  .row > [data-part='trail'] {
+    grid-area: trail;
+    position: relative;
+    z-index: 1;
+    display: flex;
+    gap: var(--space-1);
+  }
+
+  /* Under its main, what the row holds (the marks of a row of her contacts): its gestures its own, over the row's target. */
+  .row > [data-part='below'] {
+    grid-area: below;
+    position: relative;
+    z-index: 1;
+    display: grid;
+    gap: var(--space-2);
+    min-inline-size: 0;
+  }
+
+  .row [data-part='title'] {
+    overflow-wrap: anywhere;
+  }
+
+  .row [data-part='detail'] {
+    color: var(--ink-soft);
+    font-size: var(--text-s);
+  }
+
+  /* The parts of a detail, apart by a dot drawn, not read. */
+  .row [data-part='detail'] > span + span::before {
+    content: '· ';
+  }
+
+  /* A row she opens: its title a button, its target the whole row. */
+  .row button[data-part='title'] {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font-weight: var(--weight-strong);
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .row button[data-part='title']::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .row:has(button[data-part='title']:active) {
+    background: var(--paper-sunken);
+  }
+
+  /* Field: what she writes, with its label over it. */
+  .field {
+    display: grid;
+    gap: var(--space-1);
+  }
+
+  .field > [data-part='label'] {
+    font-weight: var(--weight-strong);
+  }
+
+  .field > input {
+    min-block-size: var(--tap);
+    padding-inline: var(--space-3);
+    border: 1px solid var(--roan-edge);
+    border-radius: var(--radius-s);
+    background: var(--paper-raised);
+    color: var(--ink);
+  }
+
+  .field > [data-part='hint'] {
+    color: var(--ink-soft);
+    font-size: var(--text-s);
+  }
+
+  .field > [data-part='fault'] {
+    color: var(--fault);
+    font-size: var(--text-s);
+  }
+
+  .field[data-state='faulty'] > input {
+    border-color: var(--fault);
+  }
+
+  /* Card: a part of a screen with its title, on a raised paper. */
+  .card {
+    display: grid;
+    gap: var(--space-3);
+    padding: var(--space-4);
+    border: 1px solid var(--roan-line);
+    border-radius: var(--radius-l);
+    background: var(--paper-raised);
+    box-shadow: var(--shadow-raised);
+    container: card / inline-size;
+  }
+
+  .card > h2 {
+    font-size: var(--text-l);
+  }
+
+  /* Menu: entries drawn over the screen, by its top end. */
+  .menu {
+    inset: auto;
+    inset-block-start: var(--space-5);
+    inset-inline-end: var(--space-4);
+    display: grid;
+    min-inline-size: 14rem;
+    max-inline-size: calc(100vw - 2 * var(--space-4));
+    margin: 0;
+    padding: var(--space-2);
+    border: 1px solid var(--roan-line);
+    border-radius: var(--radius-m);
+    background: var(--paper-raised);
+    color: var(--ink);
+    box-shadow: var(--shadow-raised);
+  }
+
+  .menu > .gesture {
+    justify-content: start;
+    border-radius: var(--radius-s);
+  }
+
+  /* Question: what the app asks before it goes on; a confirmation holds the screen, a proposal stands at its bottom. */
+  .question {
+    display: grid;
+    gap: var(--space-3);
+    inline-size: min(100vw - 2 * var(--space-4), 26rem);
+    padding: var(--space-5) var(--space-4) var(--space-4);
+    border: 1px solid var(--roan-line);
+    border-radius: var(--radius-l);
+    background: var(--paper-raised);
+    color: var(--ink);
+    box-shadow: var(--shadow-raised);
+  }
+
+  .question:not([open]) {
+    display: none;
+  }
+
+  .question > h2 {
+    font-size: var(--text-l);
+  }
+
+  .question::backdrop {
+    background: var(--veil);
+  }
+
+  .question[data-kind='proposal'] {
+    position: fixed;
+    inset-block: auto calc(var(--space-4) + env(safe-area-inset-bottom));
+    inset-inline: 0;
+    z-index: 10;
+    margin-inline: auto;
+  }
+
+  .question > [data-part='answers'] {
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  @container (inline-size >= 22rem) {
+    .question > [data-part='answers'] {
+      grid-auto-flow: column;
+      justify-content: end;
+    }
+  }
+
+  /* Qr: large and centred, on its own paper with its quiet zone. */
+  .qr {
+    justify-self: center;
+    inline-size: min(100%, 20rem);
+    padding: var(--space-3);
+    border-radius: var(--radius-m);
+    background: var(--qr-paper);
+    color: var(--qr-ink);
+    box-shadow: var(--shadow-raised);
+  }
+
+  .qr > img {
+    inline-size: 100%;
+    block-size: auto;
+    aspect-ratio: 1;
+    image-rendering: pixelated;
+  }
+
+  /* Viewfinder: the camera's video, its corners drawn over it. */
+  .viewfinder {
+    position: relative;
+    justify-self: center;
+    inline-size: min(100%, 20rem);
+    aspect-ratio: 1;
+    overflow: hidden;
+    border-radius: var(--radius-m);
+    background: var(--paper-sunken);
+  }
+
+  .viewfinder > video {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+
+  .viewfinder > [data-part='corners'] {
+    position: absolute;
+    inset: 12%;
+    border-radius: var(--radius-s);
+    background:
+      linear-gradient(var(--cumin), var(--cumin)) top left / 1.5rem 0.25rem,
+      linear-gradient(var(--cumin), var(--cumin)) top left / 0.25rem 1.5rem,
+      linear-gradient(var(--cumin), var(--cumin)) top right / 1.5rem 0.25rem,
+      linear-gradient(var(--cumin), var(--cumin)) top right / 0.25rem 1.5rem,
+      linear-gradient(var(--cumin), var(--cumin)) bottom left / 1.5rem 0.25rem,
+      linear-gradient(var(--cumin), var(--cumin)) bottom left / 0.25rem 1.5rem,
+      linear-gradient(var(--cumin), var(--cumin)) bottom right / 1.5rem 0.25rem,
+      linear-gradient(var(--cumin), var(--cumin)) bottom right / 0.25rem 1.5rem;
+    background-repeat: no-repeat;
+  }
+
+  /* Why: the reason of a fault, folded under its title. */
+  .why > summary {
+    display: flex;
+    align-items: center;
+    min-block-size: var(--tap);
+    color: var(--cumin-ink);
+    cursor: pointer;
+  }
+
+  .why > summary > h2 {
+    font-size: var(--text-m);
+  }
+
+  .why > pre {
+    overflow-x: auto;
+    padding: var(--space-3);
+    border-radius: var(--radius-s);
+    background: var(--paper-sunken);
+    font-size: var(--text-s);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+}
+
+/*
+ * The kernel's own around what comes from an extension (EXT-16, WEB-30):
+ * its mark, an action of it, a slot and the corner of the screen it holds.
+ * Last of all the layers, so that no style of the layer `extensions`
+ * redraws it (WEB-26). It is a convention of the page, not a wall: an
+ * integrated extension runs in the app's page and reaches its DOM and its
+ * styles, the mark too (the flaw its activation tells, USR-7).
+ * [Q, C, 24 Nov 2026]
+ */
+@layer frame {
+  /* Mark: a frame of the extension's hue, its tag on its edge; the columns its slots line up with. */
+  .mark {
+    display: grid;
+    grid-template-columns:
+      [lead-start] auto [lead-end main-start] minmax(0, 1fr)
+      [main-end trail-start] auto [trail-end];
+    gap: var(--space-3);
+    margin-block-start: var(--space-3);
+    padding: var(--space-4);
+    padding-block-start: var(--space-5);
+    border: 2px solid var(--extension-edge);
+    border-radius: var(--radius-l);
+    background: var(--extension-paper);
+    color: var(--ink);
+  }
+
+  .mark > * {
+    grid-column: 1 / -1;
+  }
+
+  /* A mark inside another reads as inside: the ground alternates, the edge and the tag stay. */
+  .mark .mark {
+    background: var(--paper-raised);
+  }
+
+  .mark .mark .mark {
+    background: var(--extension-paper);
+  }
+
+  .mark > [data-part='tag'] {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    justify-self: start;
+    /* On the mark's edge, as a tag sewn on it. */
+    margin-block-start: calc(-1 * var(--space-5) - 1.1rem);
+    padding: var(--space-1) var(--space-3);
+    border: 2px solid var(--extension-edge);
+    border-radius: var(--radius-round);
+    background: inherit;
+    color: var(--extension-ink);
+    font-size: var(--text-m);
+    line-height: var(--line-tight);
+  }
+
+  /* An action of an extension: its hue and the puzzle glyph, never a gesture of the kernel's. */
+  .gesture[data-kind='extension'] {
+    border-color: var(--extension-edge);
+    background: var(--extension-raised);
+    color: var(--extension-ink);
+  }
+
+  /* Slot: in its place, a grid of its mark's columns; its head, then its part. */
+  .slot {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    grid-template-areas:
+      'head head head'
+      'part part part';
+    gap: var(--space-2);
+    /* What the browser gives a popover not shown, undone: in its place it is drawn as any part. */
+    position: static;
+    inset: auto;
+    inline-size: auto;
+    block-size: auto;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+    border: 0;
+    background: transparent;
+    color: inherit;
+  }
+
+  .slot > [data-part='head'] {
+    grid-area: head;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    border-block-end: 1px solid var(--roan-line);
+    color: var(--extension-ink);
+    font-weight: var(--weight-strong);
+  }
+
+  .slot > [data-part='corner'] {
+    grid-area: head;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-3);
+    justify-items: end;
+  }
+
+  /* Who the subject is, at the top start of the whole screen (a conversation's contact): the kernel's words. */
+  .slot > [data-part='corner'] > [data-part='about'] {
+    justify-self: start;
+    max-inline-size: 100%;
+    margin: 0;
+    overflow: hidden;
+    color: var(--ink);
+    font-size: var(--text-l);
+    font-weight: var(--weight-strong);
+    line-height: var(--line-tight);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .slot > [data-part='part'] {
+    grid-area: part;
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    align-content: start;
+    gap: var(--space-2);
+    min-inline-size: 0;
+  }
+
+  /*
+   * What an extension draws in a part never takes more room than the part
+   * has (a grid's item is at least as wide as its content otherwise): a
+   * line cut with «…» stays in its frame, the page never wider than the
+   * screen. [Q, C, 28 Nov 2026]
+   */
+  .slot > [data-part='part'] > * {
+    min-inline-size: 0;
+    grid-column: 1 / -1;
+  }
+
+  /* On the whole screen: the same part, the corner at the top end, the columns its own. */
+  .slot[data-state='on_the_whole_screen'] {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    grid-template-columns:
+      [lead-start] auto [lead-end main-start] minmax(0, 1fr)
+      [main-end trail-start] auto [trail-end];
+    grid-template-rows: auto 1fr;
+    align-content: start;
+    padding: var(--space-4);
+    padding-block: calc(var(--space-3) + env(safe-area-inset-top))
+      calc(var(--space-4) + env(safe-area-inset-bottom));
+    overflow: auto;
+    border: 2px solid var(--extension-edge);
+    background: var(--extension-paper);
+  }
+
+  /*
+   * A part of an extension's on the whole screen holds all of it (K-3; part
+   * M5 of messaging): the slot's row of its part, the kernel's wrapper of a
+   * part (`.a-part`, WEB-23) and the part's own element, each the space
+   * left and never more, so that a part may scroll inside itself and keep
+   * what it holds at the bottom (a conversation and its field). A part that
+   * holds less starts at the top, as before. [Q, C, high impact: A to discuss]
+   */
+  .slot[data-state='on_the_whole_screen']:has(> [data-part='part'] > .a-part) {
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .slot[data-state='on_the_whole_screen'] > [data-part='part']:has(> .a-part) {
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .slot[data-state='on_the_whole_screen'] > [data-part='part'] > .a-part {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr);
+    min-block-size: 0;
+  }
+
+  .slot:popover-open {
+    position: fixed;
+    inline-size: 100%;
+    block-size: 100%;
+    max-inline-size: none;
+    max-block-size: none;
+    border-radius: 0;
+  }
+
+  .slot::backdrop {
+    background: transparent;
+  }
+
+  /*
+   * A row of her contacts (MSG-15): its marks compact, the tag small over
+   * what they hold, and each slot in its place a line, its part then the
+   * gesture to the whole screen, its glyph alone (its words for a screen
+   * reader), whose target is the whole slot (the line is
+   * one gesture: her tap takes it to the whole screen; the row's own, the
+   * contact, stays its title's). [Q, C, 27 Nov 2026] (part M4 of messaging)
+   */
+  .row .mark {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-1) var(--space-2);
+    margin-block-start: 0;
+    padding: var(--space-1) var(--space-2);
+    border-width: 1px;
+    border-radius: var(--radius-m);
+  }
+
+  .row .mark > * {
+    grid-column: 2;
+  }
+
+  /*
+   * On a row the tag is its glyph alone, at the start of what the mark
+   * holds, its words («Estensione «Messaggi»») still its heading for a
+   * screen reader: the frame in the extension's hue and the puzzle stay the
+   * kernel's (EXT-16), and the home no longer spends a line of each row on
+   * the same words (with eight friends, twice its height). [Q, C,
+   * provisional: A to confirm] (part M7 of messaging; rejected: the tag's
+   * words on every row, as M4 drew them; no mark on a row, the line alone)
+   */
+  .row .mark > [data-part='tag'] {
+    grid-column: 1;
+    grid-row: 1;
+    inline-size: 1.25em;
+    margin-block-start: 0;
+    padding: 0;
+    overflow: hidden;
+    gap: 2em;
+    border: 0;
+    font-size: var(--text-s);
+    white-space: nowrap;
+  }
+
+  .row .slot[data-state='in_its_place'] {
+    position: relative;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: 'part head';
+    align-items: center;
+  }
+
+  .row .slot[data-state='in_its_place'] > [data-part='head'] {
+    border: 0;
+  }
+
+  .row .slot[data-state='in_its_place'] > [data-part='head'] > [data-part='label'],
+  .row .slot[data-state='in_its_place'] > [data-part='head'] .gesture > [data-part='words'] {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .row .slot[data-state='in_its_place'] > [data-part='part'] {
+    grid-column: 1;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .row .slot[data-state='in_its_place'] > [data-part='head'] .gesture::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  /* Corner: who has the screen, the chain of the names, and the gesture that gives it back. */
+  .corner {
+    display: inline-flex;
+    justify-self: end;
+    align-items: center;
+    gap: var(--space-2);
+    padding-inline-start: var(--space-3);
+    border: 2px solid var(--extension-edge);
+    border-radius: var(--radius-round);
+    background: var(--extension-paper);
+    color: var(--extension-ink);
+    font-size: var(--text-s);
+    font-weight: var(--weight-strong);
+  }
+
+  .corner:not(:has(.gesture)) {
+    padding-inline-end: var(--space-3);
+    min-block-size: var(--tap);
+  }
+
+  .corner > [data-part='chain'] {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .corner > [data-part='chain'] > li + li::before {
+    content: '›';
+    padding-inline: var(--space-1);
+  }
+}
