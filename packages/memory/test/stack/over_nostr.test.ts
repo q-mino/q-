@@ -1,5 +1,5 @@
 import { afterAll, expect, vi } from 'vitest'
-import { the_transports_by_relay } from '@q-mino/adapters-common'
+import { libsodium_primitives, the_transports_by_relay } from '@q-mino/adapters-common'
 import { the_nostr_client } from '@q-mino/adapters-web'
 import type { Primitives } from '@q-mino/domains/seals/safe/_dsl.ts'
 import { a_nostr_network, type ANostrRelay } from '../nostr/a_nostr_network.ts'
@@ -79,10 +79,13 @@ const over_nostr = (
   },
 })
 
-// Three runs of the seven, not five: the client's own tests carry its
-// faults, and both primitives sign with noble's secp256k1 (SEA-10), so a run
-// over libsodium proves nothing more here; with five, the CI's runner, two
-// cores, saw other files pass their five seconds (PR #94's first run).
+// Five runs of the seven: on the Nostr relays alone and with the stack's
+// relay, under both fault plans, with the fake primitives; and over
+// libsodium's, under the lossy plan, so that letters sealed and signed as a
+// phone seals and signs them (their sizes, their Ed25519, their sealed
+// boxes) go through the Nostr wraps too, as on the oracle (`stack.test.ts`).
+// The noble secp256k1 of the wraps is the same in both (SEA-10); the rest
+// of the safe's machine is not.
 stories_of_the_stack(
   'over Nostr relays alone, fake primitives',
   over_nostr(fake_primitives, 'alone'),
@@ -90,6 +93,10 @@ stories_of_the_stack(
 stories_of_the_stack(
   "over Nostr relays and the stack's relay, fake primitives",
   over_nostr(fake_primitives, 'and_the_stack_s_relay'),
+)
+stories_of_the_stack(
+  'over Nostr relays alone, libsodium',
+  over_nostr(await libsodium_primitives(), 'alone'),
   ['lossy'],
 )
 
