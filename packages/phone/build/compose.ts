@@ -62,8 +62,9 @@ const the_name_on = (channel: TheBuild['channel']): string =>
 /**
  * The app's manifest (PWA-1, PWA-7), its addresses under the base: the
  * splash's ground Roano's paper (the light theme's: a manifest has one), the
- * icons the logo's on Lavagna's slate (`scripts/icons.mjs`), a maskable one
- * of its own, the logo inside its safe circle.
+ * icons the logo on its ground of cumin (`scripts/icons.mjs`), a maskable
+ * one of its own, the head inside its safe circle, and one in one colour,
+ * of which a launcher reads the alpha.
  */
 const the_manifest = (build: TheBuild) => ({
   name: the_name_on(build.channel),
@@ -79,6 +80,7 @@ const the_manifest = (build: TheBuild) => ({
     { src: 'icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
     { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
     { src: 'icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+    { src: 'icon-monochrome-512.png', sizes: '512x512', type: 'image/png', purpose: 'monochrome' },
     { src: 'favicon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' },
   ],
 })
