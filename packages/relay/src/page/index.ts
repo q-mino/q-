@@ -5,10 +5,26 @@
 // built as data (`hono/jsx`'s `jsx`, which escapes every text and attribute),
 // the QR's modules drawn as SVG elements, never markup as a string (INV-7);
 // only the doctype is written as it is. Its words are `../texts/it.ts`'s.
-// [Q, C, 27 Nov 2026]
+// [Q, C, 27 Nov 2026] Since 14 Dec 2026 it opens with Cumino's signature,
+// the logo and the logotype (PWA-7), drawn as elements from the same data
+// the app draws; its icon is the logo as an image's address (`data:`, the
+// one source the page's policy lets an image come from). [Q, C, 14 Dec 2026]
 
 import { jsx, type Child } from 'hono/jsx'
-import { the_path_of, the_qr_of, type Modules } from '@q-mino/adapters-common'
+import {
+  the_colours_of_the_logo,
+  the_grid_of_the_logo,
+  the_ground_of_the_logo,
+  the_head,
+  the_logotype,
+  the_path_of,
+  the_place_of_the_head,
+  the_qr_of,
+  the_shapes_at,
+  the_svg_of_the_logo,
+  type AShapeOfTheLogo,
+  type Modules,
+} from '@q-mino/adapters-common'
 import type { AStandsPage } from '@q-mino/adapters-node'
 import { words } from '../texts/index.ts'
 
@@ -37,7 +53,89 @@ const the_style = `
   .qr { width: min(18rem, 100%); margin: 20px 0; background: #fff; padding: 8px; border-radius: 8px; }
   .qr svg { display: block; width: 100%; height: auto; }
   .link { word-break: break-all; font-size: 0.85rem; color: var(--soft); }
+  .signature { display: flex; align-items: center; gap: 14px; margin: 0 0 28px; }
+  .signature .logo { width: 44px; height: 44px; }
+  .signature .logotype { width: auto; height: 26px; }
 `
+
+/** A shape of the logo as an SVG element, in the logo's own colour of its part. */
+const the_shape = (shape: AShapeOfTheLogo): Child => {
+  const colour = the_colours_of_the_logo[shape.part]
+  switch (shape.shape) {
+    case 'area':
+      return h('path', { d: shape.d, fill: colour })
+    case 'line':
+      return h('path', {
+        d: shape.d,
+        fill: 'none',
+        stroke: colour,
+        'stroke-width': String(shape.width),
+        'stroke-linecap': 'round',
+        'stroke-linejoin': 'round',
+      })
+    case 'dot':
+      return h('circle', {
+        cx: String(shape.cx),
+        cy: String(shape.cy),
+        r: String(shape.r),
+        fill: colour,
+      })
+  }
+}
+
+/** Cumino's signature (PWA-7): the logo on its tile and the logotype in the page's ink, one picture named by the word. */
+const the_signature = (): Child => {
+  const side = String(the_grid_of_the_logo)
+  const seed = the_logotype.seed
+  return h(
+    'p',
+    { class: 'signature', role: 'img', 'aria-label': words.cumino },
+    h(
+      'svg',
+      { xmlns: 'http://www.w3.org/2000/svg', viewBox: `0 0 ${side} ${side}`, class: 'logo' },
+      h('rect', {
+        width: side,
+        height: side,
+        rx: String(the_ground_of_the_logo.tile.corner),
+        fill: the_colours_of_the_logo.ground,
+      }),
+      h(
+        'g',
+        { transform: the_place_of_the_head(the_ground_of_the_logo.tile.scale) },
+        ...the_shapes_at(the_head, 'small').map(the_shape),
+      ),
+    ),
+    h(
+      'svg',
+      {
+        xmlns: 'http://www.w3.org/2000/svg',
+        viewBox: `0 0 ${String(the_logotype.width)} ${String(the_logotype.height)}`,
+        class: 'logotype',
+      },
+      h('path', {
+        d: the_logotype.d,
+        fill: 'none',
+        stroke: 'currentColor',
+        'stroke-width': String(the_logotype.line),
+        'stroke-linecap': 'round',
+        'stroke-linejoin': 'round',
+      }),
+      h('ellipse', {
+        cx: String(seed.cx),
+        cy: String(seed.cy),
+        rx: String(seed.rx),
+        ry: String(seed.ry),
+        transform: `rotate(${String(seed.turned)} ${String(seed.cx)} ${String(seed.cy)})`,
+        fill: the_colours_of_the_logo.ground,
+      }),
+    ),
+  )
+}
+
+/** The page's icon: the logo on its tile, as an image's address. */
+const the_icon = `data:image/svg+xml,${encodeURIComponent(
+  the_svg_of_the_logo({ logo: 'in_its_colours', ground: 'tile', size: 'small' }),
+)}`
 
 /** A QR's modules as SVG elements, a module a unit: a light square, the dark runs in one path's data. */
 const the_svg_of = (modules: Modules) => {
@@ -150,12 +248,19 @@ export const the_page_of_a_stand = (page: AStandsPage): string => {
       h('meta', { name: 'viewport', content: 'width=device-width, initial-scale=1' }),
       h('meta', { name: 'robots', content: 'noindex' }),
       h('title', null, words.title),
+      h('link', { rel: 'icon', type: 'image/svg+xml', href: the_icon }),
       h('style', null, the_style),
     ),
     h(
       'body',
       null,
-      h('main', { 'data-state': page.page }, h('h1', null, words.title), ...the_body_of(page)),
+      h(
+        'main',
+        { 'data-state': page.page },
+        the_signature(),
+        h('h1', null, words.title),
+        ...the_body_of(page),
+      ),
     ),
   )
   return `${the_doctype}${String(document)}`

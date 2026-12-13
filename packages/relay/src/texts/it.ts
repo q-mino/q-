@@ -4,6 +4,8 @@
 // [Q, C, provisional: A to confirm]: the assistant's README, § Its words.
 
 export const words = {
+  // The name the signature at the top says (PWA-7).
+  cumino: 'Cumino',
   title: "L'assistente di Cumino",
   what_it_is:
     "L'assistente è un contatto dentro Cumino a cui chiedere del progetto: come funziona, domande, idee, richieste di funzionalità, consigli. Risponde Claude, un'intelligenza artificiale.",
