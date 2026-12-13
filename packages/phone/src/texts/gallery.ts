@@ -75,6 +75,22 @@ export const the_gallery = {
       },
       ping: common.the_mark_of('Ping pong'),
     },
+    // The identity's story (PWA-7): the names of the proposals, the icons by what they are for.
+    the_identity: {
+      proposals: {
+        listening: 'In ascolto (il logo scelto)',
+        from_the_front: 'Di fronte',
+        in_profile: 'Di profilo',
+        in_chalk: 'Col gesso',
+      },
+      icons: {
+        any: 'L’icona dell’app',
+        maskable: 'L’icona adattiva: intera, e ritagliata a cerchio e a quadrato stondato',
+        monochrome: 'L’icona a un colore, tinta dal telefono',
+        apple: 'L’icona per iOS',
+        favicon: 'L’icona della scheda, a 16 e a 32 px',
+      },
+    },
     the_tokens: {
       colours: 'I colori',
       type: 'I caratteri',

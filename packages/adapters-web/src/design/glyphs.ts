@@ -211,35 +211,56 @@ export const the_glyphs = {
     { shape: 'path', d: 'M5 12h14' },
     { shape: 'path', d: 'M12 5v14' },
   ],
-  hand_heart: [
-    { shape: 'path', d: 'M11 14h2a2 2 0 1 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 16' },
+  /**
+   * Lucide's `handshake`, for the handshake in person (until 14 Dec 2026
+   * `hand_heart`, a hand that gives, not two that meet). Written from its
+   * paths as remembered, not copied from the package: to compare when the
+   * set is next copied. [Q, C, 14 Dec 2026]
+   */
+  handshake: [
+    { shape: 'path', d: 'm11 17 2 2a1 1 0 1 0 3-3' },
     {
       shape: 'path',
-      d: 'm7 20 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a2 2 0 0 0-2.75-2.91l-4.2 3.9',
+      d: 'm14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4',
     },
-    { shape: 'path', d: 'm2 15 6 6' },
-    {
-      shape: 'path',
-      d: 'M19.5 8.5c.7-.7 1.5-1.6 1.5-2.7A2.73 2.73 0 0 0 16 4a2.78 2.78 0 0 0-5 1.8c0 1.2.8 2 1.5 2.8L16 12Z',
-    },
+    { shape: 'path', d: 'm21 3 1 11h-2' },
+    { shape: 'path', d: 'M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3' },
+    { shape: 'path', d: 'M3 4h8' },
   ],
   /**
-   * Cumino's own, not Lucide's: the logo, the cocker's head of the drawing
-   * on the blackboard, on the same grid and stroke
-   * (`phone/assets/logo.svg`, PWA-7). [Q, C, 25 Nov 2026]
+   * Cumino's own, not Lucide's: a letter sealed, the back of an envelope
+   * with its seal where the flap closes: what travels closed, which only
+   * who it is for opens (`mail` is a letter as such). [Q, C, 14 Dec 2026]
+   */
+  sealed_letter: [
+    { shape: 'rect', x: '2', y: '4', width: '20', height: '16', rx: '2' },
+    { shape: 'path', d: 'm2.5 5.5 6.9 5.6' },
+    { shape: 'path', d: 'm21.5 5.5-6.9 5.6' },
+    { shape: 'circle', cx: '12', cy: '12.5', r: '2.8' },
+  ],
+  /**
+   * Cumino's own, not Lucide's: the logo's head as a line, on the same grid
+   * and stroke: the two ears, the top of the head and the chin between
+   * them, the eyes, the nose; tilted as the logo is (PWA-7; the logo itself
+   * is `Logo`, filled). [Q, C, 14 Dec 2026]
    */
   cumino: [
     {
       shape: 'path',
-      d: 'M7.8 9V15C7.8 18.3 6.6 20 5.1 20S2.4 18.3 2.5 15.5L3.1 9.6C3.5 5.3 7.2 2.5 12 2.5S20.5 5.3 20.9 9.6L21.5 15.5C21.6 18.3 20.4 20 18.9 20S16.2 18.3 16.2 15V9',
+      d: 'M8.3 5C6.4 3.8 4.1 5 3 7.8C2 10.4 1.5 13.5 1.7 16C1.8 17.7 2.7 18.8 3.8 18.7C4.3 19.8 5.8 20 6.5 19.1C7.3 18.1 7.6 16.6 7.7 15.2C7.8 13 7.8 11.2 8.3 9C8.7 7.5 9 6 8.3 5Z',
     },
     {
       shape: 'path',
-      d: 'M9.4 13.2C8.9 15.5 9 18 9.8 19.8C10.5 21.4 13.5 21.4 14.2 19.8C15 18 15.1 15.5 14.6 13.2',
+      d: 'M17.7 6.9C19.4 6.1 21.3 7.3 21.8 9.7C22.3 12.2 22.4 15.1 22.1 17.6C21.8 19.3 20.8 20.2 19.8 20C19.2 21 17.8 21 17.2 20.1C16.5 19.1 16.4 17.6 16.6 16.3C16.8 14.8 17.3 13.5 17.3 12C17.3 10.8 17.2 10 17 9.1C16.8 8.1 16.9 7.3 17.7 6.9Z',
     },
-    { shape: 'path', d: 'M10.4 10.6h.01' },
-    { shape: 'path', d: 'M13.6 10.6h.01' },
-    { shape: 'path', d: 'M11.2 16.8h1.6' },
+    { shape: 'path', d: 'M9.3 4.2C10.4 3.2 11.9 2.8 13.4 3C15.2 3.3 16.6 4.3 17.4 5.8' },
+    {
+      shape: 'path',
+      d: 'M8 16.2C8.3 17.3 8.9 18.2 9.8 18.7C10.7 19.2 11.8 19.2 12.8 18.7C13.9 18.1 14.9 17.2 15.9 15.8',
+    },
+    { shape: 'path', d: 'M10.8 9.7h.01' },
+    { shape: 'path', d: 'M14.3 10.3h.01' },
+    { shape: 'path', d: 'M11.3 14.2l1.5.25' },
   ],
 } as const satisfies Readonly<Record<string, readonly AShape[]>>
 

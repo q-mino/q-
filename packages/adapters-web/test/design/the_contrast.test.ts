@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, test } from 'vitest'
+import { the_colours_of_the_logo } from '@q-mino/adapters-common'
 
 // The contrast of the tokens, measured (WEB-26, the MVP's part 5): every pair
 // of a text and its ground, and of a graphic a hand finds and its ground, in
@@ -77,6 +78,10 @@ const graphics: readonly (readonly [string, readonly string[]])[] = [
   ['--extension-edge', [...grounds, ...the_extension_s_grounds]],
   ['--ink-soft', grounds],
   ['--danger', grounds],
+  // The logo (PWA-7): its ears and its face on its ground, and its ground on the papers a page puts it on.
+  ['--logo-ear', ['--logo-ground']],
+  ['--logo-face', ['--logo-ground']],
+  ['--logo-ground', ['--paper', '--paper-raised']],
 ]
 
 const pairs = (
@@ -88,6 +93,19 @@ const pairs = (
       (['roano', 'lavagna'] as const).map((theme) => [ink, ground, theme, at_least] as const),
     ),
   )
+
+describe('the logo’s colours (PWA-7)', () => {
+  test('the tokens name the colours of the logo’s data, the same in both themes', () => {
+    for (const [token, colour] of [
+      ['--logo-ground', the_colours_of_the_logo.ground],
+      ['--logo-face', the_colours_of_the_logo.face],
+      ['--logo-ear', the_colours_of_the_logo.ear],
+      ['--logo-speckle', the_colours_of_the_logo.speckle],
+    ] as const)
+      for (const theme of ['roano', 'lavagna'] as const)
+        expect(the_colour(token, theme)).toBe(colour)
+  })
+})
 
 describe('the contrast of the tokens (AA)', () => {
   test('reads both themes of every colour it measures', () => {

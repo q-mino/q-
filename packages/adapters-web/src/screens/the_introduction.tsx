@@ -8,7 +8,7 @@
 import * as the_introduction from '@q-mino/domains/ui/the_introduction/_dsl.ts'
 import type * as the_introduction_value from '@q-mino/domains/ui/the_introduction/_value.ts'
 import type * as ui_value from '@q-mino/domains/ui/_value.ts'
-import { Card, Flaw, Gesture, Icon, Screen, type AGlyph } from '../design/index.ts'
+import { Card, Flaw, Gesture, Icon, Logo, Screen, type AGlyph } from '../design/index.ts'
 import { a_screen } from './a_screen.ts'
 import { Back } from './parts.tsx'
 import { the_app } from './the_app.ts'
@@ -34,10 +34,11 @@ export interface TheIntroductionTexts {
   readonly skip: string
 }
 
-/** The glyph of each card. */
-const the_glyph_of: Readonly<Record<the_introduction_value.a_card, AGlyph>> = {
-  what_cumino_is: 'cumino',
-  how_the_letters_travel: 'mail',
+/** The glyph of each card; the first shows the logo itself (PWA-7). */
+const the_glyph_of: Readonly<
+  Record<Exclude<the_introduction_value.a_card, 'what_cumino_is'>, AGlyph>
+> = {
+  how_the_letters_travel: 'sealed_letter',
   the_extensions: 'puzzle',
 }
 
@@ -113,7 +114,11 @@ export const TheIntroduction = (props: {
         <div data-part="card" data-state={it.card}>
           <Card title={props.texts.the_cards[it.card].title}>
             <span data-part="glyph">
-              <Icon glyph={the_glyph_of[it.card]} />
+              {it.card === 'what_cumino_is' ? (
+                <Logo size="large" />
+              ) : (
+                <Icon glyph={the_glyph_of[it.card]} />
+              )}
             </span>
             {props.texts.the_cards[it.card].says.map((paragraph) => (
               <p key={paragraph}>{paragraph}</p>

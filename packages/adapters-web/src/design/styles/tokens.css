@@ -32,6 +32,17 @@
     --cumin-ink: light-dark(#7a4e24, #e3b27c);
 
     /*
+     * The logo's own colours (PWA-7), the same in both themes, as the
+     * installed icon's: its ground the cumin of the tile, its ears ink, its
+     * face paper, its speckle the roan grey. `adapters-common`'s
+     * `the_colours_of_the_logo` are the same values (a test keeps them so).
+     */
+    --logo-ground: #bf7f2e;
+    --logo-face: #fbf8f3;
+    --logo-ear: #27221e;
+    --logo-speckle: #8e857c;
+
+    /*
      * What an extension brings (EXT-16, WEB-30): the ground of the kernel's
      * mark of it, its edge, its ink, and the ground of its actions; another
      * hue than cumin, the kernel's own, so that an extension's gesture never

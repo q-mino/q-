@@ -11,6 +11,7 @@ export { Gesture, type AGestureKind, type WhatAGestureDoes } from './gesture.tsx
 export { the_glyphs, type AGlyph } from './glyphs.ts'
 export { Icon } from './icon.tsx'
 export { List, Row } from './list.tsx'
+export { Logo, Logotype, Signature, type AKindOfLogo, type ASizeOfTheLogo } from './logo.tsx'
 export { Mark } from './mark.tsx'
 export { Menu } from './menu.tsx'
 export { Notice, type ANoticeKind } from './notice.tsx'

@@ -239,7 +239,7 @@ const TheContact = (props: {
             <Row glyph="user" title={props.texts.introduced_as(it.card.introduced_as)} />
           )}
           <Row
-            glyph={it.card.handshake.way === 'in_person' ? 'hand_heart' : 'link'}
+            glyph={it.card.handshake.way === 'in_person' ? 'handshake' : 'link'}
             title={props.texts.the_handshake[it.card.handshake.way](
               props.texts.when(it.card.handshake.at, app.device.clock.time_zone),
             )}
