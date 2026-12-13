@@ -3,6 +3,7 @@ import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync } 
 import { tmpdir } from 'node:os'
 import { join, relative, sep } from 'node:path'
 import { afterAll, afterEach, beforeAll, describe, expect, test, vi } from 'vitest'
+import { the_logotype, the_svg_of_the_logo } from '@q-mino/adapters-common'
 import type { TheBuild } from '../src/build_info.ts'
 import {
   compose,
@@ -308,6 +309,24 @@ describe('the installed app (PWA-7)', () => {
     ]) {
       expect(the_files()).toContain(icon)
       expect(the_paths_precached()).toContain(icon)
+    }
+  })
+
+  test('the files of the logo are its data’s, as `pnpm icons` writes them', () => {
+    const the_phone = join(import.meta.dirname, '..')
+    const file = (...path: string[]): string => readFileSync(join(the_phone, ...path), 'utf8')
+    expect(file('public', 'favicon.svg')).toBe(
+      the_svg_of_the_logo({ logo: 'in_its_colours', ground: 'tile', size: 'small' }),
+    )
+    expect(file('assets', 'logo.svg')).toBe(
+      the_svg_of_the_logo({ logo: 'in_its_colours', ground: 'tile', size: 'large' }),
+    )
+    const seed = the_logotype.seed
+    for (const signature of ['signature.svg', 'signature-on-dark.svg']) {
+      expect(file('assets', signature)).toContain(`<path d="${the_logotype.d}"`)
+      expect(file('assets', signature)).toContain(
+        `<ellipse cx="${String(seed.cx)}" cy="${String(seed.cy)}" rx="${String(seed.rx)}" ry="${String(seed.ry)}"`,
+      )
     }
   })
 

@@ -21,6 +21,6 @@
 </svg>
 <g transform="translate(128 20.160000000000004) scale(0.819)">
 <path d="M52.6 17.4A27 27 0 1 0 52.6 53.6M67.5 22.5L67.5 48.5A14 14 0 0 0 95.5 48.5M95.5 22.5L95.5 62.5M110.5 62.5L110.5 22.5M110.5 36.5A13 13 0 0 1 136.5 36.5L136.5 62.5M136.5 36.5A13 13 0 0 1 162.5 36.5L162.5 62.5M177.5 62.5L177.5 22.5M192.5 62.5L192.5 22.5M192.5 36.5A14 14 0 0 1 220.5 36.5L220.5 62.5M271.5 42.5A20 20 0 1 1 231.5 42.5A20 20 0 1 1 271.5 42.5Z" fill="none" stroke="#27221e" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/>
-<ellipse cx="178.3" cy="7.5" rx="4.3" ry="6.8" transform="rotate(24 178.3 7.5)" fill="#bf7f2e"/>
+<ellipse cx="178.1" cy="8" rx="4.9" ry="6.3" transform="rotate(16 178.1 8)" fill="#bf7f2e"/>
 </g>
 </svg>
