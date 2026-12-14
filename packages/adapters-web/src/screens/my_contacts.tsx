@@ -7,10 +7,10 @@
 
 import * as my_contacts from '@q-mino/domains/ui/my_contacts/_dsl.ts'
 import type * as my_contacts_value from '@q-mino/domains/ui/my_contacts/_value.ts'
-import { Gesture, List, Menu, Row, Screen, type AGlyph } from '../design/index.ts'
+import { Credit, Gesture, List, Menu, Row, Screen, type AGlyph } from '../design/index.ts'
 import { a_screen, what_it_is_given } from './a_screen.ts'
 import { TheMark, ThePoints } from './parts.tsx'
-import { the_app } from './the_app.ts'
+import { the_app, the_word_or_its_fault } from './the_app.ts'
 
 /** The words of her contacts (provisional, A to confirm). */
 export interface MyContactsTexts {
@@ -23,6 +23,8 @@ export interface MyContactsTexts {
   readonly close_the_menu: string
   readonly the_entries: Readonly<Record<my_contacts_value.an_entry, string>>
   readonly something_happened: (held_letters: number, happened: number) => string
+  /** The credit under the list (WEB-30): whose are the lines its rows hold, the extensions' names in her words. */
+  readonly the_lines_are_of: (extensions: readonly string[]) => string
 }
 
 /** The glyph of each entry of the menu. */
@@ -72,11 +74,20 @@ export const MyContacts = (props: { texts: MyContactsTexts }) => {
     screen.happens({ happens: 'she_chooses', entry })
   }
   const taps = (does: () => void) => ({ does: 'taps', taps: does }) as const
+  // The extensions whose parts her rows hold, each once: the place's credit names them (WEB-30).
+  const the_extensions_on_the_rows =
+    it?.contacts.are === 'some'
+      ? [
+          ...new Set(
+            it.contacts.list.flatMap((contact) => contact.marks.map((mark) => mark.extension)),
+          ),
+        ]
+      : []
   return (
     <Screen
       title={props.texts.title}
       state={it?.contacts.are}
-      back={
+      end={
         it !== undefined && (
           <span data-part="the-menu">
             <Gesture
@@ -189,6 +200,15 @@ export const MyContacts = (props: { texts: MyContactsTexts }) => {
             />
           ))}
         </List>
+      )}
+      {the_extensions_on_the_rows.length > 0 && (
+        <Credit>
+          {props.texts.the_lines_are_of(
+            the_extensions_on_the_rows.map((extension) =>
+              the_word_or_its_fault(app.common, app.words(extension)?.name, extension),
+            ),
+          )}
+        </Credit>
       )}
     </Screen>
   )

@@ -30,4 +30,7 @@ export const my_contacts = {
     ]
       .filter((part) => part !== '')
       .join(', ') + ': guarda cosa è successo',
+  // [Q, C, provisional: A to confirm] (WEB-30, 13 Dec 2026): the credit under the list, C's words.
+  the_lines_are_of: (extensions) =>
+    `Le anteprime sono di ${new Intl.ListFormat('it', { type: 'conjunction' }).format(extensions)}.`,
 } satisfies MyContactsTexts

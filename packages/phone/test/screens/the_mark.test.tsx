@@ -1,7 +1,8 @@
 // The kernel's mark, the slot and the corner (EXT-16, WEB-30), in a DOM of
 // test: marks nested tell the chain of their names; a slot hands its part
 // its subject; taken to the whole screen and given back, its part is the
-// same element, never drawn again (what it holds stays as it was), the
+// same element, never drawn again (what it holds stays as it was), under
+// the kernel's bar: the arrow that gives the screen back, its title, the
 // corner telling the chain; the gallery's two extensions, one inside the
 // other, drawn.
 
@@ -50,9 +51,7 @@ const the_slot = (page: HTMLElement, label: string): HTMLElement => {
 }
 
 const the_head = (slot: HTMLElement): HTMLElement => {
-  const head = slot.querySelector<HTMLElement>(
-    ':scope > [data-part="head"], :scope > [data-part="corner"]',
-  )
+  const head = slot.querySelector<HTMLElement>(':scope > [data-part="head"], :scope > .bar')
   if (head === null) throw new Error('no head')
   return head
 }
@@ -68,7 +67,7 @@ describe('the kernel’s mark and its slots', () => {
     expect(the_button(page, 'Tira').dataset['kind']).toBe('extension')
   })
 
-  test('to the whole screen and back: the same part, the chain in the corner, the focus on the gesture back', async () => {
+  test('to the whole screen and back: the same part, the chain in the corner, the focus on the bar’s title', async () => {
     const page = drawn(<TwoMarks />)
     const outer = the_slot(page, 'La conversazione')
     const theirs = page.querySelector('[data-test="theirs"]')
@@ -77,9 +76,12 @@ describe('the kernel’s mark and its slots', () => {
       expect(outer.dataset['state']).toBe('on_the_whole_screen')
     })
     expect(the_head(outer).querySelector('[data-part="chain"]')?.textContent).toBe('Messaggi')
+    // The focus goes to the title of the bar, read and not tapped (UX-R32): the slot's label, with no subject named.
     await until(() => {
-      expect(document.activeElement?.textContent).toBe(words.gives_it_back)
+      expect(document.activeElement?.tagName).toBe('H1')
+      expect(document.activeElement?.textContent).toBe('La conversazione')
     })
+    expect(the_button(the_head(outer), words.gives_it_back).dataset['shape']).toBe('glyph')
     // Never drawn again: what the part holds stays as it was.
     expect(page.querySelector('[data-test="theirs"]')).toBe(theirs)
 

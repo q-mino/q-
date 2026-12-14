@@ -28,6 +28,16 @@
     --screen-height: auto;
   }
 
+  /* While the strip tells of the network, it is what is held at the top: the bar goes with the page. */
+  .screens:has(> [data-part='strip']) .screen > .bar {
+    position: static;
+  }
+
+  /* A screen shown appears (WEB-34): a short passage, none with `prefers-reduced-motion`. */
+  .screens > div:not([data-part], [hidden]) > .screen {
+    animation: appear var(--duration-medium) var(--ease-out);
+  }
+
   .screens > [data-part='opening'],
   .screens > [data-part='went-wrong'] {
     padding: var(--space-4);
@@ -45,13 +55,7 @@
   }
 
   .it-does-not-start > h1 {
-    font-size: var(--text-xl);
-  }
-
-  /* The gesture of the menu, at the end of the head. */
-  .screen > header > [data-part='the-menu'] {
-    order: 1;
-    margin-inline-start: auto;
+    font-size: var(--text-display);
   }
 
   /* A form of a screen: its fields, then its gestures in a row. */
@@ -124,7 +128,8 @@
   }
 
   .screen [data-part='theme']:has(> input:checked) {
-    border-color: var(--cumin);
+    border-color: var(--cumin-ink);
+    box-shadow: inset 0 0 0 1px var(--cumin-ink);
   }
 
   .screen [data-part='theme'] > input {
@@ -132,7 +137,7 @@
     inline-size: 1.25rem;
     block-size: 1.25rem;
     margin: 0;
-    accent-color: var(--cumin);
+    accent-color: var(--cumin-ink);
   }
 
   .screen [data-part='theme'] > [data-part='name'] {
@@ -144,13 +149,6 @@
     grid-area: detail;
     color: var(--ink-soft);
     font-size: var(--text-s);
-  }
-
-  /* The corner of a page: who has the screen, held at its top end while she scrolls. */
-  .screen > [data-part='body'] > .corner {
-    position: sticky;
-    inset-block-start: var(--space-2);
-    z-index: 1;
   }
 
   /* An action of an extension and how it ended, beside it. */
@@ -175,7 +173,7 @@
   [data-part='card'] > .card > [data-part='glyph'] {
     order: -1;
     color: var(--cumin-ink);
-    font-size: calc(var(--text-xl) * 2);
+    font-size: calc(var(--text-display) * 2);
     line-height: 1;
   }
 

@@ -65,6 +65,7 @@ export const Back = (props: { onBack: () => void }) => {
   return (
     <Gesture
       kind="quiet"
+      shape="its_glyph_alone"
       label={app.common.back}
       glyph="arrow_left"
       does={{
@@ -132,6 +133,9 @@ export const ThePoints = (props: {
 }) => {
   const app = the_app()
   const words = app.words(props.mark.extension)
+  const told = props.mark.told
+  // On a bond, the face of who the place is about takes its colour from the bond (`Face`).
+  const face_of = 'bond' in told ? told.bond : undefined
   return (
     <>
       {props.mark.actions.map((action) => (
@@ -158,6 +162,7 @@ export const ThePoints = (props: {
           label={the_word_or_its_fault(app.common, words?.slots[slot], slot)}
           words={app.common.the_points.the_slot}
           {...(props.about === undefined ? {} : { about: props.about })}
+          face_of={face_of}
         >
           {(_, where) => (
             <APart
