@@ -132,7 +132,12 @@ export const the_confirmation = value.the_confirmation
 export type the_confirmation = z.output<typeof the_confirmation>
 
 /**
- * A contact in her list (`my_bonds`): the name she gives it, as it introduced itself, whether it has her yet.
+ * A contact in her list (`my_bonds`): the name she gives it, as it introduced
+ * itself, whether it has her yet. Since the home is a list of chats (UX-R2):
+ * when they shook hands, where her node tells it, and when her node last
+ * sent a request of an extension on the bond (a message, a ping: what the
+ * kernel's post office records, never what the request held), none before
+ * the first. [Q, C, high impact: A to discuss, 14 Dec 2026]
  *
  * @see {@link value.a_contact_seen}
  */

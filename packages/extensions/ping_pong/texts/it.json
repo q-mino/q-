@@ -1,5 +1,6 @@
 {
   "name": "Ping pong",
+  "what_it_is_for": "Manda un ping a un contatto e aspetta il suo pong.",
   "actions": { "ping": "Ping" },
   "slots": {},
   "pages": {},

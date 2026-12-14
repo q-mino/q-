@@ -21,6 +21,8 @@ export const TheLine = (props: {
   door: boundary.APartsDoor
   shown: boolean
   phone: ThePhoneOfTheChat
+  /** Whether it is on a row of her contacts, whose areas it fills (WEB-35), or under a slot's head on a contact's screen. */
+  on_a_row?: boolean
 }) => {
   const glance = useSignal<a_glance_read>({ read: 'reading' })
   const again = useSignal(0)
@@ -42,7 +44,13 @@ export const TheLine = (props: {
     case 'reading':
       return <p class="the-chat" data-where="in_its_place" data-state="reading" />
     case 'none':
-      return (
+      return props.on_a_row === true ? (
+        <p class="the-chat row-areas" data-where="on_a_row" data-state="none">
+          <span data-area="line">
+            <span data-part="words">{words.the_line.none}</span>
+          </span>
+        </p>
+      ) : (
         <p class="the-chat" data-where="in_its_place" data-state="none">
           <span data-part="last">{words.the_line.none}</span>
         </p>
@@ -56,6 +64,42 @@ export const TheLine = (props: {
     case 'read': {
       const last = it.glance.the_last_message
       const when = when_in_a_line(last.at, props.phone)
+      // On a row of her contacts the line fills the row's areas (WEB-35): the hour at the end of the
+      // first line, where the home reads it for its order; the last message on the second; what
+      // is to read at its end. [Q, C, 14 Dec 2026] (the least for U4's home: U5 draws it anew)
+      if (props.on_a_row === true) {
+        const attend = it.glance.to_read > 0 ? 'yes' : 'no'
+        return (
+          <p class="the-chat row-areas" data-where="on_a_row" data-state="read">
+            <time data-area="meta" data-attend={attend} dateTime={last.at}>
+              {when}
+            </time>
+            <span data-area="line" data-attend={attend}>
+              {last.whose.whose === 'mine' && (
+                <span data-part="stage" data-state={last.whose.stage.stage}>
+                  <Glyph glyph={the_glyph_of(last.whose.stage)} />
+                  <span class="for-a-screen-reader">
+                    {words.the_stages_in_a_line[last.whose.stage.stage]}
+                  </span>
+                </span>
+              )}
+              <span data-part="words">{last.text}</span>
+            </span>
+            {it.glance.to_read > 0 && (
+              <span data-area="end">
+                <span class="badge" data-kind="to_attend" data-shape="count">
+                  <span aria-hidden="true">
+                    {it.glance.to_read > 99 ? '99+' : String(it.glance.to_read)}
+                  </span>
+                  <span class="for-a-screen-reader">
+                    {words.the_line.to_read(it.glance.to_read)}
+                  </span>
+                </span>
+              </span>
+            )}
+          </p>
+        )
+      }
       return (
         <p
           class="the-chat"

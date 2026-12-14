@@ -48,6 +48,10 @@ export const what_happens = z.discriminatedUnion('happens', [
   z.strictObject({ happens: z.literal('her_ticket_is_ready'), bond: user.value.a_bond }),
   /** She declines: nothing is asked, and she goes back. */
   z.strictObject({ happens: z.literal('she_declines') }),
+  /** Bonded, she opens the contact she made (UX-R12): the same way out as after a handshake in person. */
+  z.strictObject({ happens: z.literal('she_opens_the_contact') }),
+  /** Bonded, she goes to her contacts (UX-R12). */
+  z.strictObject({ happens: z.literal('she_goes_to_her_contacts') }),
   _ui.value.she_goes_back,
   _ui.value.what_it_asked_ended,
 ])
@@ -76,6 +80,8 @@ export const what_it_shows = z.discriminatedUnion('shows', [
   z.strictObject({ shows: z.literal('on_its_way'), introduced_as: z.string().max(80) }),
   z.strictObject({
     shows: z.literal('bonded'),
+    /** The contact made, which she may open; none when it was hers already (her node does not say which bond that is). */
+    bond: user.value.a_bond.optional(),
     introduced_as: z.string().max(80),
     already: z.boolean(),
   }),

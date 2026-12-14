@@ -1,5 +1,6 @@
 {
   "name": "Messaggi",
+  "what_it_is_for": "Scrivi ai tuoi contatti e leggi cosa ti scrivono.",
   "actions": {},
   "slots": { "the_chat": "Chat", "the_chat_in_my_contacts": "Chat" },
   "pages": {},

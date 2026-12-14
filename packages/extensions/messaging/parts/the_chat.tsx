@@ -30,7 +30,13 @@ export const a_chat_part = (phone: ThePhoneOfTheChat) => {
       <>
         <style>{its_look}</style>
         {bond === undefined ? null : given.where === 'in_its_place' ? (
-          <TheLine bond={bond} door={given.door} shown={given.shown} phone={phone} />
+          <TheLine
+            bond={bond}
+            door={given.door}
+            shown={given.shown}
+            phone={phone}
+            on_a_row={given.placed.place === 'a_bond_in_my_contacts'}
+          />
         ) : (
           <TheConversation
             bond={bond}

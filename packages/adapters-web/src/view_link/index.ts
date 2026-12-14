@@ -30,8 +30,10 @@ export interface TheViewsWords {
   readonly the_extensions: string
   readonly what_happened: string
   readonly the_server: string
-  /** The theme of the app (USR-10, WEB-32). */
+  /** The settings: the theme of the app (USR-10, WEB-32), the size of its text. */
   readonly the_theme: string
+  /** The information: the release, the data on the phone, the server (UX-R11). */
+  readonly the_information: string
   /** The introduction, both readings (UI-6): read back as read again, from the home. */
   readonly the_introduction: string
 }
@@ -88,6 +90,8 @@ export const the_fragment_of_a_view =
         return of(words.the_server)
       case 'the_theme':
         return of(words.the_theme)
+      case 'the_information':
+        return of(words.the_information)
       case 'the_introduction':
         return of(words.the_introduction)
     }
@@ -126,6 +130,8 @@ const the_screen_named = (words: TheViewsWords, segments: readonly string[]): un
         return { screen: 'the_server' }
       case words.the_theme:
         return { screen: 'the_theme' }
+      case words.the_information:
+        return { screen: 'the_information' }
       case words.the_introduction:
         return { screen: 'the_introduction', read: 'again' }
       default:
@@ -208,6 +214,7 @@ export const the_way_to_a_view = (screen: ui_value.a_screen): ui_value.the_way =
     case 'what_happened':
     case 'the_server':
     case 'the_theme':
+    case 'the_information':
     case 'the_introduction':
       return [home, screen]
   }

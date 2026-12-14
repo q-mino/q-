@@ -6,10 +6,13 @@
 
 import { _ui, type activities, type value } from './_scope_dsl.ts'
 
-/** The screen at its start, for an extension. */
-export const at_the_start = (extension: string): value.the_state => ({
+/** The screen at its start, for an extension: its notice closed, or open already when she took the home's proposal to turn it on (UX-R9). */
+export const at_the_start = (
+  extension: string,
+  the_notice: value.the_state['the_notice'] = 'closed',
+): value.the_state => ({
   extension,
-  the_notice: 'closed',
+  the_notice,
   asked: [],
 })
 

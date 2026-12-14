@@ -26,6 +26,7 @@ const words: TheViewsWords = {
   what_happened: 'what-happened',
   the_server: 'server',
   the_theme: 'theme',
+  the_information: 'information',
   the_introduction: 'introduction',
 }
 const fragment_of = the_fragment_of_a_view(words)
@@ -52,6 +53,7 @@ const a_view: fc.Arbitrary<ui_value.a_screen> = fc.oneof(
     { screen: 'what_happened' },
     { screen: 'the_server' },
     { screen: 'the_theme' },
+    { screen: 'the_information' },
     { screen: 'the_introduction', read: 'again' },
   ),
   a_bond.map((bond): ui_value.a_screen => ({ screen: 'a_contact', bond })),
@@ -109,6 +111,17 @@ describe("a view's link", () => {
       }),
     ).toBe('#/extensions/ping_pong/the_scores')
     expect(fragment_of({ screen: 'a_contact', bond: 'L/b ü' })).toBe('#/contacts/L%2Fb%20%C3%BC')
+    expect(fragment_of({ screen: 'the_information' })).toBe('#/information')
+  })
+
+  test('names the information, read back as the information (UX-R11)', () => {
+    const information: ui_value.a_screen = { screen: 'the_information' }
+    expect(view_in('#/information')).toEqual({ holds: 'a_view', screen: information })
+    expect(view_in('#/information/more')).toEqual({ holds: 'no_view' })
+    expect(the_view_in_a_link(words)(`${the_page}#/information`)).toEqual({
+      holds: 'a_view',
+      screen: information,
+    })
   })
 
   test('has none for the first face, a state of the app; names an invitation without its ticket', () => {
@@ -153,6 +166,7 @@ describe("a view's link", () => {
       '#/contacts/L_b/ping_pong/the_scores/more',
       '#/extensions/ping_pong/the_scores/more',
       '#/server/again',
+      '#/information/again',
       '#/invitation/e30',
       '#/contacts/%E0%A4%A',
     ])
@@ -202,5 +216,9 @@ describe("a view's link", () => {
     ])
     expect(the_way_to_a_view({ screen: 'the_server' })).toEqual([home, { screen: 'the_server' }])
     expect(the_way_to_a_view({ screen: 'the_theme' })).toEqual([home, { screen: 'the_theme' }])
+    expect(the_way_to_a_view({ screen: 'the_information' })).toEqual([
+      home,
+      { screen: 'the_information' },
+    ])
   })
 })
