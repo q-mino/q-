@@ -3,6 +3,7 @@ import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync } 
 import { tmpdir } from 'node:os'
 import { join, relative, sep } from 'node:path'
 import { afterAll, afterEach, beforeAll, describe, expect, test, vi } from 'vitest'
+import { the_logotype, the_svg_of_the_logo } from '@q-mino/adapters-common'
 import type { TheBuild } from '../src/build_info.ts'
 import {
   compose,
@@ -282,7 +283,7 @@ describe('the pages and their look (WEB-26, WEB-28)', () => {
 })
 
 describe('the installed app (PWA-7)', () => {
-  test('the manifest: the test channel’s name, the icons, a maskable one of its own, all in dist/ and precached', () => {
+  test('the manifest: the test channel’s name, the icons, a maskable one and a monochrome one of their own, all in dist/ and precached', () => {
     const manifest: unknown = JSON.parse(readFileSync(join(out, 'manifest.webmanifest'), 'utf8'))
     expect(manifest).toMatchObject({
       name: 'Cumino prova',
@@ -294,12 +295,38 @@ describe('the installed app (PWA-7)', () => {
         { src: 'icon-192.png', sizes: '192x192', purpose: 'any' },
         { src: 'icon-512.png', sizes: '512x512', purpose: 'any' },
         { src: 'icon-maskable-512.png', sizes: '512x512', purpose: 'maskable' },
+        { src: 'icon-monochrome-512.png', sizes: '512x512', purpose: 'monochrome' },
         { src: 'favicon.svg', sizes: 'any', purpose: 'any' },
       ],
     })
-    for (const icon of ['icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'favicon.svg']) {
+    for (const icon of [
+      'icon-192.png',
+      'icon-512.png',
+      'icon-maskable-512.png',
+      'icon-monochrome-512.png',
+      'apple-touch-icon.png',
+      'favicon.svg',
+    ]) {
       expect(the_files()).toContain(icon)
       expect(the_paths_precached()).toContain(icon)
+    }
+  })
+
+  test('the files of the logo are its data’s, as `pnpm icons` writes them', () => {
+    const the_phone = join(import.meta.dirname, '..')
+    const file = (...path: string[]): string => readFileSync(join(the_phone, ...path), 'utf8')
+    expect(file('public', 'favicon.svg')).toBe(
+      the_svg_of_the_logo({ logo: 'in_its_colours', ground: 'tile', size: 'small' }),
+    )
+    expect(file('assets', 'logo.svg')).toBe(
+      the_svg_of_the_logo({ logo: 'in_its_colours', ground: 'tile', size: 'large' }),
+    )
+    const seed = the_logotype.seed
+    for (const signature of ['signature.svg', 'signature-on-dark.svg']) {
+      expect(file('assets', signature)).toContain(`<path d="${the_logotype.d}"`)
+      expect(file('assets', signature)).toContain(
+        `<ellipse cx="${String(seed.cx)}" cy="${String(seed.cy)}" rx="${String(seed.rx)}" ry="${String(seed.ry)}"`,
+      )
     }
   })
 
@@ -322,6 +349,7 @@ describe('the installed app (PWA-7)', () => {
       '<meta name="theme-color" data-scheme="dark" media="(prefers-color-scheme: dark)" content="#1b2023" />',
     )
     expect(page).toContain('<link rel="icon" href="./favicon.svg" type="image/svg+xml" />')
+    expect(page).toContain('<link rel="apple-touch-icon" href="./apple-touch-icon.png" />')
     expect(page).toContain('<title>Cumino</title>')
   })
 })

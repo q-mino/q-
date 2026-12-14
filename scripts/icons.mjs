@@ -1,74 +1,109 @@
-// `node scripts/icons.mjs`: draws the app's icons from Cumino's logo
-// (`packages/phone/assets/logo.svg`, strokes on a grid of 24) into
-// `packages/phone/public/`: `favicon.svg`, and, photographed by headless
-// Chrome, `icon-192.png`, `icon-512.png` (the logo on a rounded slate,
-// transparent corners) and `icon-maskable-512.png` (the slate to the edges,
-// the logo inside the safe circle of a maskable icon, 40% of the side as its
-// radius, so that no launcher's mask cuts it). The colours are Lavagna's:
-// the slate of `--paper` and the chalk of `--ink` in the dark theme, the
-// drawing's own (chalk on a blackboard). No dependencies; run it again when
-// the logo changes, and commit what it writes. [Q, C, 25 Nov 2026]
+// `node scripts/icons.mjs`: draws the files of Cumino's logo from its data
+// (`packages/adapters-common/src/logo/index.ts`: the head on a grid of 96,
+// the logotype, the colours), so that the installed icon, the favicon, the
+// pages and the README show one drawing. No dependencies: the SVGs are text,
+// the PNGs are photographed by headless Chrome. Run it again when the logo
+// changes, and commit what it writes. [Q, C, 14 Dec 2026]
+//
+// Into `packages/phone/public/` (the app's, PWA-7):
+//   favicon.svg               the tile, without the fine shapes (a tab's 16 px)
+//   icon-192.png, icon-512.png  the tile, its corners transparent (`any`)
+//   icon-maskable-512.png     the ground to the edges, the head inside the safe circle
+//   icon-monochrome-512.png   the head in one colour on nothing (`monochrome`: a launcher reads its alpha)
+//   apple-touch-icon.png      180 px, the ground square and opaque (iOS rounds it)
+// Into `packages/phone/assets/` (the repository's, for the README and the docs):
+//   logo.svg                  the tile
+//   logo-one-colour.svg       the head in ink on nothing
+//   signature.svg, signature-on-dark.svg  the tile and the logotype, in ink and in chalk
 //
 // Usage: node scripts/icons.mjs [--chrome <path>]
 
 import { execFileSync } from 'node:child_process'
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import console from 'node:console'
 import process from 'node:process'
+import {
+  the_colours_of_the_logo,
+  the_ground_of_the_logo,
+  the_grid_of_the_logo,
+  the_logotype,
+  the_svg_of_the_logo,
+} from '../packages/adapters-common/src/logo/index.ts'
 
 const the_phone = join(import.meta.dirname, '..', 'packages', 'phone')
 const the_public = join(the_phone, 'public')
+const the_assets = join(the_phone, 'assets')
 const flag = process.argv.indexOf('--chrome')
 const chrome = flag > 0 ? process.argv[flag + 1] : (process.env.CHROME ?? '/usr/bin/google-chrome')
 
-const slate = '#1b2023'
+/** Lavagna's chalk and Roano's ink (`tokens.css`'s `--ink`), for the logotype of a file. */
 const chalk = '#ebe9e3'
+const ink = the_colours_of_the_logo.ear
 
-/** The logo's strokes, without its `<svg>` and its comment. */
-const the_strokes = readFileSync(join(the_phone, 'assets', 'logo.svg'), 'utf8')
-  .replace(/^[\s\S]*?<svg[^>]*>/, '')
-  .replace(/<\/svg>[\s\S]*$/, '')
-  .replace(/<!--[\s\S]*?-->/g, '')
-  .trim()
-
-/**
- * An icon on a grid of 24: the slate (rounded, or to the edges) and the
- * logo scaled to `size` units, in the middle.
- */
-const an_icon = (props) => {
-  const offset = (24 - props.size) / 2
-  const scale = props.size / 24
+/** The signature as a file: the tile, a third of its side of space, the logotype as tall as 58% of the tile. */
+const the_signature = (colour) => {
+  const side = the_grid_of_the_logo
+  const scale = (side * 0.58) / the_logotype.height
+  const width = side + side / 3 + the_logotype.width * scale
+  const seed = the_logotype.seed
   return [
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"${props.pixels === undefined ? '' : ` width="${String(props.pixels)}" height="${String(props.pixels)}"`}>`,
-    `<rect width="24" height="24" rx="${String(props.radius)}" fill="${slate}"/>`,
-    `<g transform="translate(${String(offset)} ${String(offset)}) scale(${String(scale)})" fill="none" stroke="${chalk}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">`,
-    the_strokes,
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${String(Math.ceil(width))} ${String(side)}" role="img" aria-label="Cumino">`,
+    the_svg_of_the_logo({ logo: 'in_its_colours', ground: 'tile', size: 'large' })
+      .replace('<svg ', `<svg width="${String(side)}" height="${String(side)}" `)
+      .trim(),
+    `<g transform="translate(${String(side + side / 3)} ${String((side - the_logotype.height * scale) / 2)}) scale(${String(Math.round(scale * 1000) / 1000)})">`,
+    `<path d="${the_logotype.d}" fill="none" stroke="${colour}" stroke-width="${String(the_logotype.line)}" stroke-linecap="round" stroke-linejoin="round"/>`,
+    `<ellipse cx="${String(seed.cx)}" cy="${String(seed.cy)}" rx="${String(seed.rx)}" ry="${String(seed.ry)}" transform="rotate(${String(seed.turned)} ${String(seed.cx)} ${String(seed.cy)})" fill="${the_colours_of_the_logo.ground}"/>`,
     '</g>',
     '</svg>',
     '',
   ].join('\n')
 }
 
-/** The rounded icon: the logo at three quarters of the side. */
-const rounded = (pixels) => an_icon({ size: 18, radius: 5.25, pixels })
-/** The maskable icon: the logo inside the safe circle (a square of 0.8 × √½ of the side fits it). */
-const maskable = (pixels) => an_icon({ size: 14, radius: 0, pixels })
+const tile = (size) => ({ logo: 'in_its_colours', ground: 'tile', size })
 
-writeFileSync(join(the_public, 'favicon.svg'), rounded(undefined))
+for (const [where, name, svg] of [
+  [the_public, 'favicon.svg', the_svg_of_the_logo(tile('small'))],
+  [the_assets, 'logo.svg', the_svg_of_the_logo(tile('large'))],
+  [
+    the_assets,
+    'logo-one-colour.svg',
+    the_svg_of_the_logo({ logo: 'in_one_colour', colour: ink, scale: 1 }),
+  ],
+  [the_assets, 'signature.svg', the_signature(ink)],
+  [the_assets, 'signature-on-dark.svg', the_signature(chalk)],
+]) {
+  writeFileSync(join(where, name), svg)
+  console.log(`ok   ${join(where, name)}`)
+}
 
 const where = mkdtempSync(join(tmpdir(), 'q-icons-'))
 try {
-  for (const [name, svg, pixels] of [
-    ['icon-192.png', rounded(192), 192],
-    ['icon-512.png', rounded(512), 512],
-    ['icon-maskable-512.png', maskable(512), 512],
+  for (const [name, form, pixels] of [
+    ['icon-192.png', tile('large'), 192],
+    ['icon-512.png', tile('large'), 512],
+    [
+      'icon-maskable-512.png',
+      { logo: 'in_its_colours', ground: 'to_the_edges', size: 'large' },
+      512,
+    ],
+    [
+      'icon-monochrome-512.png',
+      {
+        logo: 'in_one_colour',
+        colour: '#ffffff',
+        scale: the_ground_of_the_logo.to_the_edges.scale,
+      },
+      512,
+    ],
+    ['apple-touch-icon.png', { logo: 'in_its_colours', ground: 'square', size: 'large' }, 180],
   ]) {
     const page = join(where, `${name}.html`)
     writeFileSync(
       page,
-      `<!doctype html><html><body style="margin:0;background:transparent">${svg}</body></html>`,
+      `<!doctype html><html><body style="margin:0;background:transparent">${the_svg_of_the_logo(form, pixels)}</body></html>`,
     )
     execFileSync(
       chrome,
@@ -90,4 +125,3 @@ try {
 } finally {
   rmSync(where, { recursive: true, force: true })
 }
-console.log(`ok   ${join(the_public, 'favicon.svg')}`)

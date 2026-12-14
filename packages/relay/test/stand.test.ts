@@ -174,11 +174,15 @@ describe('the stand over HTTP (INV-5..INV-7)', () => {
     expect(text).toContain(`href="${app_of_the_test_site}"`)
     expect(text).not.toContain('<script')
     expect(text).not.toContain(T1)
+    // Cumino's signature at the top, and the logo as the page's icon, an image's address (PWA-7).
+    expect(text).toContain('<p class="signature" role="img" aria-label="Cumino">')
+    expect(text).toContain('<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,')
     // A GET again, a preview, a crawler: still two on the stand.
     await relay.app.request('/assistente')
     const first = await (await relay.app.request('/assistente', { method: 'POST' })).text()
     expect(first).toContain(`href="${app_of_the_test_site}#ticket=${T1}"`)
-    expect(first).toMatch(/<svg [^>]*viewBox="0 0 \d+ \d+"/)
+    // The QR, told from the signature's drawings by its sharp edges.
+    expect(first).toMatch(/<svg [^>]*viewBox="0 0 \d+ \d+" shape-rendering="crispEdges"/)
     expect(first).toContain('Ecco il tuo link')
     const second = await (await relay.app.request('/assistente', { method: 'POST' })).text()
     expect(second).toContain(`#ticket=${T2}"`)

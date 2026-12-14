@@ -13,6 +13,118 @@
     block-size: 1.25em;
   }
 
+  /*
+   * Logo (PWA-7): Cumino's head. In its colours it sits on its ground of
+   * cumin, the same in both themes; in one colour it takes the colour of its
+   * text, and the eyes, the nose and the gap around the ears take what is
+   * behind it (`--logo-behind`, the paper unless a place says otherwise).
+   * Its size is its kind's (`data-size`), or the one a place gives it
+   * (`--logo-size`).
+   */
+  .logo {
+    --its-size: 3rem;
+    flex: none;
+    inline-size: var(--logo-size, var(--its-size));
+    block-size: var(--logo-size, var(--its-size));
+  }
+
+  .logo[data-size='small'] {
+    --its-size: 1.75rem;
+  }
+
+  .logo[data-size='large'] {
+    --its-size: 6rem;
+  }
+
+  .logo [data-part='ground'] {
+    fill: var(--logo-ground);
+  }
+
+  .logo [data-part='face'],
+  .logo [data-part='glint'] {
+    fill: var(--logo-face);
+  }
+
+  .logo [data-part='ear'],
+  .logo [data-part='feature'] {
+    fill: var(--logo-ear);
+  }
+
+  .logo [data-part='speckle'] {
+    fill: var(--logo-speckle);
+  }
+
+  .logo [data-shape='line'] {
+    fill: none;
+    stroke: var(--logo-ear);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .logo[data-kind='in_one_colour'] [data-part='face'],
+  .logo[data-kind='in_one_colour'] [data-part='ear']:not([data-shape='line']) {
+    fill: currentColor;
+  }
+
+  /* The gap (`the_gap_of_the_logo`): a line of what is behind, around each ear and under it. */
+  .logo[data-kind='in_one_colour'] [data-part='ear']:not([data-shape='line']) {
+    stroke: var(--logo-behind, var(--paper));
+    stroke-width: 5;
+    stroke-linejoin: round;
+    paint-order: stroke;
+  }
+
+  .logo[data-kind='in_one_colour'] [data-shape='line'] {
+    stroke: currentColor;
+  }
+
+  .logo[data-kind='in_one_colour'] [data-part='feature'] {
+    fill: var(--logo-behind, var(--paper));
+  }
+
+  /* Logotype: the word «Cumino», in the colour of its text; the seed on its i in cumin. */
+  .logotype {
+    --its-size: 1.75rem;
+    flex: none;
+    inline-size: auto;
+    block-size: var(--logotype-size, var(--its-size));
+  }
+
+  .logotype[data-size='small'] {
+    --its-size: 1.125rem;
+  }
+
+  .logotype[data-size='large'] {
+    --its-size: 3.5rem;
+  }
+
+  .logotype [data-part='word'] {
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .logotype [data-part='seed'] {
+    fill: var(--logo-ground);
+  }
+
+  /* Signature: the logo and the logotype side by side, the space between them a third of the logo's side. */
+  .signature {
+    display: inline-flex;
+    align-items: center;
+    gap: 1rem;
+    color: var(--ink);
+  }
+
+  .signature[data-size='small'] {
+    gap: 0.5rem;
+  }
+
+  .signature[data-size='large'] {
+    gap: 2rem;
+  }
+
   /* Gesture: what she taps; its kind says how much it weighs. */
   .gesture {
     display: inline-flex;

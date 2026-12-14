@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="packages/phone/assets/signature-on-dark.svg" />
+    <img src="packages/phone/assets/signature.svg" alt="Cumino" height="96" />
+  </picture>
+</p>
+
 # q-
 
 **q-** (read _Cumino_) is a network of messages between real people, with no center: people exchange their signs in person or at a distance, and every node decides what to spread. This repository holds the first prototype, a PWA for a small test community.
@@ -58,7 +65,7 @@ The stories are in the Component Story Format (`packages/phone/src/gallery/stori
   pnpm contrast
   ```
 
-- **The icons** of the installed app, drawn from the logo (`packages/phone/assets/logo.svg`) into `packages/phone/public/` by headless Chrome; run it again when the logo changes, and commit what it writes:
+- **The icons** of the installed app and the files of the logo, written from the logo's data (`packages/adapters-common/src/logo/`: Cumino's head, listening, and the logotype; [`docs/ux/identity.md`](docs/ux/identity.md)) into `packages/phone/public/` and `packages/phone/assets/`, the PNGs by headless Chrome; run it again when the logo changes, and commit what it writes:
 
   ```sh
   pnpm icons

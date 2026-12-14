@@ -139,6 +139,88 @@
     gap: var(--space-2);
   }
 
+  /* The identity's stories (PWA-7): the proposals, the sizes, the icons as a launcher cuts them, the space kept. */
+  .gallery-identity[data-part='proposals'],
+  .gallery-identity[data-part='icons'] {
+    display: grid;
+    gap: var(--space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .gallery-identity[data-part='proposals'] > li,
+  .gallery-identity[data-part='icons'] > li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+  }
+
+  .gallery-identity small {
+    flex-basis: 100%;
+    color: var(--ink-soft);
+  }
+
+  .gallery-identity[data-part='sizes'] {
+    align-items: end;
+    gap: var(--space-3);
+  }
+
+  .gallery-identity span[style] {
+    display: inline-flex;
+  }
+
+  .gallery-identity [data-part='raised'] {
+    --logo-behind: var(--paper-raised);
+    padding: var(--space-3);
+    border-radius: var(--radius-m);
+    background: var(--paper-raised);
+    box-shadow: var(--shadow-raised);
+  }
+
+  .gallery-identity [data-part='soft'] {
+    color: var(--ink-soft);
+  }
+
+  .gallery-identity[data-part='signatures'],
+  .gallery-identity[data-part='one-colour'] {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  .gallery-identity img[data-cut='circle'] {
+    border-radius: 50%;
+  }
+
+  .gallery-identity img[data-cut='squircle'] {
+    border-radius: 28%;
+  }
+
+  .gallery-identity [data-part='tinted'] {
+    display: inline-flex;
+    border-radius: 50%;
+    background: var(--extension-edge);
+  }
+
+  .gallery-identity[data-part='space'] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-5);
+  }
+
+  /* A quarter of the logo's side: 1.5rem around the large one, 0.75rem around a medium signature. */
+  .gallery-identity [data-part='kept'] {
+    display: inline-flex;
+    padding: 1.5rem;
+    outline: 1px dashed var(--roan-edge);
+  }
+
+  .gallery-identity [data-part='kept']:has(> .signature) {
+    padding: 0.75rem;
+  }
+
   /* A story of a screen whose play failed: told on its frame. */
   .a-screen-story[data-state='its_play_failed'] {
     outline: 3px dashed var(--fault);

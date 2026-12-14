@@ -12,7 +12,7 @@ export const a_card_with_its_title = {
   render: () => (
     <Card title={words.names[1]}>
       <List>
-        <Row glyph="hand_heart" title={words.a_handshake} />
+        <Row glyph="handshake" title={words.a_handshake} />
       </List>
       <Gesture kind="secondary" label={words.rename_it} glyph="pencil" does={taps} />
     </Card>
