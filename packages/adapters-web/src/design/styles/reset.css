@@ -24,7 +24,7 @@
     background: var(--paper);
     color: var(--ink);
     font-family: var(--font);
-    font-size: var(--text-m);
+    font-size: var(--text-body);
     line-height: var(--line);
     -webkit-tap-highlight-color: transparent;
   }
@@ -41,7 +41,14 @@
   h1,
   h2,
   h3 {
+    font-weight: var(--weight-strong);
     line-height: var(--line-tight);
+    text-wrap: balance;
+  }
+
+  /* An hour, a count: figures of one width, so that a column of them does not dance. */
+  time {
+    font-variant-numeric: tabular-nums;
   }
 
   ul[class],
@@ -68,8 +75,21 @@
 
   a {
     color: var(--cumin-ink);
+    text-underline-offset: 0.15em;
   }
 
+  /* What a field shows before she writes (UX-R32): AA in both themes, never the browser's grey. */
+  ::placeholder {
+    color: var(--ink-faint);
+    opacity: 1;
+  }
+
+  ::selection {
+    background: var(--cumin-tint);
+    color: var(--ink);
+  }
+
+  /* Where the keyboard is, on everything, in one form; never after a tap (`:focus-visible`). */
   :focus-visible {
     outline: 2px solid var(--focus);
     outline-offset: 2px;
