@@ -95,7 +95,7 @@ describe('a part of an extension’s, drawn (K-3)', () => {
     const app = opened
     await until(() => {
       expect(the_row(app, 'Bruno').querySelector('.the-greetings')?.textContent).toBe(
-        'Un saluto, a tutto schermo.',
+        'Apri per mandare un saluto.',
       )
     })
     const row = the_row(app, 'Bruno')
@@ -136,7 +136,7 @@ describe('a part of an extension’s, drawn (K-3)', () => {
     the_button(slot, 'Saluta da qui').click()
     await until(() => {
       expect(slot.querySelector('[role="status"]')?.textContent).toBe(
-        'Saluto partito: aspetta la risposta.',
+        'Saluto partito. La risposta arriva quando il tuo contatto apre Cumino.',
       )
     })
     expect(node.asked_by_the_parts()).toEqual([

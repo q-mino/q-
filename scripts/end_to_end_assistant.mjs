@@ -375,9 +375,9 @@ try {
       (await step('She offers it to the assistant', () => offer_ping_pong(ottavia, the_face)))
     if (pings) {
       await step('Her ping: the pong, the bond kept after the restart', async () => {
-        const seconds = await a_ping(ottavia, the_face, 'pong!', relay_wait_ms)
+        const seconds = await a_ping(ottavia, the_face, 'Pong!', relay_wait_ms)
         report.ping_to_pong_seconds = seconds
-        return `«pong!» ${seconds.toFixed(1)} s after the tap`
+        return `«Pong!» ${seconds.toFixed(1)} s after the tap`
       })
     }
   }

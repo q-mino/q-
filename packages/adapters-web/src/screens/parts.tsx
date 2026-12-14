@@ -108,14 +108,27 @@ export const TheMark = (props: { extension: string; children: ComponentChildren 
   )
 }
 
-/** How an action's course is told beside it: in progress, or how it ended in its extension's words. */
-const TheCourseOfAnAction = (props: { extension: string; course: ui_value.a_course }) => {
+/**
+ * How an action's course is told beside it: in progress, its wait in its
+ * extension's words where it gives them (`waits`, UX-R20: a wait is named
+ * by what it does), the kernel's else; or how it ended, in its extension's
+ * words.
+ */
+const TheCourseOfAnAction = (props: {
+  extension: string
+  action: string
+  course: ui_value.a_course
+}) => {
   const app = the_app()
   switch (props.course.course) {
     case 'nothing_asked':
       return null
     case 'in_progress':
-      return <Notice kind="waiting">{app.common.in_progress}</Notice>
+      return (
+        <Notice kind="waiting">
+          {app.words(props.extension)?.waits?.[props.action] ?? app.common.in_progress}
+        </Notice>
+      )
     case 'ended':
       return (
         <Notice kind={the_kind_of_an_end(props.course.how)}>
@@ -170,7 +183,11 @@ export const ThePoints = (props: {
               },
             }}
           />
-          <TheCourseOfAnAction extension={props.mark.extension} course={props.course_of(action)} />
+          <TheCourseOfAnAction
+            extension={props.mark.extension}
+            action={action}
+            course={props.course_of(action)}
+          />
         </div>
       ))}
       {props.mark.slots.map((slot) => (

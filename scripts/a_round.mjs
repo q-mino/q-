@@ -507,12 +507,13 @@ export const a_round = ({ site, relay, tries, chrome_path }) => {
     await open_the_contact(node, to)
     const tapped = Date.now()
     await tap(node, 'Ping')
+    // Ping pong's own words for how a ping ended (`ping_pong/texts/it.ts`), each by its first words.
     const outcomes = [
-      'pong!',
-      'nessuna risposta',
-      'non può rispondere',
-      'ping annullato',
-      'il ping non può partire',
+      'Pong!',
+      'Nessuna risposta',
+      'non può rispondere al ping',
+      'Ping annullato',
+      'Il ping non è partito',
     ]
     const end = tapped + ms
     while (Date.now() < end) {

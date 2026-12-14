@@ -47,7 +47,7 @@ import {
   type TheRelaysStorage,
 } from '@q-mino/adapters-node'
 import { about, the_build } from './build_info.ts'
-import { the_page_of_a_stand } from './page/index.ts'
+import { the_page_of_a_stand, the_page_of_the_relay } from './page/index.ts'
 import type { Stand } from './settings.ts'
 
 /** Whether an Ed25519 signature is a public key's over a content: the primitives' (SEA-5), libsodium's. */
@@ -177,6 +177,7 @@ export const relay = (storage: TheRelaysStorage) => async (world: World) => {
       })),
       the_inviter_signed: the_inviter_signed(stands, world.signature_holds ?? (() => false)),
       the_page: the_page_of_a_stand,
+      the_relays_page: the_page_of_the_relay,
     }),
     /** The effect executor of the deposits' and the invitations' waits, started (DOM-14). */
     waits: () =>

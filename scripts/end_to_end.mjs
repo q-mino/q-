@@ -14,7 +14,7 @@
 //      accepts; each sees the other among the contacts (the confirmation
 //      went through the relay).
 //   3. Anna activates ping pong and offers it to Bruno; Bruno has not
-//      activated it: her ping meets silence ("nessuna risposta", PNG-4's 60
+//      activated it: her ping meets silence ("Nessuna risposta", PNG-4's 60
 //      seconds, the screen's 70).
 //   4. Bruno activates it and offers it to Anna; Anna's ping gets its pong
 //      through the relay, and the time from the tap to the pong is measured;
@@ -166,9 +166,9 @@ try {
       (await step('Anna offers it to Bruno', () => offer_ping_pong(anna, 'Bruno')))
     if (anna_s) {
       await step('Anna pings Bruno, who has not activated it: silence', async () => {
-        const seconds = await a_ping(anna, 'Bruno', 'nessuna risposta', silence_wait_ms)
+        const seconds = await a_ping(anna, 'Bruno', 'Nessuna risposta', silence_wait_ms)
         report.silence_seconds = seconds
-        return `«nessuna risposta» after ${seconds.toFixed(1)} s`
+        return `«Nessuna risposta» after ${seconds.toFixed(1)} s`
       })
     }
     const bruno_s =
@@ -176,14 +176,14 @@ try {
       (await step('Bruno offers it to Anna', () => offer_ping_pong(bruno, 'Anna')))
     if (anna_s && bruno_s) {
       await step('Anna pings Bruno: the pong, through the relay', async () => {
-        const seconds = await a_ping(anna, 'Bruno', 'pong!', relay_wait_ms)
+        const seconds = await a_ping(anna, 'Bruno', 'Pong!', relay_wait_ms)
         report.ping_to_pong_seconds = seconds
-        return `«pong!» ${seconds.toFixed(1)} s after the tap`
+        return `«Pong!» ${seconds.toFixed(1)} s after the tap`
       })
       await step('Bruno pings Anna: the pong, the other way', async () => {
-        const seconds = await a_ping(bruno, 'Anna', 'pong!', relay_wait_ms)
+        const seconds = await a_ping(bruno, 'Anna', 'Pong!', relay_wait_ms)
         report.ping_to_pong_back_seconds = seconds
-        return `«pong!» ${seconds.toFixed(1)} s after the tap`
+        return `«Pong!» ${seconds.toFixed(1)} s after the tap`
       })
     }
     // Story 20 of messaging (its README): the chat of their bond, from end

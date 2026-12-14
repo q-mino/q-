@@ -28,6 +28,7 @@ export {
   type AStandServed,
   type AStandsPage,
   type DrawAStandsPage,
+  type DrawTheRelaysPage,
   type TheInviterSigned,
   type HashOfACollectSecret,
   type TheDesk,

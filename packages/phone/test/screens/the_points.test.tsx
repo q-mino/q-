@@ -205,7 +205,11 @@ describe('the extension points', () => {
       ])
       expect(ping().disabled).toBe(true)
     })
-    expect(the_mark_shown(app)?.textContent).toContain(words.common.in_progress)
+    // Its wait in ping pong's own words (`waits`, UX-R20), in place of the kernel's «Un momento…».
+    expect(the_mark_shown(app)?.textContent).toContain(
+      'Mando il ping e aspetto il pong: fino a un minuto…',
+    )
+    expect(the_mark_shown(app)?.textContent).not.toContain(words.common.in_progress)
     ping().click()
     expect(anna_s.activities_asked()).toHaveLength(1)
 
@@ -214,7 +218,7 @@ describe('the extension points', () => {
       said: { event: 'pong', payload: { ping_id: 'P1' } },
     })
     await until(() => {
-      expect(the_mark_shown(app)?.textContent).toContain('pong!')
+      expect(the_mark_shown(app)?.textContent).toContain('Pong!')
       expect(ping().disabled).toBe(false)
     })
     ping().click()
@@ -226,7 +230,7 @@ describe('the extension points', () => {
       said: { event: 'no_response', payload: { ping_id: 'P2' } },
     })
     await until(() => {
-      expect(the_mark_shown(app)?.textContent).toContain('nessuna risposta')
+      expect(the_mark_shown(app)?.textContent).toContain('Nessuna risposta')
     })
     // A ping called off, by a withdrawal or a deactivation while it waited (PNG-2): her own gesture, in ping pong's words.
     ping().click()
@@ -238,7 +242,7 @@ describe('the extension points', () => {
       said: { event: 'called_off', payload: { ping_id: 'P3' } },
     })
     await until(() => {
-      expect(the_mark_shown(app)?.textContent).toContain('ping annullato')
+      expect(the_mark_shown(app)?.textContent).toContain('Ping annullato')
     })
   })
 

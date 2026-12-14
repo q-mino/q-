@@ -19,14 +19,20 @@ export const words = {
   // [Q, C, provisional: A to confirm, 14 Dec 2026] (UX-R18)
   what_it_is_for: 'Manda un ping a un contatto e aspetta il suo pong.',
   actions: { ping: 'Ping' },
+  // The wait of a ping, up to a minute, named by what it does (UX-R20). [Q, C, provisional: A to confirm, 14 Dec 2026]
+  waits: { ping: 'Mando il ping e aspetto il pong: fino a un minuto…' },
   slots: {},
   pages: {},
+  // How a ping ended, each a whole sentence in the voice of `docs/ux/direction.md` § 3 (UX-R20, UX-R28): the
+  // silence told whole and calm, since it is the first she meets. A's words of 22 Nov 2026 («pong!», «nessuna
+  // risposta», «ping annullato») kept as their first words. [Q, C, provisional: A to confirm, 14 Dec 2026]
   events: {
-    the_ping_is_sent: 'ping mandato, aspetto il pong',
-    the_ping_cannot_be_sent: 'il ping non può partire',
-    pong: 'pong!',
-    no_response: 'nessuna risposta',
-    the_peer_cannot_answer: 'non può rispondere',
-    called_off: 'ping annullato',
+    the_ping_is_sent: 'Ping mandato: aspetto il pong…',
+    the_ping_cannot_be_sent: 'Il ping non è partito.',
+    pong: 'Pong!',
+    no_response:
+      'Nessuna risposta. Il tuo contatto non ha il ping pong acceso, non lo usa con te, o non ha aperto Cumino: Cumino non sa dirti quale.',
+    the_peer_cannot_answer: 'Il telefono del tuo contatto non può rispondere al ping.',
+    called_off: 'Ping annullato: hai spento il ping pong, o non lo usi più con questo contatto.',
   },
 } satisfies boundary.Words<typeof manifest, typeof registry>

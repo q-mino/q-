@@ -24,12 +24,17 @@ const a_label = z.string().min(1).max(64)
  * and its own events' words, each by its name in the manifest; and, where
  * it gives one, a sentence of what it is for (UX-R18), which the kernel
  * shows where she meets the extension before she turns it on (the list of
- * the extensions, the proposal on her home). [Q, C, 14 Dec 2026]
+ * the extensions, the proposal on her home). [Q, C, 14 Dec 2026] And, for
+ * an action whose wait is long (a ping waits for its pong up to a minute),
+ * what its wait is, by the action's name (`waits`, UX-R20): the kernel
+ * draws it beside the action while it is in progress, in place of its own
+ * «Un momento…». [Q, C, provisional: A to confirm, 14 Dec 2026]
  */
 export const the_words_of_an_extension = z.strictObject({
   name: a_label,
   what_it_is_for: z.string().min(1).max(160).optional(),
   actions: z.record(a_name, a_label),
+  waits: z.record(a_name, z.string().min(1).max(160)).optional(),
   slots: z.record(a_name, a_label),
   pages: z.record(a_name, a_label),
   events: z.record(a_name, z.string().min(1).max(256)),
@@ -88,6 +93,8 @@ export interface Words<declaration extends Declaration, registry> {
   /** What it is for, in a sentence (UX-R18): shown before she turns it on. */
   readonly what_it_is_for?: string
   readonly actions: WordsFor<PointsOf<declaration, 'actions'>>
+  /** What an action's wait is, in a sentence, while it is in progress (UX-R20, UX-R23): a wait is named by what it does. */
+  readonly waits?: Partial<WordsFor<PointsOf<declaration, 'actions'>>>
   readonly slots: WordsFor<PointsOf<declaration, 'slots'>>
   readonly pages: WordsFor<PointsOf<declaration, 'pages'>>
   readonly events: WordsFor<EventsOfTheActions<declaration, registry>>

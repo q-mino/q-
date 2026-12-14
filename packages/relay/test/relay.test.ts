@@ -275,6 +275,39 @@ describe('the room on the disk (REL-3) and what the relay says of itself (REL-4)
       source: 'https://github.com/q-mino/q-/tree/0000000000000000000000000000000000000000',
     })
     expect((await relay.http.request('/', { method: 'POST' })).status).toBe(404)
+    // Told apart from a browser's by what the request accepts, and said so.
+    expect(about.headers.get('content-type')).toContain('application/json')
+    expect(about.headers.get('vary')).toContain('Accept')
+    // A program that takes anything (`curl`, the deploy's check, a phone's `fetch`) gets the JSON.
+    const anything = await relay.http.request('/', { headers: { Accept: '*/*' } })
+    expect(await anything.json()).toHaveProperty('version', '0.0.0')
+    relay.storage.close()
+  })
+
+  test('GET / shows a person the relay’s own page: what it is, what it sees and keeps, its public configuration and its source (REL-4, UX-R36)', async () => {
+    const relay = await a_relay()
+    const page = await relay.http.request('/', {
+      headers: { Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8' },
+    })
+    expect(page.status).toBe(200)
+    expect(page.headers.get('content-type')).toContain('text/html')
+    expect(page.headers.get('vary')).toContain('Accept')
+    // A page's headers (INV-7): not cached, no script, no referrer, framed by none.
+    expect(page.headers.get('cache-control')).toBe('no-store')
+    expect(page.headers.get('content-security-policy')).toContain("default-src 'none'")
+    expect(page.headers.get('referrer-policy')).toBe('no-referrer')
+    const text = await page.text()
+    expect(text.startsWith('<!doctype html><html lang="it">')).toBe(true)
+    expect(text).not.toContain('<script')
+    expect(text).toContain('<p class="signature" role="img" aria-label="Cumino">')
+    expect(text).toContain('<h1>Un server di Cumino</h1>')
+    for (const said of ['Cosa vede', 'Cosa tiene', 'È una dichiarazione, non una garanzia'])
+      expect(text).toContain(said)
+    // Its public configuration at the commit that runs, and that commit's source (AGPL § 13).
+    const source = 'https://github.com/q-mino/q-/tree/0000000000000000000000000000000000000000'
+    expect(text).toContain(`<a href="${source}/docs/relay.md">`)
+    expect(text).toContain(`<a href="${source}">000000000000</a>`)
+    expect(text).toContain('<dd>0.0.0</dd>')
     relay.storage.close()
   })
 })
