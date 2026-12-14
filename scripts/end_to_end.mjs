@@ -5,17 +5,19 @@
 // gallery, with no dependency.
 //
 // The round, as a person does it on the screens, by their Italian words:
-//   1. Anna's first face, then Bruno's (one profile loaded at a time: a cold
+//   1. Anna's first face («Come ti chiami?», «Continua», the introduction
+//      skipped, the server told), then Bruno's (one profile loaded at a time: a cold
 //      load is ~800 requests and the worker's ~190, PWA-8, and GitHub Pages
 //      refuses an address that asks too much).
 //      The page's policy must name the relay (`connect-src`), and screen 1c
 //      the relay and its public configuration.
-//   2. The handshake at a distance: Anna makes the link, Bruno opens it and
-//      accepts; each sees the other among the contacts (the confirmation
-//      went through the relay).
-//   3. Anna activates ping pong and offers it to Bruno; Bruno has not
-//      activated it: her ping meets silence ("Nessuna risposta", PNG-4's 60
-//      seconds, the screen's 70).
+//   2. The handshake at a distance (the home's «Nuovo contatto», «A distanza»):
+//      Anna makes the link, Bruno opens it and accepts; each sees the other
+//      among the contacts (the confirmation went through the relay).
+//   3. Anna turns ping pong on (the menu, «Estensioni», its switch, «Accendi»)
+//      and shares it with Bruno (his card's switch); Bruno has not turned it
+//      on: her ping meets silence ("Nessuna risposta", PNG-4's 60 seconds,
+//      the screen's 70).
 //   4. Bruno activates it and offers it to Anna; Anna's ping gets its pong
 //      through the relay, and the time from the tap to the pong is measured;
 //      then Bruno's ping to Anna, the same way back.
@@ -76,12 +78,13 @@ const chrome_path = process.env.CHROME ?? '/usr/bin/google-chrome'
 const round = a_round({ site, relay, tries, chrome_path })
 const {
   a_message_is,
+  a_new_contact_by,
   a_ping,
+  accept_the_invitation,
   activate,
   back_to_the_contacts,
   clean_all,
   evaluate,
-  from_the_menu,
   give_the_chat_back,
   its_text,
   offer_ping_pong,
@@ -99,13 +102,13 @@ const {
   the_details_of,
   the_field,
   the_first_face,
+  the_home,
   the_messages,
   the_stage_said_of,
   the_messages_in,
   until,
   until_the_line,
-  until_the_text,
-  until_the_title,
+  until_the_row_of,
   write_in_the_chat,
 } = round
 
@@ -135,7 +138,7 @@ try {
     anna_ok &&
     bruno_ok &&
     (await step('Anna makes the link', async () => {
-      await from_the_menu(anna, 'Stretta di mano a distanza', 'Stretta di mano a distanza')
+      await a_new_contact_by(anna, 'A distanza', 'A distanza')
       await tap(anna, 'Crea il link')
       if (!(await until(anna, `!!document.querySelector('input[name=link]')?.value`, 30_000))) {
         throw new Error(`no link: ${await its_text(anna)}`)
@@ -145,18 +148,14 @@ try {
     })) &&
     (await step('Bruno opens it and accepts', async () => {
       await bruno.page('Page.navigate', { url: link })
-      if (!(await until_the_title(bruno, 'Un invito', 30_000))) {
-        throw new Error(`no invitation: ${await its_text(bruno)}`)
-      }
-      await tap(bruno, 'Accetta')
-      await back_to_the_contacts(bruno).catch(() => undefined)
-      if (!(await until_the_text(bruno, 'Anna', relay_wait_ms))) {
+      await accept_the_invitation(bruno)
+      if (!(await until_the_row_of(bruno, 'Anna', relay_wait_ms))) {
         throw new Error(`Anna not among Bruno's contacts: ${await its_text(bruno)}`)
       }
     })) &&
     (await step('Anna has Bruno among her contacts, through the relay', async () => {
       await back_to_the_contacts(anna)
-      if (!(await until_the_text(anna, 'Bruno', relay_wait_ms))) {
+      if (!(await until_the_row_of(anna, 'Bruno', relay_wait_ms))) {
         throw new Error(`Bruno not among Anna's contacts: ${await its_text(anna)}`)
       }
     }))
@@ -206,7 +205,7 @@ try {
       })) &&
       (await step('Bruno opens his page: Anna’s row, «1 messaggio da leggere»', async () => {
         opened = Date.now()
-        await open_the_site(bruno, site, 'I miei contatti')
+        await open_the_site(bruno, site, the_home)
         const line = await until_the_line(
           bruno,
           'Ciao Bruno',

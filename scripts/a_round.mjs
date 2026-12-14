@@ -1,8 +1,11 @@
 // The nodes of a round end to end (`scripts/end_to_end.mjs`,
 // `scripts/end_to_end_assistant.mjs`): each a headless Chrome with a profile
 // of its own, driven over the DevTools protocol by a person's taps on the
-// screens' Italian words, with no dependency; the site's release; the steps
-// and the report. Lifted from `scripts/end_to_end.mjs` (part B5 of the
+// screens' Italian words (and their stable hooks: `data-part`, `data-state`,
+// the names of the fields), with no dependency; the site's release; the steps
+// and the report. Drawn after U4 and U5 (14 Dec 2026): the home is «Cumino», a
+// new contact is the floating gesture «Nuovo contatto», a contact is opened by
+// her face, an extension is a switch. Lifted from `scripts/end_to_end.mjs` (part B5 of the
 // assistant, 28 Nov 2026), where it was written [Q, C, 25 Nov 2026].
 import { spawn } from 'node:child_process'
 import { mkdtempSync, rmSync } from 'node:fs'
@@ -321,6 +324,11 @@ export const a_round = ({ site, relay, tries, chrome_path }) => {
       node,
       `[...document.querySelectorAll('h1')].filter((e) => !e.closest('[inert],[hidden],[aria-hidden=true]')).pop()?.textContent.trim() ?? null`,
     )
+  /** The elements of `selector` on the screen shown, as an expression. */
+  const all_shown = (selector) =>
+    `[...document.querySelectorAll(${JSON.stringify(selector)})].filter((e) => !e.closest('[hidden],[inert]'))`
+  /** The first of them, as an expression. */
+  const shown = (selector) => `${all_shown(selector)}[0]`
   const until = async (node, expression, ms) => {
     const end = Date.now() + ms
     while (Date.now() < end) {
@@ -337,6 +345,16 @@ export const a_round = ({ site, relay, tries, chrome_path }) => {
     )
   const until_the_text = (node, text, ms) =>
     until(node, `document.body.innerText.includes(${JSON.stringify(text)})`, ms)
+  // A screen shown in this case of its ADT (`data-state`), whatever its title says.
+  const until_the_screen = (node, state, ms) =>
+    until(node, `!!${shown(`section.screen[data-state="${state}"]`)}`, ms)
+  // A gesture of the screen shown, by its words, ready to be tapped.
+  const until_a_gesture = (node, label, ms) =>
+    until(
+      node,
+      `${all_shown('button')}.some((e) => e.textContent.trim() === ${JSON.stringify(label)} && !e.disabled)`,
+      ms,
+    )
 
   // Her tap: the smallest visible control whose text is `label`, or contains it.
   const tap = async (node, label, { contains = false, within } = {}) => {
@@ -412,12 +430,14 @@ export const a_round = ({ site, relay, tries, chrome_path }) => {
     }
   }
 
+  // The home: the app's name, since U4 (her contacts are its list).
+  const the_home = 'Cumino'
   const back_to_the_contacts = async (node) => {
-    for (let i = 0; i < 6 && (await the_title(node)) !== 'I miei contatti'; i++) {
+    for (let i = 0; i < 6 && (await the_title(node)) !== the_home; i++) {
       await tap(node, 'Indietro').catch(() => undefined)
       await sleep(600)
     }
-    if ((await the_title(node)) !== 'I miei contatti') {
+    if ((await the_title(node)) !== the_home) {
       throw new Error(`not back to the contacts: «${await the_title(node)}»`)
     }
   }
@@ -429,10 +449,39 @@ export const a_round = ({ site, relay, tries, chrome_path }) => {
       throw new Error(`«${title}» not shown: «${await the_title(node)}»`)
     }
   }
+  // A new contact: the floating gesture, then one of the two ways in its sheet.
+  const a_new_contact_by = async (node, way, title) => {
+    await back_to_the_contacts(node)
+    await tap(node, 'Nuovo contatto')
+    await tap(node, way)
+    if (!(await until_the_title(node, title, 10_000))) {
+      throw new Error(`«${title}» not shown: «${await the_title(node)}»`)
+    }
+  }
+  // The invitation opened from a link, accepted under the name it brings, and
+  // the app back at her contacts once the bond is made.
+  const accept_the_invitation = async (node) => {
+    if (!(await until_the_screen(node, 'the_invitation', 30_000))) {
+      throw new Error(`no invitation: ${await its_text(node)}`)
+    }
+    if (!(await until_a_gesture(node, 'Accetta', 15_000))) {
+      throw new Error(`«Accetta» is not ready: ${await its_text(node)}`)
+    }
+    await tap(node, 'Accetta')
+    if (!(await until_the_screen(node, 'bonded', relay_wait_ms))) {
+      throw new Error(`not bonded: ${await its_text(node)}`)
+    }
+    await tap(node, 'Vai ai contatti')
+    await back_to_the_contacts(node)
+  }
+  // The row of a contact on the home, by her name (an expression), and her wait.
+  const the_row_of = (name) =>
+    `${all_shown('li.person-row')}.find((row) => row.querySelector(':scope > [data-part="title"]')?.textContent === ${JSON.stringify(name)})`
+  const until_the_row_of = (node, name, ms) => until(node, `!!${the_row_of(name)}`, ms)
 
   // Her first face, the introduction skipped, the server's screen read.
   const the_first_face = async (node, name) => {
-    await open_the_site(node, site, 'Il tuo primo volto')
+    await open_the_site(node, site, 'Come ti chiami?')
     const policy = await evaluate(
       node,
       `document.querySelector('meta[http-equiv="Content-Security-Policy"]')?.content ?? ''`,
@@ -444,7 +493,7 @@ export const a_round = ({ site, relay, tries, chrome_path }) => {
       }
     }
     await type_into(node, 'input[name=name]', name)
-    await tap(node, 'Crea il volto')
+    await tap(node, 'Continua')
     if (!(await until_the_title(node, 'Come funziona Cumino', 20_000))) {
       throw new Error(`no introduction: ${await its_text(node)}`)
     }
@@ -452,10 +501,13 @@ export const a_round = ({ site, relay, tries, chrome_path }) => {
     if (!(await until_the_title(node, 'Il server', 10_000))) {
       throw new Error(`no server's screen: ${await its_text(node)}`)
     }
-    const server = await its_text(node)
-    if (!server.includes(new URL(relay).host)) throw new Error(`screen 1c: ${server}`)
-    // The whole screen, past `its_text`'s first 400 characters.
-    const whole = await quietly(node, `(${the_screen})?.innerText.replace(/\\s+/g, ' ') ?? ''`)
+    // The whole screen, its details folded too (the machine's words are one level down).
+    const whole =
+      (await quietly(
+        node,
+        `[...document.querySelectorAll('main.screens > div:not([hidden])')].pop()?.textContent.replace(/\\s+/g, ' ') ?? ''`,
+      )) ?? ''
+    if (!whole.includes(new URL(relay).host)) throw new Error(`screen 1c: ${whole}`)
     // Since Nostr's stage 1: the Nostr relays of the release, and their flaws.
     for (const one of report.release?.nostr_relays ?? []) {
       if (!whole.includes(one)) throw new Error(`screen 1c does not name ${one}: ${whole}`)
@@ -472,39 +524,62 @@ export const a_round = ({ site, relay, tries, chrome_path }) => {
     )
     if (!configuration) throw new Error('screen 1c has no link to docs/relay.md')
     await tap(node, 'Continua')
-    if (!(await until_the_title(node, 'I miei contatti', 10_000))) {
+    if (!(await until_the_title(node, the_home, 10_000))) {
       throw new Error(`not at the contacts: ${await its_text(node)}`)
     }
     return `connect-src ${connect_src}; 1c links ${configuration}`
   }
 
+  // The switch of an extension's own screen (it turns it on and off).
+  const the_switch_of_the_extension = shown('[data-part="may"] input[role="switch"]')
+  // From the menu, the extensions, hers by its row; her switch, the notice it opens, «Accendi».
   const activate = async (node, extension) => {
     await from_the_menu(node, 'Estensioni', 'Estensioni')
-    await tap(node, extension, { contains: true })
-    await tap(node, 'Accendila')
-    await tap(node, 'Accetto')
-    if (!(await until_the_text(node, 'Spegnila', 15_000))) {
+    await tap(node, extension)
+    if (!(await until_the_title(node, extension, 10_000))) {
+      throw new Error(`«${extension}» not shown: «${await the_title(node)}»`)
+    }
+    if (!(await until(node, `!!${the_switch_of_the_extension}`, 10_000))) {
+      throw new Error(`no switch: ${await its_text(node)}`)
+    }
+    await evaluate(node, `${the_switch_of_the_extension}.click()`)
+    await tap(node, 'Accendi')
+    if (!(await until(node, `${the_switch_of_the_extension}?.checked === true`, 15_000))) {
       throw new Error(`not active: ${await its_text(node)}`)
     }
   }
+  // A contact's card: opened by her face on her row, its title her name.
   const open_the_contact = async (node, name) => {
     await back_to_the_contacts(node)
-    await tap(node, name, { contains: true })
-    if (!(await until_the_title(node, 'Un contatto', 10_000))) {
-      throw new Error(`«Un contatto» not shown: ${await its_text(node)}`)
+    const face = `${the_row_of(name)}?.querySelector('button.face')`
+    if (!(await until(node, `!!${face}`, 15_000))) {
+      throw new Error(`no row of «${name}»: ${await its_text(node)}`)
+    }
+    await evaluate(node, `${face}.click()`)
+    if (!(await until_the_title(node, name, 10_000))) {
+      throw new Error(`the card of «${name}» not shown: ${await its_text(node)}`)
     }
   }
-  // Offered to every bond at its activation (EXT-7); offered by her tap if not.
+  // Offered to every bond at its activation (EXT-7): the switch of the extension among those she
+  // shares with the contact is on; turned on by her tap if not.
   const offer_ping_pong = async (node, to) => {
     await open_the_contact(node, to)
-    if (!(await until_the_text(node, 'Ritira l’offerta', 3_000))) await tap(node, 'Offrila')
-    if (!(await until_the_text(node, 'Ritira l’offerta', 15_000))) {
+    const offer = `${all_shown('[data-part="an-extension"]')}.find((e) => e.querySelector('[data-part="label"]')?.textContent === 'Ping pong')?.querySelector('input[role="switch"]')`
+    if (!(await until(node, `!!${offer}`, 15_000))) {
+      throw new Error(`no switch of «Ping pong» on the card: ${await its_text(node)}`)
+    }
+    if (!(await until(node, `${offer}.checked === true`, 1_000)))
+      await evaluate(node, `${offer}.click()`)
+    if (!(await until(node, `${offer}?.checked === true`, 15_000))) {
       throw new Error(`not offered: ${await its_text(node)}`)
     }
   }
   // Her ping from the contact's screen: what her screen reads after it, and when.
   const a_ping = async (node, to, outcome, ms) => {
     await open_the_contact(node, to)
+    if (!(await until_a_gesture(node, 'Ping', 15_000))) {
+      throw new Error(`no «Ping» on the card of «${to}»: ${await its_text(node)}`)
+    }
     const tapped = Date.now()
     await tap(node, 'Ping')
     // Ping pong's own words for how a ping ended (`ping_pong/texts/it.ts`), each by its first words.
@@ -552,18 +627,13 @@ export const a_round = ({ site, relay, tries, chrome_path }) => {
   // contact's screen, its slot taken to the whole screen; given back with Escape. Every query of the
   // chat is of the screen shown: the screens under it stay in the page,
   // hidden, with their own slots (the home's rows).
-  /** The elements of `selector` on the screen shown, as an expression. */
-  const all_shown = (selector) =>
-    `[...document.querySelectorAll(${JSON.stringify(selector)})].filter((e) => !e.closest('[hidden],[inert]'))`
-  /** The first of them, as an expression. */
-  const shown = (selector) => `${all_shown(selector)}[0]`
   const the_chat_slot = `.slot:has(.the-chat)`
   const the_conversation = `.the-chat[data-where="on_the_whole_screen"]`
   const open_the_chat = async (node, name) => {
     await open_the_contact(node, name)
     const gesture = shown(`${the_chat_slot} [data-part="head"] .gesture`)
     if (!(await until(node, `!!${gesture}`, 30_000))) {
-      throw new Error(`no chat on «Un contatto»: ${await its_text(node)}`)
+      throw new Error(`no chat on the card: ${await its_text(node)}`)
     }
     await evaluate(node, `${gesture}.click()`)
     if (
@@ -621,8 +691,12 @@ export const a_round = ({ site, relay, tries, chrome_path }) => {
       node,
       `${sheet}.querySelector('[data-part="annotations"]').innerText.replace(/\\s+/g, ' ').trim()`,
     )
-    // Escape closes what is on top: the sheet, the conversation still on the whole screen under it.
-    await give_the_chat_back(node)
+    // A tap on what is under the sheet (its backdrop) closes it, the conversation still on the whole
+    // screen. Not Escape, here: this round's taps are scripted (`click()`), with no activation of
+    // hers, and Chrome groups what closes on Escape when it was opened so (the sheet with the slot's
+    // popover): one Escape would give the chat back too. With her own taps each closes by itself
+    // (proved with real input events in U5).
+    await evaluate(node, `${sheet}.click()`)
     if (!(await until(node, `${sheet} === null`, 5_000))) {
       throw new Error(`the details of «${text}» do not close: ${await its_text(node)}`)
     }
@@ -686,7 +760,9 @@ export const a_round = ({ site, relay, tries, chrome_path }) => {
   }
   return {
     a_message_is,
+    a_new_contact_by,
     a_ping,
+    accept_the_invitation,
     activate,
     all_shown,
     back_to_the_contacts,
@@ -722,16 +798,20 @@ export const a_round = ({ site, relay, tries, chrome_path }) => {
     the_details_of,
     the_field,
     the_first_face,
+    the_home,
     the_line,
     the_messages,
     the_messages_in,
     the_screen,
     the_site_s_release,
+    the_row_of,
     the_stage_said_of,
     the_title,
     type_into,
     until,
     until_the_line,
+    until_the_row_of,
+    until_the_screen,
     until_the_text,
     until_the_title,
     user_agent,
