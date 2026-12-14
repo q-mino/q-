@@ -7,6 +7,7 @@
 
 import { Gesture, Mark, Slot, type WhereASlotIs } from '@q-mino/adapters-web/design'
 import { the_gallery } from '../../texts/index.ts'
+import { the_bond_of } from '../the_people.ts'
 
 const words = the_gallery.samples
 const theirs = words.the_extensions_of_a_story
@@ -50,15 +51,23 @@ const TheMessages = (props: {
       place="a_bond"
       subject={bruno}
       label={theirs.messages.the_conversation}
+      about={bruno.name}
+      face_of={the_bond_of('Bruno')}
       words={words.the_slot}
       at_first={props.at_first ?? 'in_its_place'}
     >
       {(contact) => (
         <>
-          <ol class="a-conversation-of-a-story" aria-label={contact.name}>
+          {/* A part draws with plain elements and the classes the kernel gives it (WEB-35). */}
+          <ol class="conversation" aria-label={contact.name}>
             {theirs.messages.said.map((one, at) => (
-              <li key={at} data-by={one.by === contact.name ? 'them' : 'me'}>
-                {one.words}
+              <li
+                key={at}
+                class="bubble"
+                data-whose={one.by === contact.name ? 'theirs' : 'mine'}
+                data-tail="yes"
+              >
+                <p data-part="text">{one.words}</p>
               </li>
             ))}
           </ol>
