@@ -396,12 +396,17 @@
     position: relative;
     grid-area: about;
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
     align-items: center;
     column-gap: var(--space-3);
     min-block-size: var(--tap);
     border-radius: var(--radius-m);
     background-color: transparent;
+  }
+
+  /* With a face, a column for it before the title and its line. */
+  .bar > [data-part='about']:has(> .face) {
+    grid-template-columns: auto minmax(0, 1fr);
   }
 
   /* With nothing that leads, the title starts where the page's text does. */
@@ -415,7 +420,7 @@
   }
 
   .bar [data-part='about'] > h1 {
-    grid-column: 2;
+    grid-column: -2 / -1;
     overflow: hidden;
     font-size: var(--text-title);
     text-overflow: ellipsis;
@@ -438,7 +443,7 @@
   }
 
   .bar [data-part='about'] > [data-part='detail'] {
-    grid-column: 2;
+    grid-column: -2 / -1;
     overflow: hidden;
     color: var(--ink-soft);
     font-size: var(--text-caption);
