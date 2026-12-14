@@ -30,7 +30,7 @@ export const an_extension = {
   },
   turned: {
     on: 'Prima di accenderla, Cumino ti mostra cosa potrà fare.',
-    off: 'Spenta, non riceve e non manda niente.',
+    off: 'Se la spegni, non riceve e non manda niente.',
   },
   the_notice: (extension) => `Cosa potrà fare ${extension}`,
   what_cumino_cannot_guarantee: 'Cosa Cumino non può garantire',

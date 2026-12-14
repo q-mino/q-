@@ -33,7 +33,9 @@
 // `<out>/targets.txt`. The measure asks the page what is under each point
 // (`elementFromPoint`), so a target larger than what is drawn (a glyph
 // with a round target, a row whose title's target is the whole row)
-// counts as it is tapped. With `--strict` a target under the measure
+// counts as it is tapped. What a closed `details` folds is measured open,
+// as she finds it after her tap (U6: inside it closed, a hidden field read as
+// a target under the measure). With `--strict` a target under the measure
 // fails the run.
 //
 // Every wait is bounded, so the run always ends. The exit code is 1 if any
@@ -276,6 +278,9 @@ const the_small_targets = `(() => {
   const tappable = 'button, a[href], summary, input:not([type=hidden]), textarea, select, [role=button], [role=switch]'
   const in_a_sentence = (e) => e.tagName === 'A' && getComputedStyle(e).display.startsWith('inline') && e.parentElement !== null && e.parentElement.textContent.trim() !== e.textContent.trim()
   const small = []
+  // What is folded under a summary is measured open, as she finds it after her tap; folded again after.
+  const folded = [...document.querySelectorAll('details:not([open])')]
+  for (const d of folded) d.open = true
   for (const e of document.querySelectorAll(tappable)) {
     if (e.disabled || e.closest('[hidden], [inert]') !== null || in_a_sentence(e)) continue
     const style = getComputedStyle(e)
@@ -305,6 +310,7 @@ const the_small_targets = `(() => {
     const words = (e.getAttribute('aria-label') ?? e.textContent ?? e.getAttribute('name') ?? '').replace(/\\s+/g, ' ').trim().slice(0, 40)
     small.push(e.tagName.toLowerCase() + ' «' + words + '» ' + Math.round(box.width) + '×' + Math.round(box.height) + (wide ? '' : ' narrow') + (tall ? '' : ' low'))
   }
+  for (const d of folded) d.open = false
   scrollTo(0, 0)
   return small
 })()`

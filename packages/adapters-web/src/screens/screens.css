@@ -258,6 +258,13 @@
     gap: var(--space-3);
   }
 
+  /* A link alone on its line takes a finger (UX-R30; U6): the public configuration, the Nostr relays. */
+  .screen [data-part='the-server'] p > a:only-child {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--tap);
+  }
+
   /* What deletes: last, apart from everything else (UX-R14). */
   .screen [data-part='removing'] {
     display: grid;
@@ -267,7 +274,8 @@
 
   /* What an extension will be able to do, in its notice: a plain list. */
   [data-part='what-it-asks'],
-  [data-part='the-flaws'] {
+  [data-part='the-flaws'],
+  [data-part='the_flaws_of_the_nostr_relays'] {
     display: grid;
     gap: var(--space-2);
     margin: 0;
