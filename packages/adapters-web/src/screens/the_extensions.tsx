@@ -5,7 +5,7 @@
 
 import * as the_extensions from '@q-mino/domains/ui/the_extensions/_dsl.ts'
 import type * as the_extensions_value from '@q-mino/domains/ui/the_extensions/_value.ts'
-import { List, Row, Screen } from '../design/index.ts'
+import { EmptyState, List, Row, Screen } from '../design/index.ts'
 import { a_screen, what_it_is_given } from './a_screen.ts'
 import { Back } from './parts.tsx'
 import { the_app, the_word_or_its_fault } from './the_app.ts'
@@ -14,7 +14,6 @@ import { the_app, the_word_or_its_fault } from './the_app.ts'
 export interface TheExtensionsTexts {
   readonly title: string
   readonly none: string
-  readonly the_version: (version: string) => string
   /** Its state, by its case. */
   readonly is: Readonly<Record<the_extensions_value.an_extension_in_the_list['is'], string>>
 }
@@ -56,9 +55,14 @@ export const TheExtensions = (props: { texts: TheExtensionsTexts }) => {
                   one.extension,
                 )}
                 detail={
-                  <span data-part="the-extension" data-state={one.is}>
-                    {props.texts.the_version(one.version)} {props.texts.is[one.is]}
-                  </span>
+                  <>
+                    {app.words(one.extension)?.what_it_is_for !== undefined && (
+                      <span>{app.words(one.extension)?.what_it_is_for}</span>
+                    )}
+                    <span data-part="the-extension" data-state={one.is}>
+                      {props.texts.is[one.is]}
+                    </span>
+                  </>
                 }
                 opens={() => {
                   screen.happens({
@@ -70,7 +74,7 @@ export const TheExtensions = (props: { texts: TheExtensionsTexts }) => {
             ))}
           </List>
         ) : (
-          <p>{props.texts.none}</p>
+          <EmptyState title={props.texts.none} picture="puzzle" />
         ))}
     </Screen>
   )

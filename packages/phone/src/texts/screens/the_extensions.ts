@@ -5,10 +5,9 @@ import type { TheExtensionsTexts } from '@q-mino/adapters-web/screens'
 export const the_extensions = {
   title: 'Estensioni',
   none: 'Nessuna estensione installata.',
-  the_version: (version) => `versione ${version}`,
   is: {
-    active: 'accesa',
-    not_active: 'spenta',
-    waiting_for_the_new_manifest: 'aspetta che accetti il nuovo manifesto',
+    active: 'Accesa',
+    not_active: 'Spenta',
+    waiting_for_the_new_manifest: 'Chiede permessi nuovi',
   },
 } satisfies TheExtensionsTexts

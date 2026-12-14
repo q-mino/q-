@@ -59,6 +59,19 @@ export const TheCourse = (props: { course: ui_value.a_course }) => {
   }
 }
 
+/**
+ * The end of what a screen asked, told only where it must be (UX-R23): an
+ * end that went well is told by the screen's new state (a name changed, a
+ * switch turned), and a wait by its gesture; what did not go so stays told,
+ * as `TheCourse` tells it. [Q, C, 14 Dec 2026]
+ */
+export const TheEndToTell = (props: { course: ui_value.a_course }) => {
+  const course = props.course
+  if (course.course !== 'ended') return null
+  if (course.how.ended === 'done' || course.how.ended === 'done_already') return null
+  return <TheCourse course={course} />
+}
+
 /** The gesture back. */
 export const Back = (props: { onBack: () => void }) => {
   const app = the_app()
@@ -205,7 +218,7 @@ export const ThePoints = (props: {
 export const TheFlawsOfTheNostrRelays = () => {
   const app = the_app()
   return (
-    <Flaw title={app.common.what_the_nostr_relays_do_not_guarantee}>
+    <Flaw title={app.common.what_the_nostr_relays_do_not_guarantee} folded>
       <ul data-part="the_flaws_of_the_nostr_relays">
         {app.common.the_flaws_of_the_nostr_relays.map((flaw) => (
           <li key={flaw}>{flaw}</li>

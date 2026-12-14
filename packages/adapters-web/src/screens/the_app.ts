@@ -18,6 +18,7 @@ import { useContext } from 'preact/hooks'
 import type { AFacing, AScan } from '../camera/index.ts'
 import type { TheWordsOfASlot } from '../design/index.ts'
 import type { HerNode } from '../her_node/index.ts'
+import type { TheSizeOfTheText } from '../theme/index.ts'
 
 /** The device's sources the screens draw from at a gesture (WEB-4, WEB-5), given by the composition root as they are. */
 export interface TheDevice {
@@ -34,6 +35,26 @@ export interface TheDevice {
   readonly scans: (video: HTMLVideoElement, facing: AFacing) => Promise<AScan>
   /** The phone's share and clipboard, by the parts the screens use: the page's `navigator`, given as it is (WEB-5). */
   readonly the_navigator: TheNavigatorsSharing
+  /** The size of the text on the page (WEB-34), read and chosen on the settings' screen; without it the screen offers none (the gallery's frames, the tests). */
+  readonly the_size_of_the_text?: TheSizeOfTheText
+}
+
+/**
+ * What the information's screen tells that is not her node's (UX-R11),
+ * given by the composition root: the release she runs, and what the
+ * browser said it does with the data on the phone (WEB-11).
+ */
+export interface TheInformationGiven {
+  /** The release: its name as its build wrote it, its commit, when it was committed (none where the build does not know), where its code is read; whether it is a test release. */
+  readonly release: {
+    readonly version: string
+    readonly commit: string
+    readonly committed_at: string | undefined
+    readonly the_code: string
+    readonly on_the_test_channel: boolean
+  }
+  /** The storage, as the browser said it keeps it (WEB-11). */
+  readonly storage: 'persistent' | 'best_effort' | 'not_told'
 }
 
 /**
@@ -168,6 +189,8 @@ export interface TheApp {
   readonly words: (extension: string) => boundary.the_words_of_an_extension | undefined
   /** The parts the app carries (K-3); none carried, each drawn as the app's fault. */
   readonly parts: ThePartsOfTheApp
+  /** What the information's screen tells of the release and of the storage; none where the composition root gives none. */
+  readonly the_information: TheInformationGiven | undefined
 }
 
 /** What a screen asked, drawn now: a new activity's id and the time (UI-3, WEB-4). */

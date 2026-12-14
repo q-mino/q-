@@ -4,6 +4,7 @@ import {
   the_device_s_clock,
   the_device_s_zone,
   the_ticket_in_a_link,
+  the_size_of_the_text_on_the_page,
   the_theme_on_the_page,
   the_time_that_passes,
   ids_drawn_at_random,
@@ -120,7 +121,9 @@ render(
     }}
     // The data of an older test release (WEB-8): the node's database deleted.
     clears_the_data={the_data_cleared(browser, configuration)}
-    screens={(node, clears_the_data_and_starts_again) => (
+    // What she was told once and closed (UX-R11): the page's local storage, as it is (WEB-5).
+    keeps={() => localStorage}
+    screens={(node, clears_the_data_and_starts_again, the_information) => (
       <TheScreens
         node={node.her}
         device={{
@@ -130,6 +133,17 @@ render(
             scan_with_a_camera({ camera, facing, video, elapsed: the_time_that_passes }),
           // The page's navigator, its share and its clipboard, as it is (WEB-5, WEB-18).
           the_navigator: navigator,
+          // The size of the text, on the page's root and in its local storage (WEB-34).
+          the_size_of_the_text: the_size_of_the_text_on_the_page({
+            document,
+            storage: () => localStorage,
+          }),
+        }}
+        // The release and the storage, told on the information's screen (UX-R11).
+        the_information={the_information}
+        // The page's title follows the screen shown (UX-R31).
+        titles_the_page={(title) => {
+          document.title = title === texts.app.reading ? title : `${title} · ${texts.app.reading}`
         }}
         texts={texts.screens}
         // The parts of the extensions it carries, each imported when first drawn (K-3, WEB-23).

@@ -73,6 +73,8 @@ export const Row = (props: {
 export const PersonRow = (props: {
   /** Her name, the row's title. */
   name: string
+  /** What the row is of, for who reads the list as data (the home reads the hours its rows show by it): the bond. */
+  of?: string | undefined
   /** Her face (`Face`), at the row's start; a face she taps keeps its own gesture. */
   face: ComponentChildren
   /** Her tap on the row: what it opens (none where a slot of the row takes it: its conversation). */
@@ -91,7 +93,7 @@ export const PersonRow = (props: {
   const opens = props.opens
   const attend = props.attend === true ? 'yes' : 'no'
   return (
-    <li class="person-row">
+    <li class="person-row" data-of={props.of}>
       <span data-part="lead">{props.face}</span>
       {opens === undefined ? (
         <span data-part="title">{props.name}</span>

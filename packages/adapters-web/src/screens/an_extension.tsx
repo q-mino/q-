@@ -13,9 +13,9 @@ import * as an_extension from '@q-mino/domains/ui/an_extension/_dsl.ts'
 import type * as an_extension_value from '@q-mino/domains/ui/an_extension/_value.ts'
 import type * as user_value from '@q-mino/domains/user/_value.ts'
 import type * as activities_value from '@q-mino/domains/user/activities/_value.ts'
-import { Card, Gesture, Notice, Screen, type AGestureKind } from '../design/index.ts'
+import { Details, Flaw, Gesture, Notice, Screen, Sheet, Switch } from '../design/index.ts'
 import { a_screen, kept, what_it_is_given } from './a_screen.ts'
-import { Back, TheCourse, TheMark, ThePoints } from './parts.tsx'
+import { Back, TheEndToTell, TheMark, ThePoints } from './parts.tsx'
 import {
   in_its_words,
   the_app,
@@ -37,8 +37,14 @@ export interface AnExtensionTexts {
   readonly is: Readonly<Record<the_extension_shown['is'], string>>
   /** The gesture the screen allows, by its case. */
   readonly may: Readonly<Record<the_extension_shown['may'], string>>
-  /** The notice's heading, with the manifest she is shown. */
-  readonly the_notice: (extension: string, version: string) => string
+  /** The switch's line, by what it would do (its state told by the switch itself). */
+  readonly turned: Readonly<Record<'on' | 'off', string>>
+  /** The notice's heading, with the extension's name (UX-R18): what it will be able to do. */
+  readonly the_notice: (extension: string) => string
+  /** Over what the kernel cannot fence, in the notice: the flaw's title. */
+  readonly what_cumino_cannot_guarantee: string
+  /** The title of the details, folded: the version, the leaves by their names. */
+  readonly the_details: string
   /** What an extension asks, by its case (USR-7), the flaws included; the two with data below. */
   readonly what_it_asks: Readonly<
     Record<
@@ -92,9 +98,9 @@ const the_words_of_what_it_asks = (
   }
 }
 
-/** How much the gesture the screen allows weighs: the one that leads on is the primary; deactivating, or waiting, steps aside. */
-const the_weight_of = (may: the_extension_shown['may']): AGestureKind =>
-  may === 'activate' || may === 'accept_the_new_manifest' ? 'primary' : 'secondary'
+/** What the kernel cannot fence (USR-7): told apart from what the extension asks, in the sign of a flaw (UX-R18). */
+const it_is_a_flaw = (asks: what_an_extension_asks): boolean =>
+  asks.asks === 'all_that_cumino_reaches' || asks.asks === 'its_parts_act_with_no_tap'
 
 const nothing_asked: ui_value.a_course = { course: 'nothing_asked' }
 
@@ -115,8 +121,12 @@ export const AnExtension = (props: {
 }) => {
   const app = the_app()
   const extension = kept(() => props.screen.extension)
+  // Opened from the home's proposal (UX-R9), its notice is open already.
+  const the_notice_at_first = kept(() =>
+    props.screen.the_notice === 'open' ? ('open' as const) : ('closed' as const),
+  )
   const screen = a_screen<an_extension_value.the_state, an_extension_value.what_happens>(app, {
-    at_the_start: () => an_extension.at_the_start(extension),
+    at_the_start: () => an_extension.at_the_start(extension, the_notice_at_first),
     after: an_extension.after,
     told_the_end: (ended) => ended,
   })
@@ -170,12 +180,19 @@ export const AnExtension = (props: {
   const the_notice_title =
     manifest === undefined
       ? undefined
-      : in_its_words(app.common, app.words(manifest.name)?.name, manifest.name, (name) =>
-          props.texts.the_notice(name, manifest.version),
+      : in_its_words(
+          app.common,
+          app.words(manifest.name)?.name,
+          manifest.name,
+          props.texts.the_notice,
         )
   return (
     <Screen
-      title={props.texts.title}
+      title={
+        shown?.shows === 'the_extension'
+          ? the_word_or_its_fault(app.common, app.words(shown.extension)?.name, shown.extension)
+          : props.texts.title
+      }
       state={shown?.shows}
       back={
         <Back
@@ -190,56 +207,94 @@ export const AnExtension = (props: {
       )}
       {shown?.shows === 'the_extension' && (
         <>
-          <Card
-            title={the_word_or_its_fault(
-              app.common,
-              app.words(shown.extension)?.name,
-              shown.extension,
+          <div data-part="the-extension">
+            {app.words(shown.extension)?.what_it_is_for !== undefined && (
+              <p data-part="what-it-is-for">{app.words(shown.extension)?.what_it_is_for}</p>
             )}
-          >
-            <p data-part="the-state" data-state={shown.is}>
-              <small>{props.texts.the_version(shown.version)}</small>{' '}
-              <small>{props.texts.is[shown.is]}</small>
-            </p>
-            <div data-part="gestures">
-              <div data-part="may" data-state={shown.may}>
-                <Gesture
-                  kind={the_weight_of(shown.may)}
-                  label={props.texts.may[shown.may]}
-                  off={shown.may === 'wait'}
-                  does={taps(() => {
+            <div data-part="may" data-state={shown.may}>
+              {shown.may === 'accept_the_new_manifest' ? (
+                <>
+                  <p data-part="the-state" data-state={shown.is}>
+                    {props.texts.is[shown.is]}
+                  </p>
+                  <Gesture
+                    kind="primary"
+                    label={props.texts.may[shown.may]}
+                    does={taps(() => {
+                      may(shown)
+                    })}
+                  />
+                </>
+              ) : (
+                <Switch
+                  label={props.texts.is[shown.is]}
+                  detail={
+                    shown.may === 'wait'
+                      ? props.texts.may.wait
+                      : props.texts.turned[shown.is === 'active' ? 'off' : 'on']
+                  }
+                  on={shown.is === 'active'}
+                  turns={() => {
                     may(shown)
-                  })}
+                  }}
                 />
-              </div>
+              )}
             </div>
-            <TheCourse course={the_course_of_its_state(shown)} />
-          </Card>
+            <TheEndToTell course={the_course_of_its_state(shown)} />
+            <Details title={props.texts.the_details}>
+              <p data-part="the-version">{props.texts.the_version(shown.version)}</p>
+            </Details>
+          </div>
           {shown.the_notice !== undefined && (
-            <Card {...(the_notice_title === undefined ? {} : { title: the_notice_title })}>
-              <ol>
-                {shown.the_notice.map((asks, index) => (
-                  <li key={index}>
-                    {the_words_of_what_it_asks(
-                      props.texts,
-                      app.common,
-                      app.words(shown.extension),
-                      asks,
-                    )}
-                  </li>
-                ))}
-              </ol>
-              <div data-part="gestures">
-                <Gesture kind="primary" label={props.texts.accept} does={taps(accepts)} />
-                <Gesture
-                  kind="secondary"
-                  label={props.texts.do_not_accept}
-                  does={taps(() => {
-                    screen.happens({ happens: 'she_does_not_accept' })
-                  })}
-                />
-              </div>
-            </Card>
+            <Sheet
+              title={the_notice_title ?? props.texts.title}
+              closes={() => {
+                screen.happens({ happens: 'she_does_not_accept' })
+              }}
+              gestures={
+                <>
+                  <Gesture kind="primary" label={props.texts.accept} does={taps(accepts)} />
+                  <Gesture
+                    kind="quiet"
+                    label={props.texts.do_not_accept}
+                    does={taps(() => {
+                      screen.happens({ happens: 'she_does_not_accept' })
+                    })}
+                  />
+                </>
+              }
+            >
+              <ul data-part="what-it-asks">
+                {shown.the_notice
+                  .filter((asks) => !it_is_a_flaw(asks))
+                  .map((asks, index) => (
+                    <li key={index}>
+                      {the_words_of_what_it_asks(
+                        props.texts,
+                        app.common,
+                        app.words(shown.extension),
+                        asks,
+                      )}
+                    </li>
+                  ))}
+              </ul>
+              {shown.the_notice.some(it_is_a_flaw) && (
+                <Flaw title={props.texts.what_cumino_cannot_guarantee}>
+                  <ul data-part="the-flaws">
+                    {shown.the_notice.filter(it_is_a_flaw).map((asks, index) => (
+                      <li key={index}>
+                        {the_words_of_what_it_asks(
+                          props.texts,
+                          app.common,
+                          app.words(shown.extension),
+                          asks,
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                </Flaw>
+              )}
+            </Sheet>
           )}
           <TheMark extension={shown.extension}>
             {shown.mark.points !== undefined && (
@@ -271,7 +326,7 @@ export const AnExtension = (props: {
                 }}
               />
             ) : (
-              <p>{props.texts.no_news}</p>
+              shown.mark.points === undefined && <p>{props.texts.no_news}</p>
             )}
           </TheMark>
         </>
