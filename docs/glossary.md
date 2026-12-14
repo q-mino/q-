@@ -260,6 +260,14 @@ How an extension is built and loaded (part 12.2, EXT-9..EXT-16):
 - An extension is **loaded** only while it is active, says it is **ready**, and its consumers are **started** and **stopped** by the kernel (EXT-15).
 - An extension point sits in a **place** of the kernel's screens (on a bond, in the extensions); an action is data the kernel draws, a slot or a page a **part** of the extension's (a component in the kernel's mark when one comes; until 24 Nov 2026 a **frame**); each in the kernel's **mark** of its extension, its name and a border (EXT-16); a slot may take the whole screen, its subject kept, the extension's name in the corner (A, 24 Nov 2026; WEB-30).
 
+- **The last activity** (of a contact; `last_activity_at`, UI-7): when her phone last saw something of an extension pass on a bond: the latest of the last request her node sent on it and the hour its row shows. What the home's order goes by.
+- **The hour of a row** (`the_hour_of_a_row`, UI-7, WEB-35): the instant a part of an extension wrote in the `meta` area of a contact's row, read by the home as data.
+- **A proposal** (on the home; `proposals`, UI-7): an extension installed and off that would draw on her rows, offered one tap from its notice.
+- **A way to a new contact** (`a_way_to_a_new_contact`, UI-7): one of the two handshakes, chosen in the sheet the home's first gesture opens.
+- **The information** (`the_information`, UI-7, WEB-36): the screen of what is told once elsewhere and stays readable: the release, the data on the phone, the server.
+- **The settings** (the screen `the_theme`, UI-7, WEB-36): the theme, and the size of the text.
+- **The size of the text** (`ASizeOfTheText`, WEB-36): as it is, large, larger; the device's.
+
 ## Architecture terms
 
 From the paper _Architettura a domini_. Where the paper maps a classical name, it is in the last column.

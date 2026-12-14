@@ -3,14 +3,25 @@
 // the sentence told; on the test channel the gesture stops the node, deletes
 // its database and opens the app again, in that order; on the release
 // channel the sentence alone. The update's prompt is left out (no service
-// worker in a DOM of test).
+// worker in a DOM of test). Since U4 the frame has no footer: the release
+// and the storage are told on the information's screen, which the screens
+// are given; the storage is told once, in a notice she closes, and kept
+// closed (UX-R11); while it opens, the app's name on the theme's paper.
 
 import { render } from 'preact'
 import { afterEach, describe, expect, test, vi } from 'vitest'
 import { App } from '../../src/App.tsx'
 import type { TheStart } from '../../src/node/index.ts'
 import { texts } from '../../src/texts/index.ts'
-import { a_node_of_test, has_a_button, the_button, until } from './harness.tsx'
+import type { TheInformationGiven } from '@q-mino/adapters-web/screens'
+import {
+  a_memory_of_a_story,
+  a_node_of_test,
+  has_a_button,
+  the_button,
+  until,
+  type AMemoryOfAStory,
+} from './harness.tsx'
 
 vi.mock('../../src/UpdatePrompt.tsx', () => ({ UpdatePrompt: () => undefined }))
 
@@ -36,18 +47,23 @@ afterEach(() => {
 })
 
 /** The app opened over a start of test, recording, in order, what its wiring was asked. */
-const opens = (start: TheStart) => {
+const opens = (start: TheStart, keeps: AMemoryOfAStory = a_memory_of_a_story()) => {
   const asked: string[] = []
-  const given: { clears: (() => void) | undefined } = { clears: undefined }
+  const given: {
+    clears: (() => void) | undefined
+    the_information: TheInformationGiven | undefined
+  } = { clears: undefined, the_information: undefined }
   const root = document.createElement('div')
   document.body.append(root)
   render(
     <App
       starts={() => Promise.resolve(start)}
-      screens={(_node, clears) => {
+      screens={(_node, clears, the_information) => {
         given.clears = clears
+        given.the_information = the_information
         return <p>the screens</p>
       }}
+      keeps={() => keeps}
       reopens={() => {
         asked.push('reopens')
       }}
@@ -71,11 +87,14 @@ const the_data = {
 } as const
 
 /** A node running whose stop is recorded. */
-const a_node_running = (asked: () => string[]): TheStart => ({
+const a_node_running = (
+  asked: () => string[],
+  the_storage: 'persistent' | 'best_effort' | 'not_told' = 'persistent',
+): TheStart => ({
   start: 'running',
   node: {
     her: a_node_of_test().node,
-    the_storage: 'persistent',
+    the_storage,
     stops: () => {
       asked().push('stops')
       return Promise.resolve()
@@ -131,5 +150,129 @@ describe('the data of an older test release', () => {
       expect(app.root.textContent).toContain('the screens')
     })
     expect(app.given.clears).toBeUndefined()
+  })
+})
+
+describe('the frame', () => {
+  test('while the app opens, its name on the theme’s paper; no footer once it runs', async () => {
+    the_build('release')
+    const app = opens(a_node_running(() => []))
+    expect(app.root.querySelector('[data-part="opening"]')?.textContent).toContain(
+      texts.start.opening,
+    )
+    await until(() => {
+      expect(app.root.textContent).toContain('the screens')
+    })
+    expect(app.root.querySelector('[data-part="opening"]')).toBeNull()
+    expect(app.root.querySelector('footer.about')).toBeNull()
+  })
+
+  test('the screens are given the release and the storage, to tell them on the information’s screen', async () => {
+    the_release.version = '1.2.3'
+    the_release.commit = 'abcdef0123456789abcdef0123456789abcdef01'
+    the_release.committed_at = '2026-12-14T09:00:00.000Z'
+    the_build('test')
+    const app = opens(a_node_running(() => [], 'best_effort'))
+    await until(() => {
+      expect(app.given.the_information).toBeDefined()
+    })
+    expect(app.given.the_information).toMatchObject({
+      release: {
+        version: '1.2.3',
+        commit: 'abcdef0123456789abcdef0123456789abcdef01',
+        committed_at: '2026-12-14T09:00:00.000Z',
+        on_the_test_channel: true,
+      },
+      storage: 'best_effort',
+    })
+    // A release that does not know when it was committed gives none; the release channel is no test release.
+    the_release.committed_at = 'unknown'
+    the_build('release')
+    closes?.()
+    const again = opens(a_node_running(() => []))
+    await until(() => {
+      expect(again.given.the_information).toBeDefined()
+    })
+    expect(again.given.the_information?.release.committed_at).toBeUndefined()
+    expect(again.given.the_information?.release.on_the_test_channel).toBe(false)
+    expect(again.given.the_information?.storage).toBe('persistent')
+  })
+
+  test('the storage is told once, in a notice she closes; not drawn again, nor at a new start with the same memory', async () => {
+    the_build('release')
+    const keeps = a_memory_of_a_story()
+    const app = opens(
+      a_node_running(() => [], 'best_effort'),
+      keeps,
+    )
+    await until(() => {
+      expect(app.root.querySelector('[data-part="the-storage"]')).not.toBeNull()
+    })
+    const the_notice = app.root.querySelector<HTMLElement>('[data-part="the-storage"]')
+    expect(the_notice?.getAttribute('data-state')).toBe('best_effort')
+    expect(the_notice?.textContent).toContain(texts.the_storage.title)
+    expect(the_notice?.textContent).toContain(texts.the_storage.best_effort)
+    // Told, not pinned: the screens are drawn with it, and no flaw says it again.
+    expect(app.root.textContent).toContain('the screens')
+    the_button(app.root, texts.the_storage.understood).click()
+    await until(() => {
+      expect(app.root.querySelector('[data-part="the-storage"]')).toBeNull()
+    })
+    expect(Object.values(keeps.holds())).toEqual(['best_effort'])
+
+    // A new start with the same memory: not told again.
+    closes?.()
+    const later = opens(
+      a_node_running(() => [], 'best_effort'),
+      keeps,
+    )
+    await until(() => {
+      expect(later.root.textContent).toContain('the screens')
+    })
+    expect(later.root.querySelector('[data-part="the-storage"]')).toBeNull()
+
+    // The browser's answer changed (it says nothing now): told again, in its own words.
+    closes?.()
+    const changed = opens(
+      a_node_running(() => [], 'not_told'),
+      keeps,
+    )
+    await until(() => {
+      expect(changed.root.querySelector('[data-part="the-storage"]')?.textContent).toContain(
+        texts.the_storage.not_told,
+      )
+    })
+  })
+
+  test('a storage kept: nothing to tell; a memory that refuses is no reason to stop the app', async () => {
+    the_build('release')
+    const app = opens(a_node_running(() => []))
+    await until(() => {
+      expect(app.root.textContent).toContain('the screens')
+    })
+    expect(app.root.querySelector('[data-part="the-storage"]')).toBeNull()
+
+    closes?.()
+    const refusing: AMemoryOfAStory = {
+      getItem: () => {
+        throw new Error('SecurityError')
+      },
+      setItem: () => {
+        throw new Error('SecurityError')
+      },
+      holds: () => ({}),
+    }
+    const private_window = opens(
+      a_node_running(() => [], 'best_effort'),
+      refusing,
+    )
+    await until(() => {
+      expect(private_window.root.querySelector('[data-part="the-storage"]')).not.toBeNull()
+    })
+    the_button(private_window.root, texts.the_storage.understood).click()
+    // Closed for now, told again at the next start (nothing could be kept).
+    await until(() => {
+      expect(private_window.root.querySelector('[data-part="the-storage"]')).toBeNull()
+    })
   })
 })

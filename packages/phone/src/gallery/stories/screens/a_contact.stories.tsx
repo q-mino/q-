@@ -76,8 +76,16 @@ export const renamed = {
       await hand.until_it_says(its.renaming)
       hand.taps(its.renaming)
       await hand.until(() => hand.node.activities_asked().length === 1)
+      // Her node renames the bond and the activity ends done: the new name is the end told (UX-R23).
+      hand.node.comes_to_hold((now) => ({
+        ...now,
+        contacts: now.contacts.map((one) =>
+          one.bond === 'L_c' ? { ...one, name: 'Carla Rossi' } : one,
+        ),
+        cards: now.cards.map((one) => (one.bond === 'L_c' ? { ...one, name: 'Carla Rossi' } : one)),
+      }))
       hand.node.ends('G1', { ended: 'done', said: said('the_bond_is_renamed') })
-      await hand.until_it_says(words.common.how_it_ended.done)
+      await hand.until(() => hand.shown().querySelector('h1')?.textContent === 'Carla Rossi')
     }),
 }
 
@@ -129,22 +137,51 @@ export const no_such_contact = {
 export const the_extension_offered = {
   render: () =>
     the_contact('Bruno', async (hand) => {
-      await hand.until_it_says(its.offered)
+      await hand.until_it_says(its.shared)
     }),
 }
 
 export const the_extension_not_offered = {
   render: () =>
     the_contact('Carla R.', async (hand) => {
-      await hand.until_it_says(its.not_offered)
+      await hand.until_it_says(its.not_shared)
     }),
 }
 
 export const withdrawing_the_offer_in_progress = {
   render: () =>
     the_contact('Bruno', async (hand) => {
-      hand.taps(its.the_offer.withdraw_the_offer)
-      await hand.until_it_says(its.the_offer.wait)
+      hand.turns('Ping pong')
+      await hand.until(
+        () =>
+          hand.shown().querySelector('[data-part="an-extension"]')?.getAttribute('data-state') ===
+          'wait',
+      )
+    }),
+}
+
+/** Offering it to Carla: her switch turned, the offer asked and not yet ended. */
+export const offering_the_extension_in_progress = {
+  render: () =>
+    the_contact('Carla R.', async (hand) => {
+      hand.turns('Ping pong')
+      await hand.until(() => hand.node.activities_asked().length === 1)
+      await hand.until(
+        () =>
+          hand.shown().querySelector('[data-part="an-extension"]')?.getAttribute('data-state') ===
+          'wait',
+      )
+    }),
+}
+
+/** The offer could not be withdrawn: the one end of a switch the screen tells, beside it (UX-R23). */
+export const the_offer_cannot_be_withdrawn = {
+  render: () =>
+    the_contact('Bruno', async (hand) => {
+      hand.turns('Ping pong')
+      await hand.until(() => hand.node.activities_asked().length === 1)
+      hand.node.ends('G1', { ended: 'cannot_be_done', said: said('the_offer_cannot_be_withdrawn') })
+      await hand.until_it_says(words.common.how_it_ended.cannot_be_done)
     }),
 }
 

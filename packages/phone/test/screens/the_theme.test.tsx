@@ -8,11 +8,13 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { the_key_of_the_theme, the_theme_on_the_page } from '@q-mino/adapters-web'
 import type * as choices_value from '@q-mino/domains/user/choices/_value.ts'
+import type { TheDevice } from '@q-mino/adapters-web/screens'
 import { afterEach, describe, expect, test } from 'vitest'
 import {
   a_device_of_test,
   a_node_of_test,
-  has_a_button,
+  a_size_of_the_text_of_test,
+  chooses_in_the_menu,
   opens_the_app,
   texts,
   the_button,
@@ -38,40 +40,55 @@ const anna: Partial<WhatTheNodeHolds> = {
   the_active_face: 'F_a',
 }
 
-/** The themes on the screen shown, by their names, and the one checked. */
-const the_themes = (app: TheAppOpened) =>
-  [...app.shown().querySelectorAll<HTMLLabelElement>('[data-part="theme"]')].map((label) => ({
-    name: label.querySelector('[data-part="name"]')?.textContent ?? '',
-    checked: label.querySelector('input')?.checked ?? false,
+/** The choices of a question of the screen shown (radios sharing a name): their names, and the one checked. */
+const the_choices = (app: TheAppOpened, question: string) =>
+  [
+    ...app.shown().querySelectorAll<HTMLInputElement>(`input[type="radio"][name="${question}"]`),
+  ].map((radio) => ({
+    name: radio.closest('label')?.querySelector('[data-part="name"]')?.textContent ?? '',
+    checked: radio.checked,
   }))
 
-/** The radio of a theme, by its name. */
-const the_radio = (app: TheAppOpened, name: string): HTMLInputElement => {
-  const label = [...app.shown().querySelectorAll('[data-part="theme"]')].find(
-    (one) => one.querySelector('[data-part="name"]')?.textContent === name,
+/** The themes on the screen shown, by their names, and the one checked. */
+const the_themes = (app: TheAppOpened) => the_choices(app, 'theme')
+
+/** The sizes of the text on the screen shown, by their names, and the one checked. */
+const the_sizes = (app: TheAppOpened) => the_choices(app, 'text-size')
+
+/** The radio of a choice, by its name. */
+const the_radio_of = (app: TheAppOpened, question: string, name: string): HTMLInputElement => {
+  const found = [
+    ...app.shown().querySelectorAll<HTMLInputElement>(`input[type="radio"][name="${question}"]`),
+  ].find(
+    (radio) => radio.closest('label')?.querySelector('[data-part="name"]')?.textContent === name,
   )
-  const input = label?.querySelector('input')
-  if (input === null || input === undefined) throw new Error(`no theme "${name}"`)
-  return input
+  if (found === undefined) throw new Error(`no choice "${name}"`)
+  return found
 }
 
-/** The app opened on her contacts, the page's theme recorded as the screens wear it, and the theme's screen opened from the menu. */
-const opens_the_theme = async (held: Partial<WhatTheNodeHolds>) => {
+/** The radio of a theme, by its name. */
+const the_radio = (app: TheAppOpened, name: string): HTMLInputElement =>
+  the_radio_of(app, 'theme', name)
+
+/** The app opened on her contacts, the page's theme recorded as the screens wear it, and the settings opened from the menu. */
+const opens_the_theme = async (
+  held: Partial<WhatTheNodeHolds>,
+  the_size_of_the_text?: TheDevice['the_size_of_the_text'],
+) => {
   const anna_s = a_node_of_test({ ...anna, ...held })
   const worn: (choices_value.a_theme | undefined)[] = []
   opened = opens_the_app({
     node: anna_s.node,
-    device: a_device_of_test([]),
+    device: {
+      ...a_device_of_test([]),
+      ...(the_size_of_the_text === undefined ? {} : { the_size_of_the_text }),
+    },
     wears_the_theme: (theme) => {
       worn.push(theme)
     },
   })
   const app = opened
-  await until(() => {
-    expect(has_a_button(app.shown(), words.my_contacts.the_menu)).toBe(true)
-  })
-  the_button(app.shown(), words.my_contacts.the_menu).click()
-  the_button(app.shown(), words.my_contacts.the_entries.the_theme).click()
+  await chooses_in_the_menu(app, words.my_contacts.the_entries.the_theme)
   await until(() => {
     expect(the_title(app)).toBe(words.the_theme.title)
     expect(the_themes(app)).toHaveLength(3)
@@ -129,6 +146,41 @@ describe('the theme (WEB-32)', () => {
     await until(() => {
       expect(the_title(app)).toBe(words.my_contacts.title)
     })
+  })
+
+  test('the settings offer the size of the text only where the device gives it', async () => {
+    const { app } = await opens_the_theme({})
+    expect(app.shown().querySelector('[data-part="the-size-of-the-text"]')).toBeNull()
+    expect(the_sizes(app)).toEqual([])
+  })
+
+  test('the size of the text: the three sizes, the one the page holds checked; her choice told to the page, and the part follows it', async () => {
+    const the_page_s_size = a_size_of_the_text_of_test('larger')
+    const { app } = await opens_the_theme({}, the_page_s_size)
+    const { as_it_is, large, larger } = words.the_theme.the_sizes
+    const the_part = () => app.shown().querySelector('[data-part="the-size-of-the-text"]')
+    expect(the_sizes(app)).toEqual([
+      { name: as_it_is, checked: false },
+      { name: large, checked: false },
+      { name: larger, checked: true },
+    ])
+    expect(the_part()?.getAttribute('data-state')).toBe('larger')
+    expect(the_part()?.textContent).toContain(words.the_theme.which_size)
+    expect(the_part()?.textContent).toContain(words.the_theme.a_sample)
+    // «Grande»: the page is told, nothing else is.
+    the_radio_of(app, 'text-size', large).click()
+    await until(() => {
+      expect(the_page_s_size.chosen()).toEqual(['large'])
+      expect(the_part()?.getAttribute('data-state')).toBe('large')
+      expect(the_sizes(app).map((one) => one.checked)).toEqual([false, true, false])
+    })
+    the_radio_of(app, 'text-size', as_it_is).click()
+    await until(() => {
+      expect(the_page_s_size.chosen()).toEqual(['large', 'as_it_is'])
+      expect(the_part()?.getAttribute('data-state')).toBe('as_it_is')
+    })
+    // Her node knows nothing of it: the size is the page's, the theme's asks are the node's.
+    expect(the_themes(app).map((one) => one.checked)).toEqual([true, false, false])
   })
 
   test('the theme her node holds is worn at the start and checked on its screen', async () => {

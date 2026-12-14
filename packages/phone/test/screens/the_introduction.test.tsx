@@ -94,7 +94,7 @@ describe('the introduction', () => {
       the_history: history,
     })
     let app = opened
-    await on(app, words.the_first_face.title)
+    await on(app, words.the_first_face.what_is_your_name)
     types(app.shown(), 'name', 'Anna')
     the_button(app.shown(), words.the_first_face.make_it).click()
     await until(() => {

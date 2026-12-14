@@ -13,6 +13,7 @@ import {
   a_node_of_test,
   has_a_button,
   opens_the_app,
+  takes_a_way_to_a_new_contact,
   texts,
   the_button,
   the_title,
@@ -61,7 +62,10 @@ describe('the handshake at a distance', () => {
     await until(() => {
       expect(the_title(app)).toBe(words.my_contacts.title)
     })
-    the_button(app.shown(), words.my_contacts.the_entries.the_handshake_at_a_distance).click()
+    await takes_a_way_to_a_new_contact(
+      app,
+      words.my_contacts.the_ways.the_handshake_at_a_distance.name,
+    )
     await until(() => {
       expect(has_a_button(app.shown(), at_a_distance.make_a_link)).toBe(true)
     })
@@ -95,7 +99,10 @@ describe('the handshake at a distance', () => {
     await until(() => {
       expect(the_title(app)).toBe(words.my_contacts.title)
     })
-    the_button(app.shown(), words.my_contacts.the_entries.the_handshake_at_a_distance).click()
+    await takes_a_way_to_a_new_contact(
+      app,
+      words.my_contacts.the_ways.the_handshake_at_a_distance.name,
+    )
     await until(() => {
       expect(the_title(app)).toBe(at_a_distance.title)
     })
@@ -130,6 +137,12 @@ describe('the handshake at a distance', () => {
       )
     })
     expect(app.shown().querySelector<HTMLInputElement>('input[name="link"]')?.readOnly).toBe(true)
+    // The link is the machine's words: folded under its title, with what to do with it said in a line first.
+    const the_details = app.shown().querySelector('details')
+    expect(the_details?.open).toBe(false)
+    expect(the_details?.querySelector('summary')?.textContent).toContain(at_a_distance.see_the_link)
+    expect(the_details?.querySelector('input[name="link"]')).not.toBeNull()
+    expect(the_words(app)).toContain(at_a_distance.the_link_is_ready)
     // Shared with the phone's share (WEB-18).
     the_button(app.shown(), at_a_distance.share_the_link).click()
     await until(() => {

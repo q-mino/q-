@@ -12,6 +12,7 @@ import {
   type TheBrowsersHistory,
   type HerNode,
   type TheDevice,
+  type TheInformationGiven,
   type ThePartsOfTheApp,
 } from '@q-mino/adapters-web/screens'
 import type * as ui_value from '@q-mino/domains/ui/_value.ts'
@@ -38,10 +39,13 @@ HTMLElement.prototype.click = function (this: HTMLElement) {
 
 export {
   a_device_of_test,
+  a_memory_of_a_story,
   a_node_of_test,
   a_sharing_of_test,
+  a_size_of_the_text_of_test,
   nothing_held,
   ten_in_rome,
+  type AMemoryOfAStory,
   type ANodeOfTest,
   type HowItAnswersTheParts,
   type WhatTheNodeHolds,
@@ -183,6 +187,10 @@ export const opens_the_app = (wiring: {
   readonly the_parts?: ThePartsOfTheApp
   /** The page wears the theme she chose (WEB-32), as the composition root gives it; none by default. */
   readonly wears_the_theme?: (theme: choices_value.a_theme | undefined) => void
+  /** The release and the storage, as the composition root knows them (UX-R11); none by default. */
+  readonly the_information?: TheInformationGiven
+  /** What writes the page's title (UX-R31); none by default. */
+  readonly titles_the_page?: (title: string) => void
 }): TheAppOpened => {
   const root = document.createElement('div')
   document.body.append(root)
@@ -201,6 +209,8 @@ export const opens_the_app = (wiring: {
         : { the_relay_s_public_configuration: wiring.the_relay_s_public_configuration })}
       {...(wiring.the_parts === undefined ? {} : { the_parts: wiring.the_parts })}
       {...(wiring.wears_the_theme === undefined ? {} : { wears_the_theme: wiring.wears_the_theme })}
+      {...(wiring.the_information === undefined ? {} : { the_information: wiring.the_information })}
+      {...(wiring.titles_the_page === undefined ? {} : { titles_the_page: wiring.titles_the_page })}
       texts={
         wiring.words === undefined ? texts.screens : { ...texts.screens, extensions: wiring.words }
       }
@@ -254,5 +264,60 @@ export const types = (within: HTMLElement, field: string, text: string): void =>
 /** The words of the screen shown, its spaces collapsed. */
 export const the_words = (app: TheAppOpened): string =>
   app.shown().textContent.replace(/\s+/g, ' ').trim()
+
+/** She opens an entry of the home's menu, by its words, once the home is drawn. */
+export const chooses_in_the_menu = async (app: TheAppOpened, entry: string): Promise<void> => {
+  await until(() => {
+    expect(has_a_button(app.shown(), texts.screens.my_contacts.the_menu)).toBe(true)
+  })
+  the_button(app.shown(), texts.screens.my_contacts.the_menu).click()
+  await until(() => {
+    expect(has_a_button(app.shown(), entry)).toBe(true)
+  })
+  the_button(app.shown(), entry).click()
+}
+
+/**
+ * She asks for a new contact (the floating gesture, or the empty state's) and takes one of the two
+ * ways in the sheet that opens, by its name.
+ */
+export const takes_a_way_to_a_new_contact = async (
+  app: TheAppOpened,
+  way: string,
+): Promise<void> => {
+  const the_new_contact = texts.screens.my_contacts.a_new_contact
+  await until(() => {
+    expect(has_a_button(app.shown(), the_new_contact)).toBe(true)
+  })
+  the_button(app.shown(), the_new_contact).click()
+  await until(() => {
+    expect(app.shown().querySelector('dialog.sheet')).not.toBeNull()
+    expect(has_a_button(app.shown(), way)).toBe(true)
+  })
+  the_button(app.shown(), way).click()
+}
+
+/** The bell of the home's bar, where what happened is read. */
+export const the_bell = (app: TheAppOpened): HTMLButtonElement => {
+  const found = app.shown().querySelector<HTMLButtonElement>('[data-part="what-happened"] button')
+  if (found === null) throw new Error('no bell')
+  return found
+}
+
+/** The row of a contact on the home, by her name: the face is her tap on the card, the title is too where no slot has the row. */
+export const the_row_of = (app: TheAppOpened, name: string): HTMLElement => {
+  const found = [...app.shown().querySelectorAll<HTMLElement>('li.person-row')].find(
+    (row) => row.querySelector(':scope > [data-part="title"]')?.textContent === name,
+  )
+  if (found === undefined) throw new Error(`no row "${name}"`)
+  return found
+}
+
+/** She taps the face of a row: her card, whether or not a slot has the row. */
+export const taps_the_face_of = (app: TheAppOpened, name: string): void => {
+  const face = the_row_of(app, name).querySelector<HTMLButtonElement>('button.face')
+  if (face === null) throw new Error(`no face to tap on "${name}"`)
+  face.click()
+}
 
 export { expect, texts }

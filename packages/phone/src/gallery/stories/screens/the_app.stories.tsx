@@ -1,12 +1,12 @@
 // The app around the screens (PWA-2, WEB-8, WEB-10, WEB-11; WEB-29): its cases before
-// the screens, those after a stop and the storage told, its foot (the about) in each,
+// the screens, those after a stop, the storage told once in a notice she closes (UX-R11),
 // and the update proposed (`phone/test/screens/the_app.test.tsx`, `the_opening.test.tsx`).
 
 import { useRef } from 'preact/hooks'
 import { App } from '../../../App.tsx'
 import type { ANodeRunning, TheStart, WhyItStopped } from '../../../node/index.ts'
 import { TheUpdateProposed } from '../../../UpdatePrompt.tsx'
-import { a_node_of_test } from '../../../the_node_of_a_story/index.ts'
+import { a_memory_of_a_story, a_node_of_test } from '../../../the_node_of_a_story/index.ts'
 import { a_play_starts } from '../../the_plays.ts'
 
 const a_while = (ms: number): Promise<void> =>
@@ -15,8 +15,13 @@ const a_while = (ms: number): Promise<void> =>
   })
 
 /** The app, started as the story says; none of its wiring does anything else. The page waits a moment, for the start to be drawn. */
-const AnAppStory = (props: { readonly start: Promise<TheStart> }) => {
+const AnAppStory = (props: {
+  readonly start: Promise<TheStart>
+  /** What the page kept of what she was told and closed (UX-R11); nothing by default. */
+  readonly kept?: Readonly<Record<string, string>>
+}) => {
   const waited = useRef(false)
+  const keeps = useRef(a_memory_of_a_story(props.kept))
   if (!waited.current) {
     waited.current = true
     a_play_starts(a_while(200))
@@ -25,6 +30,7 @@ const AnAppStory = (props: { readonly start: Promise<TheStart> }) => {
     <App
       starts={() => props.start}
       screens={() => <></>}
+      keeps={() => keeps.current}
       reopens={() => undefined}
       clears_the_data={() => Promise.resolve()}
     />
@@ -136,6 +142,16 @@ export const the_storage_best_effort = {
 
 export const the_storage_not_told = {
   render: () => <AnAppStory start={a_node_running('not_told', new Promise(() => undefined))} />,
+}
+
+/** She closed the notice at an earlier start (kept under the key the app writes), the browser says the same: not told again. */
+export const the_storage_told_already = {
+  render: () => (
+    <AnAppStory
+      start={a_node_running('best_effort', new Promise(() => undefined))}
+      kept={{ 'cumino.told.the_storage': 'best_effort' }}
+    />
+  ),
 }
 
 export const the_update_proposed = {

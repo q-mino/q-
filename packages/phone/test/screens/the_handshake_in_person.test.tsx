@@ -15,6 +15,7 @@ import {
   a_node_of_test,
   has_a_button,
   opens_the_app,
+  takes_a_way_to_a_new_contact,
   texts,
   the_button,
   the_title,
@@ -62,7 +63,7 @@ const opens_the_handshake = async (app: TheAppOpened): Promise<void> => {
   await until(() => {
     expect(the_title(app)).toBe(words.my_contacts.title)
   })
-  the_button(app.shown(), words.my_contacts.the_entries.the_handshake_in_person).click()
+  await takes_a_way_to_a_new_contact(app, words.my_contacts.the_ways.the_handshake_in_person.name)
   await until(() => {
     expect(the_title(app)).toBe(in_person.title)
   })

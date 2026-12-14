@@ -31,8 +31,8 @@ const the_extension = (
 )
 
 const asks_to_activate = async (hand: TheStorysHand): Promise<void> => {
-  hand.taps(its.may.activate)
-  await hand.until_it_says(its.the_notice('Ping pong', '0.1.0'))
+  hand.turns(its.is.not_active)
+  await hand.until_it_says(its.the_notice('Ping pong'))
 }
 
 export const not_active = { render: () => the_extension({ extensions: [ping_pong('not_active')] }) }
@@ -77,7 +77,7 @@ export const the_new_manifest_notice = {
       },
       async (hand) => {
         hand.taps(its.may.accept_the_new_manifest)
-        await hand.until_it_says(its.the_notice('Ping pong', '0.2.0'))
+        await hand.until_it_says(its.the_notice('Ping pong'))
       },
     ),
 }
@@ -85,7 +85,7 @@ export const the_new_manifest_notice = {
 export const deactivating_it_in_progress = {
   render: () =>
     the_extension({ extensions: [ping_pong('active')] }, async (hand) => {
-      hand.taps(its.may.deactivate)
+      hand.turns(its.is.active)
       await hand.until_it_says(its.may.wait)
     }),
 }

@@ -14,6 +14,7 @@ import { afterEach, describe, expect, test } from 'vitest'
 import {
   a_device_of_test,
   a_node_of_test,
+  chooses_in_the_menu,
   has_a_button,
   opens_the_app,
   ten_in_rome,
@@ -105,28 +106,22 @@ const opens_the_contact = async (app: TheAppOpened, name: string): Promise<void>
   })
   the_button(app.shown(), name).click()
   await until(() => {
-    expect(the_title(app)).toBe(words.a_contact.title)
-    expect(app.shown().querySelector('h2')?.textContent).toBe(name)
+    expect(the_title(app)).toBe(name)
+    expect(app.shown().querySelector('[data-part="the-profile"] h2')?.textContent).toBe(name)
   })
 }
 
 /** She opens the extension's own screen from the extensions, by the menu of her contacts. */
 const opens_ping_pong = async (app: TheAppOpened): Promise<void> => {
-  await until(() => {
-    expect(has_a_button(app.shown(), words.my_contacts.the_menu)).toBe(true)
-  })
-  the_button(app.shown(), words.my_contacts.the_menu).click()
-  await until(() => {
-    expect(has_a_button(app.shown(), words.my_contacts.the_entries.the_extensions)).toBe(true)
-  })
-  the_button(app.shown(), words.my_contacts.the_entries.the_extensions).click()
+  await chooses_in_the_menu(app, words.my_contacts.the_entries.the_extensions)
   await until(() => {
     expect(the_title(app)).toBe(words.the_extensions.title)
     expect(has_a_button(app.shown(), 'Ping pong')).toBe(true)
   })
   the_button(app.shown(), 'Ping pong').click()
   await until(() => {
-    expect(the_title(app)).toBe(words.an_extension.title)
+    // The bar's title is the extension's name (UX-R22).
+    expect(the_title(app)).toBe('Ping pong')
   })
 }
 
@@ -300,7 +295,8 @@ describe('the extension points', () => {
     })
     the_button(app.shown(), words.common.the_points.opens_the_page('I punteggi')).click()
     await until(() => {
-      expect(the_title(app)).toBe(words.a_page.title)
+      // The page's title is its label, in its extension's words.
+      expect(the_title(app)).toBe('I punteggi')
       expect(the_mark_shown(app)?.textContent).toContain(words.common.the_points.no_document)
     })
 

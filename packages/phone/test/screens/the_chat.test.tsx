@@ -89,8 +89,8 @@ const opens = (chats: TheChatsOfAStory, network: 'online' | 'offline' = 'online'
 
 /** The row of her contacts whose title holds this name. */
 const the_row = (app: TheAppOpened, name: string): HTMLElement => {
-  const row = [...app.shown().querySelectorAll<HTMLElement>('li.row')].find(
-    (li) => li.querySelector('[data-part="title"]')?.textContent === name,
+  const row = [...app.shown().querySelectorAll<HTMLElement>('li.person-row')].find(
+    (li) => li.querySelector(':scope > [data-part="title"]')?.textContent === name,
   )
   if (row === undefined) throw new Error(`no row "${name}"`)
   return row
@@ -102,7 +102,9 @@ const the_text_of = (element: Element | null | undefined): string =>
 
 /** The line of a contact's row, once the chat is read. */
 const the_line_of = (app: TheAppOpened, name: string): HTMLElement | null =>
-  the_row(app, name).querySelector<HTMLElement>('.the-chat[data-where="in_its_place"]')
+  the_row(app, name).querySelector<HTMLElement>(
+    '.the-chat[data-where="on_a_row"], .the-chat[data-where="in_its_place"]',
+  )
 
 /** She takes the chat of a contact's row to the whole screen; the conversation, once drawn. */
 const opens_the_conversation = async (app: TheAppOpened, name: string): Promise<HTMLElement> => {
@@ -162,7 +164,13 @@ describe('the chat on a contact’s row (story 11, MSG-15)', () => {
     ])
     const app = opens(chats)
     await until(() => {
-      expect(the_text_of(the_line_of(app, 'Bruno'))).toBe('Tu: dove sei? consegnato 09:30')
+      // On a row the line fills the row's areas (WEB-35): the hour, where hers stands (said to a screen reader), the words.
+      expect(the_text_of(the_line_of(app, 'Bruno'))).toBe('09:30consegnatodove sei?')
+      expect(
+        the_line_of(app, 'Bruno')
+          ?.querySelector('time[data-area="meta"]')
+          ?.getAttribute('datetime'),
+      ).toBe(minutes_after_ten(-30))
     })
     // Carla's chat has no message yet.
     expect(the_text_of(the_line_of(app, 'Carla'))).toBe('Ancora nessun messaggio')
@@ -176,9 +184,13 @@ describe('the chat on a contact’s row (story 11, MSG-15)', () => {
       ],
     }))
     await until(() => {
-      expect(the_text_of(the_line_of(app, 'Bruno'))).toBe('sono sotto 2 da leggere 09:59')
+      expect(the_text_of(the_line_of(app, 'Bruno'))).toBe('09:59sono sotto22 da leggere')
     })
-    expect(the_line_of(app, 'Bruno')?.dataset['toRead']).toBe('some')
+    expect(
+      the_line_of(app, 'Bruno')?.querySelector<HTMLElement>('[data-area="line"]')?.dataset[
+        'attend'
+      ],
+    ).toBe('yes')
     // She opens the conversation from the row: both shown, read up to the second.
     const slot = await opens_the_conversation(app, 'Bruno')
     await until(() => {
@@ -193,7 +205,7 @@ describe('the chat on a contact’s row (story 11, MSG-15)', () => {
     // Back in its place: none to read.
     the_button(slot, the_slot.gives_it_back).click()
     await until(() => {
-      expect(the_text_of(the_line_of(app, 'Bruno'))).toBe('sono sotto 09:59')
+      expect(the_text_of(the_line_of(app, 'Bruno'))).toBe('09:59sono sotto')
     })
   })
 
