@@ -1,213 +1,132 @@
-// The chat's look (K-3, WEB-26; part M5): its own `<style>`, in the layer
-// of the extensions, scoped by its class, with the design's variables, so
-// that it follows the theme (Roano, Lavagna) and the kernel's mark stays
-// over it (the layer `frame`). In its place a line; on the whole screen a
-// conversation as a phone's messaging app draws one: the newest at the
-// bottom against the field, hers at the end in the extension's hue, theirs
-// at the start on paper, the field at the bottom above the keyboard (the
-// page resizes with it, `interactive-widget=resizes-content`). Each case by
-// its `data-*`, never a class chosen in code (CLAUDE.md, Preact).
-// Every text pair is AA in both themes (at least 5.2:1). [Q, C, 27 Nov 2026]
+// The chat's look (K-3, WEB-26, WEB-35; part M5; drawn anew in U5): its own
+// `<style>`, in the layer of the extensions, scoped by its class, with the
+// look's tokens only. Most of what it draws is the look's own, given to
+// every part by name (`docs/design-system.md` § 6): on a row the row's
+// areas (`row-areas`, the badge); on the whole screen a conversation
+// (`conversation`, `conversation-line`, `bubble`, `composer`), a message's
+// details (`sheet`, `gesture`), a place with nothing yet (`empty-state`), a
+// word that passes (`passing-word`). What is here is only what is the
+// chat's: its line under a slot's head on a contact's screen; the frame of
+// the conversation (the messages that scroll, hugging the field, and the
+// gesture back to the newest over them); the fault's colour on the glyph of
+// a message that did not go; the details' list. On the whole screen and on
+// a row it uses the kernel's palette, cumin included (§ 6.3, rule 3): the
+// bar says whose the screen is. Each case by its `data-*`, never a class
+// chosen in code (CLAUDE.md, Preact). [Q, C, 27 Nov 2026; U5: Q, C, 14 Dec 2026]
 
 export const its_look = `@layer extensions {
   .the-chat { margin: 0; color: var(--ink); }
-  .the-chat [data-part='for-a-screen-reader'] {
-    position: absolute;
-    inline-size: 1px;
-    block-size: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
+
+  /* Where her last message stands, before its words: a glyph as tall as its line; what went wrong in the fault's colour. */
+  .the-chat [data-part='stage'] { display: inline-flex; flex: none; align-items: center; }
+  .the-chat [data-part='stage'] > .icon { inline-size: var(--glyph-s); block-size: var(--glyph-s); }
+  .the-chat [data-part='stage'][data-state='fault'] { color: var(--fault); }
+
+  /* In its place on a contact's screen, under the slot's head: the last message, then when and how many to read, in one line. */
+  .the-chat[data-where='in_its_place'] {
+    display: grid;
+    grid-template-columns: [line-start] minmax(0, 1fr) [line-end meta-start] auto [meta-end end-start] auto [end-end];
+    align-items: center;
+    column-gap: var(--space-2);
+    min-block-size: 1.75rem;
+  }
+  .the-chat[data-where='in_its_place'] > [data-area='line'] {
+    grid-column: line;
+    grid-row: 1;
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    min-inline-size: 0;
+    color: var(--ink-soft);
+    line-height: var(--line-snug);
     white-space: nowrap;
   }
-  .the-chat [data-part='glyph'] { inline-size: 1em; block-size: 1em; flex: none; }
-
-  /* In its place: the last message in a line, and how many to read or where hers stands. */
-  /* The words first, at least a few of them; where they and the side do not fit, the side goes below, at the end. */
-  .the-chat[data-where='in_its_place'] {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-1) var(--space-2);
-    min-block-size: 1.75rem;
-    line-height: var(--line-tight);
-  }
-  .the-chat[data-where='in_its_place'] > [data-part='last'] {
-    flex: 1 1 9rem;
+  .the-chat[data-where='in_its_place'] > [data-area='line'] > [data-part='words'] {
     min-inline-size: 0;
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+  .the-chat[data-where='in_its_place'] > [data-area='line'][data-attend='yes'] { color: var(--ink); }
+  .the-chat[data-where='in_its_place'] > [data-area='meta'] {
+    grid-column: meta;
+    grid-row: 1;
+    color: var(--ink-soft);
+    font-size: var(--text-caption);
     white-space: nowrap;
   }
-  .the-chat[data-where='in_its_place'][data-state='none'] > [data-part='last'],
-  .the-chat[data-where='in_its_place'][data-state='not_read'] > [data-part='last'] { color: var(--ink-soft); }
-  .the-chat[data-where='in_its_place'][data-to-read='some'] > [data-part='last'] { font-weight: var(--weight-strong); }
-  .the-chat [data-part='who'] { color: var(--ink-soft); font-weight: normal; }
-  .the-chat[data-where='in_its_place'] > [data-part='side'] {
-    display: inline-flex;
-    flex: none;
-    margin-inline-start: auto;
-    align-items: center;
-    gap: var(--space-2);
-    color: var(--ink-soft);
-    font-size: var(--text-s);
-  }
-  .the-chat [data-part='stage'] { display: inline-flex; align-items: center; gap: var(--space-1); }
-  /* What went wrong in the fault's colour; what she did herself (called off, put aside) stays quiet. */
-  .the-chat [data-part='stage']:is([data-state='no_receipt'], [data-state='could_not_be_delivered'], [data-state='held']) {
-    color: var(--fault);
-  }
-  .the-chat [data-part='to-read'] {
-    padding: 0 var(--space-2);
-    border-radius: var(--radius-round);
-    background: var(--extension-ink);
-    color: var(--extension-paper);
-    font-weight: var(--weight-strong);
-    line-height: 1.5rem;
-  }
+  .the-chat[data-where='in_its_place'] > [data-area='end'] { grid-column: end; grid-row: 1; display: flex; }
 
-  /* On the whole screen: the messages, then the field. */
+  /* On the whole screen: the messages, then the field; the gesture back to the newest over the messages' end. */
   .the-chat[data-where='on_the_whole_screen'] {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     grid-template-rows: minmax(0, 1fr) auto;
     block-size: 100%;
     min-block-size: 0;
   }
   /* The messages hug the field and stay there as new ones come (a reversed column, its one child the whole). */
   .the-chat [data-part='messages'] {
+    grid-area: 1 / 1;
     display: flex;
     flex-direction: column-reverse;
     min-block-size: 0;
     overflow-y: auto;
     overscroll-behavior: contain;
-    padding-block: var(--space-2);
   }
-  .the-chat [data-part='all'] { display: grid; gap: var(--space-2); }
-  .the-chat [data-part='all'] > ol { display: grid; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
-  .the-chat [data-part='all'] > p { margin: var(--space-4) 0; color: var(--ink-soft); text-align: center; }
-  .the-chat [data-part='older'],
-  .the-chat [data-part='read-again'],
-  .the-chat [data-part='send-again'] {
-    justify-self: center;
-    min-block-size: 2.5rem;
-    padding: 0 var(--space-4);
-    border: 2px solid var(--extension-edge);
-    border-radius: var(--radius-round);
-    background: var(--paper-raised);
-    color: var(--extension-ink);
-    font-weight: var(--weight-strong);
+  .the-chat [data-part='all'] { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .the-chat [data-part='all'] > [data-part='reading'] {
+    margin: var(--space-5) 0;
+    color: var(--ink-soft);
+    font-size: var(--text-detail);
+    text-align: center;
   }
-  /* «Invia di nuovo» under her message: a gesture of its own, quieter than the message. */
-  .the-chat [data-part='send-again'] {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-1);
+  .the-chat [data-part='all'] > [data-part='older'] { justify-self: center; margin-block-start: var(--space-2); }
+  .the-chat [data-part='all'] > .empty-state { padding-inline: var(--gutter); }
+  .the-chat > .composer { grid-area: 2 / 1; }
+  /* The polite region of how a message went takes no room while it has nothing to tell. */
+  .the-chat > .composer > [data-part='note']:empty { display: none; }
+
+  /* Back to the newest: a round gesture on raised paper, at the end of the messages; a dot when one came. */
+  .the-chat [data-part='to-the-newest'] {
+    grid-area: 1 / 1;
+    align-self: end;
     justify-self: end;
-    min-block-size: 2.25rem;
-    padding: 0 var(--space-3);
-    border-width: 1px;
-    font-size: var(--text-s);
+    position: relative;
+    z-index: 1;
+    margin: var(--space-3);
+    background-color: var(--paper-floating);
+    color: var(--ink-soft);
+    box-shadow: var(--shadow-floating);
+  }
+  .the-chat [data-part='to-the-newest'] > .badge {
+    position: absolute;
+    inset-block-start: 0.125rem;
+    inset-inline-end: 0.125rem;
   }
 
-  .the-chat [data-part='a-message'] { display: grid; justify-items: start; gap: var(--space-1); }
-  .the-chat [data-part='a-message'][data-whose='mine'] { justify-items: end; }
-  .the-chat [data-part='day'] {
-    justify-self: center;
-    margin-block: var(--space-2) var(--space-1);
-    padding: 0 var(--space-3);
-    border-radius: var(--radius-round);
-    background: var(--paper-sunken);
-    color: var(--ink-soft);
-    font-size: var(--text-s);
-    line-height: 1.75rem;
-  }
-  .the-chat [data-part='bubble'] {
-    display: grid;
-    gap: var(--space-1);
-    max-inline-size: min(85%, 34rem);
-    padding: var(--space-2) var(--space-3);
-    border: 1px solid var(--roan-line);
-    border-radius: var(--radius-l);
-    border-end-start-radius: var(--radius-s);
-    background: var(--paper-raised);
-    box-shadow: var(--shadow-raised);
-    cursor: pointer;
-  }
-  .the-chat [data-whose='mine'] > [data-part='bubble'] {
-    border-color: var(--extension-edge);
-    border-end-start-radius: var(--radius-l);
-    border-end-end-radius: var(--radius-s);
-    background: var(--extension-raised);
-  }
-  .the-chat [data-part='text'] { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
-  .the-chat [data-part='meta'] {
-    display: inline-flex;
-    align-items: center;
-    justify-self: end;
-    gap: var(--space-2);
-    min-block-size: 1.5rem;
+  /* The details of a message, in the sheet: its words quoted, a few lines; then what Cumino can tell of it. */
+  .the-chat [data-part='details'] > [data-part='quoted'] {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
     margin: 0;
-    padding: 0;
-    border: 0;
-    background: none;
-    color: var(--ink-soft);
-    font-size: var(--text-s);
-    cursor: pointer;
+    padding: var(--space-2) var(--space-3);
+    overflow: hidden;
+    border-radius: var(--radius-m);
+    background-color: var(--bubble-theirs);
+    color: var(--ink);
+    font-size: var(--text-detail);
+    overflow-wrap: anywhere;
   }
+  .the-chat [data-part='details'] > [data-part='quoted'][data-whose='mine'] { background-color: var(--bubble-mine); }
   .the-chat [data-part='annotations'] {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
-    gap: var(--space-1) var(--space-3);
-    margin: var(--space-1) 0 0;
-    padding-block-start: var(--space-2);
-    border-block-start: 1px solid var(--roan-line);
-    font-size: var(--text-s);
-    cursor: auto;
+    gap: var(--space-2) var(--space-4);
+    margin: 0;
+    font-size: var(--text-detail);
+    line-height: var(--line-snug);
   }
   .the-chat [data-part='annotations'] dt { color: var(--ink-soft); }
   .the-chat [data-part='annotations'] dd { margin: 0; }
-
-  /* The field at the bottom, and «Invia». */
-  .the-chat [data-part='field'] {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: end;
-    gap: var(--space-2);
-    padding-block-start: var(--space-2);
-    border-block-start: 1px solid var(--roan-line);
-  }
-  .the-chat [data-part='field'] > [data-part='note'] {
-    grid-column: 1 / -1;
-    margin: 0;
-    color: var(--ink-soft);
-    font-size: var(--text-s);
-  }
-  .the-chat [data-part='field'] > [data-part='note'][data-state='not_written'] { color: var(--fault); }
-  /* The polite region of how a message went, kept in place while it has nothing to tell, without a row. */
-  .the-chat [data-part='field'] > [data-part='note']:empty { position: absolute; }
-  .the-chat [data-part='field'] label { display: grid; }
-  .the-chat [data-part='field'] textarea {
-    field-sizing: content;
-    min-block-size: var(--tap);
-    max-block-size: 9rem;
-    padding: var(--space-2) var(--space-4);
-    border: 1px solid var(--roan-edge);
-    border-radius: 1.5rem;
-    background: var(--paper-raised);
-    color: var(--ink);
-    line-height: var(--line);
-    resize: none;
-  }
-  .the-chat [data-part='send'] {
-    display: grid;
-    place-items: center;
-    inline-size: var(--tap);
-    block-size: var(--tap);
-    padding: 0;
-    border: 0;
-    border-radius: var(--radius-round);
-    background: var(--extension-ink);
-    color: var(--extension-paper);
-    font-size: 1.25rem;
-  }
-  .the-chat [data-part='send']:disabled { opacity: 0.45; }
 }`

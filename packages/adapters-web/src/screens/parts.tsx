@@ -139,6 +139,12 @@ export const ThePoints = (props: {
   mark: ui_value.a_mark
   /** Who the place's subject is, in the kernel's words: on a bond, the contact's name, told at the top of a slot on the whole screen. */
   about?: string
+  /**
+   * Her tap on who a slot on the whole screen is about, in its bar (UX-R5):
+   * what it opens, once the slot has given the screen back (the contact's
+   * card; on the card itself, nothing more: the card is under the slot).
+   */
+  opens_the_subject?: (() => void) | undefined
   /** The course of the last activity of an action. */
   course_of: (action: string) => ui_value.a_course
   taps: (action: string) => void
@@ -176,6 +182,7 @@ export const ThePoints = (props: {
           words={app.common.the_points.the_slot}
           {...(props.about === undefined ? {} : { about: props.about })}
           face_of={face_of}
+          opens_the_subject={props.opens_the_subject}
         >
           {(_, where) => (
             <APart

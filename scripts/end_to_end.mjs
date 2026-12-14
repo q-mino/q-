@@ -21,8 +21,8 @@
 //      then Bruno's ping to Anna, the same way back.
 //   5. Messaging (its README's story 20; part M6, 27 Nov 2026): both
 //      activate it; Anna writes «Ciao Bruno» while his page is closed
-//      («in uscita»); Bruno opens it, his row of Anna reads «1 da leggere»,
-//      his conversation the message with its annotations; Anna's reads
+//      («in attesa»); Bruno opens it, his row of Anna reads «1 messaggio da
+//      leggere», his conversation the message with its details; Anna's reads
 //      «consegnato»; Bruno answers, her row and her conversation show it, his
 //      reads «consegnato»; both reload, and both chats are as they were.
 // After the first faces, both apps installed (PWA-8): the worker activated
@@ -96,10 +96,11 @@ const {
   step,
   tap,
   the_app_installed,
-  the_conversation,
+  the_details_of,
   the_field,
   the_first_face,
   the_messages,
+  the_stage_said_of,
   the_messages_in,
   until,
   until_the_line,
@@ -193,43 +194,41 @@ try {
     let opened = 0
     const chat =
       both &&
-      (await step('Anna writes to Bruno, his page closed: «in uscita»', async () => {
+      (await step('Anna writes to Bruno, his page closed: «in attesa»', async () => {
         await bruno.page('Page.navigate', { url: 'about:blank' })
         await open_the_chat(anna, 'Bruno')
         await write_in_the_chat(anna, 'Ciao Bruno')
         if (!(await until(anna, a_message_is('mine', 'Ciao Bruno', 'on_its_way'), 15_000))) {
           throw new Error(
-            `not «in uscita»: ${JSON.stringify(await the_messages(anna))}; ${await the_field(anna)}`,
+            `not «in attesa»: ${JSON.stringify(await the_messages(anna))}; ${await the_field(anna)}`,
           )
         }
       })) &&
-      (await step('Bruno opens his page: Anna’s row, «1 da leggere»', async () => {
+      (await step('Bruno opens his page: Anna’s row, «1 messaggio da leggere»', async () => {
         opened = Date.now()
         await open_the_site(bruno, site, 'I miei contatti')
-        const line = await until_the_line(bruno, 'Ciao Bruno', '1 da leggere', relay_wait_ms)
+        const line = await until_the_line(
+          bruno,
+          'Ciao Bruno',
+          '1 messaggio da leggere',
+          relay_wait_ms,
+        )
         if (line.to_read !== 'some') throw new Error(`the line: ${JSON.stringify(line)}`)
         const seconds = (Date.now() - opened) / 1000
         report.row_to_read_seconds = seconds
         return `«${line.text}» ${seconds.toFixed(1)} s after the opening`
       })) &&
-      (await step('Bruno’s conversation: «Ciao Bruno» with its annotations', async () => {
+      (await step('Bruno’s conversation: «Ciao Bruno» with its details', async () => {
         await open_the_chat(bruno, 'Anna')
         if (!(await until(bruno, a_message_is('theirs', 'Ciao Bruno', 'received'), 15_000))) {
           throw new Error(`no «Ciao Bruno»: ${JSON.stringify(await the_messages(bruno))}`)
         }
-        await evaluate(
-          bruno,
-          `${shown(`${the_conversation} [data-part="a-message"][data-whose="theirs"] button[data-part="meta"]`)}.click()`,
-        )
-        const annotations = await evaluate(
-          bruno,
-          `[...document.querySelectorAll('${the_conversation} [data-part="annotations"]:not([hidden])')].map((dl) => dl.innerText.replace(/\\s+/g, ' ').trim()).join(' | ')`,
-        )
+        const annotations = await the_details_of(bruno, 'theirs', 'Ciao Bruno')
         for (const said of [
           'Firma',
-          'valida: è di un tuo contatto',
+          'Valida: è di un tuo contatto',
           'Casella',
-          'quella del vostro legame',
+          'Quella del vostro legame',
           'Ora dichiarata',
         ]) {
           if (!annotations.includes(said))
@@ -241,10 +240,7 @@ try {
         if (!(await until(anna, a_message_is('mine', 'Ciao Bruno', 'delivered'), relay_wait_ms))) {
           throw new Error(`not «consegnato»: ${JSON.stringify(await the_messages(anna))}`)
         }
-        const stage = await evaluate(
-          anna,
-          `${shown(`${the_conversation} [data-part="a-message"][data-whose="mine"] [data-part="stage"]`)}.textContent.trim()`,
-        )
+        const stage = await evaluate(anna, the_stage_said_of('mine', 'Ciao Bruno'))
         if (stage !== 'consegnato') throw new Error(`the stage reads «${stage}»`)
         const seconds = (Date.now() - opened) / 1000
         report.delivered_seconds = seconds
@@ -255,7 +251,12 @@ try {
         await back_to_the_contacts(anna)
         const written = Date.now()
         await write_in_the_chat(bruno, 'Ciao Anna')
-        const line = await until_the_line(anna, 'Ciao Anna', '1 da leggere', relay_wait_ms)
+        const line = await until_the_line(
+          anna,
+          'Ciao Anna',
+          '1 messaggio da leggere',
+          relay_wait_ms,
+        )
         const seconds = (Date.now() - written) / 1000
         await open_the_chat(anna, 'Bruno')
         if (!(await until(anna, a_message_is('theirs', 'Ciao Anna', 'received'), 15_000))) {

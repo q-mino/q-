@@ -547,8 +547,8 @@ export const a_round = ({ site, relay, tries, chrome_path }) => {
     return `the worker ${worker.states.join(' → ')}; ${worker.requests} files, ${worker.from_the_network} from the network`
   }
 
-  // The chat (messaging's part, MSG-7, MSG-15): on a contact's screen, its
-  // slot taken to the whole screen; given back with Escape. Every query of the
+  // The chat (messaging's part, MSG-7, MSG-15; its DOM as U5 draws it): on a
+  // contact's screen, its slot taken to the whole screen; given back with Escape. Every query of the
   // chat is of the screen shown: the screens under it stay in the page,
   // hidden, with their own slots (the home's rows).
   /** The elements of `selector` on the screen shown, as an expression. */
@@ -596,16 +596,42 @@ export const a_round = ({ site, relay, tries, chrome_path }) => {
       node,
       `(() => { const c = ${shown(the_conversation)}; return c === undefined ? 'no conversation' : 'the field «' + c.querySelector('textarea')?.value + '», its note ' + c.querySelector('[data-part="note"][role="status"]')?.dataset.state + ': ' + c.innerText.replace(/\\s+/g, ' ').trim().slice(0, 300) })()`,
     )
-  /** The messages of the conversation shown: whose, its state, its text; in the order of their texts. */
-  const the_messages_in = `${all_shown(`${the_conversation} [data-part="a-message"]`)}.map((m) => ({ whose: m.dataset.whose, state: m.dataset.state, text: m.querySelector('[data-part="text"]')?.textContent ?? '' })).sort((a, b) => a.text.localeCompare(b.text))`
+  /**
+   * The messages of the conversation shown: whose, its state (for hers, where it stands:
+   * `on_its_way`, `delivered`, …; for theirs, `received`), its text; in the order of their texts.
+   * Each is a bubble of the look's (`li.bubble`, WEB-35), its stage in `data-stage` (U5).
+   */
+  const the_messages_in = `${all_shown(`${the_conversation} li.bubble`)}.map((m) => ({ whose: m.dataset.whose, state: m.dataset.stage, text: m.querySelector('[data-part="text"]')?.textContent ?? '' })).sort((a, b) => a.text.localeCompare(b.text))`
   const the_messages = (node) => quietly(node, the_messages_in)
   const a_message_is = (whose, text, state) =>
-    `${all_shown(`${the_conversation} [data-part="a-message"][data-whose="${whose}"]${state === undefined ? '' : `[data-state="${state}"]`}`)}.some((m) => m.querySelector('[data-part="text"]')?.textContent === ${JSON.stringify(text)})`
-  /** The line of the chat on her contact's row, on her contacts' screen. */
+    `${all_shown(`${the_conversation} li.bubble[data-whose="${whose}"]${state === undefined ? '' : `[data-stage="${state}"]`}`)}.some((m) => m.querySelector('[data-part="text"]')?.textContent === ${JSON.stringify(text)})`
+  /** Where a message of the conversation shown stands, as a screen reader is told: its stage in words, or the name of its glyph. */
+  const the_stage_said_of = (whose, text) =>
+    `(() => { const m = ${all_shown(`${the_conversation} li.bubble[data-whose="${whose}"]`)}.find((m) => m.querySelector('[data-part="text"]')?.textContent === ${JSON.stringify(text)}); return m === undefined ? null : (m.querySelector('[data-part="stage"]')?.textContent ?? m.querySelector('[data-part="meta"] svg[aria-label]')?.getAttribute('aria-label') ?? '').trim() })()`
+  /** The details of a message of the conversation shown, opened at a tap on its bubble: what its sheet says. */
+  const the_details_of = async (node, whose, text) => {
+    const bubble = `${all_shown(`${the_conversation} li.bubble[data-whose="${whose}"]`)}.find((m) => m.querySelector('[data-part="text"]')?.textContent === ${JSON.stringify(text)})`
+    await evaluate(node, `${bubble}.querySelector('button[data-part="opens"]').click()`)
+    const sheet = `document.querySelector('${the_conversation} dialog[data-part="details"][open]')`
+    if (!(await until(node, `${sheet} !== null`, 5_000))) {
+      throw new Error(`no details of «${text}»: ${await its_text(node)}`)
+    }
+    const said = await evaluate(
+      node,
+      `${sheet}.querySelector('[data-part="annotations"]').innerText.replace(/\\s+/g, ' ').trim()`,
+    )
+    // Escape closes what is on top: the sheet, the conversation still on the whole screen under it.
+    await give_the_chat_back(node)
+    if (!(await until(node, `${sheet} === null`, 5_000))) {
+      throw new Error(`the details of «${text}» do not close: ${await its_text(node)}`)
+    }
+    return said
+  }
+  /** The line of the chat on her contact's row, on her contacts' screen: its words, and whether something is to read. */
   const the_line = (node) =>
     quietly(
       node,
-      `(() => { const line = ${shown('.the-chat[data-where="in_its_place"]')}; return line === undefined ? null : { state: line.dataset.state, to_read: line.dataset.toRead ?? null, text: line.innerText.replace(/\\s+/g, ' ').trim() } })()`,
+      `(() => { const line = ${shown('.person-row .the-chat[data-where="on_a_row"]')}; return line === undefined ? null : { state: line.dataset.state, to_read: line.querySelector('[data-area="end"] .badge') === null ? 'none' : 'some', text: line.innerText.replace(/\\s+/g, ' ').trim() } })()`,
     )
   const until_the_line = async (node, text, to_read, ms) => {
     const end = Date.now() + ms
@@ -692,6 +718,7 @@ export const a_round = ({ site, relay, tries, chrome_path }) => {
     the_app_installed,
     the_chat_slot,
     the_conversation,
+    the_details_of,
     the_field,
     the_first_face,
     the_line,
@@ -699,6 +726,7 @@ export const a_round = ({ site, relay, tries, chrome_path }) => {
     the_messages_in,
     the_screen,
     the_site_s_release,
+    the_stage_said_of,
     the_title,
     type_into,
     until,

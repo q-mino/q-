@@ -4,9 +4,12 @@
 // its part imported from its package as the composition root imports it,
 // its leaves answered by the chats of a story. Her contacts with the line
 // of each chat (no message, hers in each stage, theirs with how many to
-// read); a contact's screen; the conversation on the whole screen, empty,
-// with its stages and annotations, not delivered and written again, a long
-// text, with no network, with a text being written.
+// read); a contact's screen; the conversation on the whole screen (U5: as a
+// messenger draws one): with its days and runs, empty, opened with messages
+// to read, her message that waits and Cumino's silence told, hers in every
+// stage, the details of a message in their sheet, one not delivered and
+// sent again from there, a long text and a text being written, up in the
+// history, with no network.
 
 import { TheScreens } from '@q-mino/adapters-web/screens'
 import * as ui_value from '@q-mino/domains/ui/_value.ts'
@@ -231,7 +234,48 @@ export const the_conversation_empty = {
     }),
 }
 
-/** Hers not delivered, each in its words, with «Invia di nuovo». */
+/** She taps a bubble of the conversation shown, by its text: its details rise in their sheet. */
+const opens_the_details_of = async (hand: TheStorysHand, text: string): Promise<void> => {
+  const bubble = [...hand.shown().querySelectorAll<HTMLElement>('li.bubble')].find(
+    (li) => li.querySelector('[data-part="text"]')?.textContent === text,
+  )
+  if (bubble === undefined) throw new Error(`no message «${text}»`)
+  bubble.querySelector<HTMLButtonElement>('button[data-part="opens"]')?.click()
+  await hand.until(() => hand.shown().querySelector('dialog.sheet[open]') !== null)
+}
+
+/** Opened from a row that told two to read: the line where they begin, the conversation at its newest. */
+export const messages_to_read = {
+  render: () =>
+    the_chat({
+      contacts: [bruno],
+      chats: [bruno_s_chat],
+      plays: async (hand) => {
+        await hand.until(() => hand.shown().querySelector('.person-row .badge') !== null)
+        await opens_the_conversation_of(hand, 'Bruno')
+      },
+    }),
+}
+
+/** Her first message to Carla has waited a minute: Cumino's silence, told where it happens, calm. */
+export const her_message_waits = {
+  render: () =>
+    the_chat({
+      contacts: [carla],
+      chats: [
+        {
+          bond: 'L_c',
+          messages: [mine('W1', 1, 'Ciao Carla, ci sei?', minutes_after_ten(-5))],
+          read_up_to: 0,
+        },
+      ],
+      plays: async (hand) => {
+        await opens_the_conversation_of(hand, 'Carla')
+      },
+    }),
+}
+
+/** Hers in every stage: what went wrong in the fault's colour and in words, what she did herself quiet. */
 const not_delivered: AChatOfAStory = {
   bond: 'L_b',
   messages: [
@@ -249,6 +293,10 @@ const not_delivered: AChatOfAStory = {
       stage: 'called_off',
       at: minutes_after_ten(-39),
     }),
+    mine('N6', 6, 'Ora ci sono', minutes_after_ten(-30), {
+      stage: 'delivered',
+      at: minutes_after_ten(-29),
+    }),
   ],
   read_up_to: 0,
 }
@@ -264,7 +312,20 @@ export const messages_not_delivered = {
     }),
 }
 
-/** «Invia di nuovo» on the one held: the same text, a message of its own, on its way at the bottom. */
+/** The details of the one that did not leave: why, and «Invia di nuovo». */
+export const the_details_of_a_message_not_delivered = {
+  render: () =>
+    the_chat({
+      contacts: [bruno],
+      chats: [not_delivered],
+      plays: async (hand) => {
+        await opens_the_conversation_of(hand, 'Bruno')
+        await opens_the_details_of(hand, 'Domani alle 9')
+      },
+    }),
+}
+
+/** «Invia di nuovo» on the one held, from its details: the same text, a message of its own, on its way at the bottom. */
 export const written_again = {
   render: () =>
     the_chat({
@@ -272,36 +333,25 @@ export const written_again = {
       chats: [not_delivered],
       plays: async (hand) => {
         await opens_the_conversation_of(hand, 'Bruno')
-        const held = hand
+        await opens_the_details_of(hand, 'Domani alle 9')
+        hand
           .shown()
-          .querySelector<HTMLElement>(
-            '[data-part="a-message"][data-state="held"] [data-part="send-again"]',
-          )
-        held?.click()
-        await hand.until(
-          () => hand.shown().querySelectorAll('[data-part="a-message"]').length === 6,
-        )
+          .querySelector<HTMLButtonElement>('dialog.sheet [data-part="send-again"]')
+          ?.click()
+        await hand.until(() => hand.shown().querySelectorAll('li.bubble').length === 7)
       },
     }),
 }
 
-/** The annotations of his last message and of hers, opened at a tap. */
-export const the_annotations = {
+/** The details of his message, in their sheet: what her phone can tell of it. */
+export const the_details_of_a_message = {
   render: () =>
     the_chat({
       contacts: [bruno],
       chats: [bruno_s_chat],
       plays: async (hand) => {
         await opens_the_conversation_of(hand, 'Bruno')
-        const metas = [
-          ...hand
-            .shown()
-            .querySelectorAll<HTMLButtonElement>('[data-part="a-message"] [data-part="meta"]'),
-        ]
-        metas.at(-2)?.click()
-        await hand.until(
-          () => hand.shown().querySelector('[data-part="annotations"]:not([hidden])') !== null,
-        )
+        await opens_the_details_of(hand, 'Arrivo, cinque minuti')
       },
     }),
 }
@@ -344,7 +394,45 @@ export const a_long_text = {
     }),
 }
 
-/** With no network: hers on its way «partirà appena possibile», the note above the field. */
+/** A long chat, and she is up in its history: the gesture back to the newest. */
+export const up_in_the_history = {
+  render: () =>
+    the_chat({
+      contacts: [bruno],
+      chats: [
+        {
+          bond: 'L_b',
+          messages: Array.from({ length: 40 }, (_, at) =>
+            at % 3 === 0
+              ? mine(
+                  `H${String(at)}`,
+                  at + 1,
+                  `Messaggio ${String(at + 1)}`,
+                  minutes_after_ten(at - 90),
+                  { stage: 'delivered', at: minutes_after_ten(at - 89) },
+                )
+              : theirs(
+                  `H${String(at)}`,
+                  at + 1,
+                  `Messaggio ${String(at + 1)}`,
+                  minutes_after_ten(at - 90),
+                ),
+          ),
+          read_up_to: 40,
+        },
+      ],
+      plays: async (hand) => {
+        await opens_the_conversation_of(hand, 'Bruno')
+        const messages = hand.shown().querySelector<HTMLElement>('[data-part="messages"]')
+        if (messages === null) throw new Error('no messages')
+        messages.scrollTop = -480
+        messages.dispatchEvent(new Event('scroll'))
+        await hand.until(() => hand.shown().querySelector('[data-part="to-the-newest"]') !== null)
+      },
+    }),
+}
+
+/** With no network: hers waits with its clock, and the conversation says why, once. */
 export const with_no_network = {
   render: () =>
     the_chat({

@@ -18,7 +18,7 @@
 //      folder, anonymous (not her name, not a run of eight words of hers);
 //      a question off topic: the reply says it answers only on Cumino.
 //   4. The laptop off (story 28): the container stopped, she writes, her
-//      message «in uscita»; started again: her message «consegnato», the
+//      message «in attesa»; started again: her message «consegnato», the
 //      reply (the times from the start).
 //   5. A start again answers nothing twice (story 21): the container
 //      restarted, no turn in its journal since, no message more in her chat
@@ -296,7 +296,7 @@ try {
   // Story 28: the laptop off, then on.
   const off =
     answered &&
-    (await step('The assistant stopped: her message «in uscita»', async () => {
+    (await step('The assistant stopped: her message «in attesa»', async () => {
       docker('stop', container)
       await write_in_the_chat(ottavia, 'Cumino funziona anche quando il telefono è senza rete?')
       if (
@@ -310,7 +310,7 @@ try {
           15_000,
         ))
       ) {
-        throw new Error(`not «in uscita»: ${JSON.stringify(await the_messages(ottavia))}`)
+        throw new Error(`not «in attesa»: ${JSON.stringify(await the_messages(ottavia))}`)
       }
       await sleep(20_000)
       const still = await evaluate(
@@ -323,9 +323,9 @@ try {
       )
       if (!still)
         throw new Error(
-          `not «in uscita» 20 s later: ${JSON.stringify(await the_messages(ottavia))}`,
+          `not «in attesa» 20 s later: ${JSON.stringify(await the_messages(ottavia))}`,
         )
-      return '«in uscita» 20 s after, the container stopped'
+      return '«in attesa» 20 s after, the container stopped'
     }))
   if (off) {
     await step('Started again: «consegnato», then the reply', async () => {

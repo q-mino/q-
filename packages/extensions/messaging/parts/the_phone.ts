@@ -1,7 +1,7 @@
 // What the chat reads of the phone it runs on (part M5): the zone its
 // times are told in, the time now (today, yesterday), and whether the
-// phone says it has no network, so that a message on its way reads «partirà
-// appena possibile». The part runs in the app's page (integrated, EXT-13),
+// phone says it has no network, so that a conversation tells why a message
+// waits; and, since U5, the clipboard, for «Copia il testo». The part runs in the app's page (integrated, EXT-13),
 // so the browser's own by default; a story or a test gives its own, so that
 // what it draws does not hang on the machine's zone and clock.
 // [Q, C, 27 Nov 2026] Rejected: the network and the zone given by the
@@ -19,6 +19,8 @@ export interface ThePhoneOfTheChat {
   readonly offline: () => boolean
   /** Told when the network changes; it returns its end. */
   readonly when_the_network_changes: (listener: () => void) => () => void
+  /** A text put where she can paste it from (the clipboard), at her tap; whether it was. */
+  readonly copies: (text: string) => Promise<boolean>
 }
 
 /** The browser's phone: its zone, its clock, its network events. */
@@ -34,6 +36,11 @@ export const the_browser_s_phone: ThePhoneOfTheChat = {
       window.removeEventListener('offline', listener)
     }
   },
+  copies: (text) =>
+    navigator.clipboard.writeText(text).then(
+      () => true,
+      () => false,
+    ),
 }
 
 /** The day of an instant in a zone, as `YYYY-MM-DD`, to tell today and yesterday apart. */

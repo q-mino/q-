@@ -151,6 +151,59 @@ export const in_its_order = (messages: ReadonlyMap<string, a_message>): readonly
 export const it_may_be_sent_again = (stage: a_stage): boolean =>
   stage.stage !== 'on_its_way' && stage.stage !== 'delivered'
 
+/** A stage that tells what went wrong (MSG-13, part M7): no receipt, not deliverable, held; drawn as a fault. What she did herself (called off, put aside) is not. */
+export const it_went_wrong = (stage: a_stage): boolean =>
+  stage.stage === 'no_receipt' || stage.stage === 'could_not_be_delivered' || stage.stage === 'held'
+
+/**
+ * Whether a stage is drawn in words in its bubble (UX-R6, WEB-35): where it
+ * tells her something. Delivered never (two checks say it); on its way on
+ * the last of hers only (the one she is waiting on); any other always, since
+ * it is not on its usual way. Its glyph is named for a screen reader anyway.
+ */
+export const it_is_told_in_words = (stage: a_stage, the_last_of_hers: boolean): boolean => {
+  switch (stage.stage) {
+    case 'delivered':
+      return false
+    case 'on_its_way':
+      return the_last_of_hers
+    case 'no_receipt':
+    case 'could_not_be_delivered':
+    case 'called_off':
+    case 'held':
+    case 'put_aside':
+      return true
+  }
+}
+
+/** For how long her message waits before the conversation tells why it may (UX-R7), in milliseconds: a minute. */
+export const how_long_before_silence_is_told = 60_000
+
+/**
+ * What the conversation tells of her messages that wait, where it happens
+ * (UX-R7): nothing while none waits, or the oldest has waited less than a
+ * minute; with no network, that; else Cumino's silence, whole where none of
+ * hers was ever delivered in this chat (the contact may not have messaging
+ * on), brief where one was.
+ */
+export type what_is_told_of_the_wait = 'nothing' | 'no_network' | 'silence' | 'waiting'
+
+export const what_is_told_of_the_wait = (
+  messages: readonly a_message[],
+  phone: { readonly now: Date; readonly offline: boolean },
+): what_is_told_of_the_wait => {
+  const hers = messages.flatMap((one) =>
+    one.whose.whose === 'mine' ? [{ ...one.whose, at: one.at }] : [],
+  )
+  const waiting = hers.filter((one) => one.stage.stage === 'on_its_way')
+  const [oldest] = waiting
+  if (oldest === undefined) return 'nothing'
+  if (phone.offline) return 'no_network'
+  if (phone.now.getTime() - Date.parse(oldest.at) < how_long_before_silence_is_told)
+    return 'nothing'
+  return hers.some((one) => one.stage.stage === 'delivered') ? 'waiting' : 'silence'
+}
+
 /**
  * A read followed through the door while the part is shown (EXT-16, K-4):
  * each thing told handed to `hears`, in order, until the part stops it,

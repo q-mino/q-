@@ -327,6 +327,8 @@ const TheContact = (props: {
           <ThePoints
             mark={mark}
             about={it.card.name}
+            // Her card is this screen, under the slot: her tap on her name gives the screen back, and it is there.
+            opens_the_subject={() => undefined}
             course_of={(action) =>
               the_course_for(it, {
                 for: 'an_action',
