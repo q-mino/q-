@@ -124,13 +124,20 @@ export interface TheRoutingsReads {
   ) => Promise<zz.Answer<readonly string[]>>
 }
 
+/** A letter of a face opened at a mailbox of mine (PST-4, BND-5): its identity, the key that signed it, the mailbox it came to. */
+export interface ALetterOfAFace extends AFaceAtMyMailbox {
+  readonly letter: string
+}
+
 /**
  * The entry's wiring (GR-6): the clock; the post's machine of the face of
  * mine at a mailbox, none where no face of mine is; the kernel's four
  * persona trees, by path; an extension's leaves mounted on a persona, none
  * where it has no surface; the routing's reads; the post's `take_a_response`
  * and its mailbox port; the bond a response goes on; the machine of a face
- * of mine, to sign and seal a response; the kernel's trace (EXT-6).
+ * of mine, to sign and seal a response; the kernel's trace (EXT-6); what a
+ * letter of a face tells the address book once it is taken or served, the
+ * confirmation of the bond it came on (BND-5).
  */
 export interface TheKernelsEntryWiring {
   readonly clock: zz.Clock
@@ -150,6 +157,7 @@ export interface TheKernelsEntryWiring {
   readonly the_bond_to_answer_on: (caller: AFaceAtMyMailbox) => Promise<ABondToAnswerOn>
   readonly machine_of: (face_id: string) => Machine
   readonly trace: TheKernelsTrace
+  readonly a_letter_of_theirs_came: (came: ALetterOfAFace) => Promise<void>
 }
 
 /** An envelope collected at a mailbox of mine, as the collector gives it: the mailbox's D and the envelope's text. */
@@ -229,7 +237,11 @@ const the_personas_caller = (
  *    deposited once under the operation of PST-11; not sealed or refused,
  *    traced (`a_response_not_deposited`): the asker's sending again asks
  *    again (PST-6); the relay out of reach, thrown (`TheRelayIsOutOfReach`,
- *    MSG-14): the collector hands the request again at its next pass.
+ *    MSG-14): the collector hands the request again at its next pass;
+ * 5. a letter of a face, a response taken or a request served (answered,
+ *    silenced or not), told to the address book (BND-5): the bond it came
+ *    on confirmed, while its confirmation is awaited. After the letter, so
+ *    that an introduction confirms its bond itself (BND-10).
  * A fault of a port, the kernel's trees included, throws.
  */
 export const the_kernels_entry = (
@@ -458,10 +470,17 @@ export const the_kernels_entry = (
     const { letter, caller, machine } = opened
     if (letter.is === 'a_response') {
       await a_response_came(letter, caller)
-      return
+    } else {
+      const asked: ARequest = { request: letter, caller, came_to: collected.came_to, machine }
+      const answer = await a_request_came(asked)
+      if (answer !== undefined) await answered_on_the_bond(asked, answer)
     }
-    const asked: ARequest = { request: letter, caller, came_to: collected.came_to, machine }
-    const answer = await a_request_came(asked)
-    if (answer !== undefined) await answered_on_the_bond(asked, answer)
+    // 5. BND-5: a letter of theirs on the bond, taken or served, whatever it says, tells they have me.
+    if (caller.is === 'a_face')
+      await wiring.a_letter_of_theirs_came({
+        letter: letter.identity,
+        face: caller.key,
+        mailbox: collected.came_to,
+      })
   }
 }

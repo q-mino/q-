@@ -24,7 +24,7 @@ import {
   writes,
   type AnnasGreetings,
 } from '../node/annas_phone.ts'
-import { a_node, shown, until, type NodeUnderTest } from '../node/harness.ts'
+import { a_node, carried, shown, until, type NodeUnderTest } from '../node/harness.ts'
 
 // The kernel's entry's stories (`packages/adapters-common/src/entry/README.md`,
 // § Stories to prove; PER-25, EXT-6, F6, F7, F8, PST-4, PST-6, PST-7,
@@ -896,5 +896,69 @@ describe('the kernel’s entry (PER-25, EXT-6, F7, F8)', () => {
       anna.facts_of_greetings().filter((fact) => fact === 'a_bond_has_been_greeted_back'),
     ).toHaveLength(1)
     expect(anna.traced).toHaveLength(1)
+  })
+  test('a letter of theirs confirms the bond it came on, once', async () => {
+    const { story, anna, bruno, carla, D_mc } = await annas_phone()
+    // Anna opened Carla's link: L_c awaits its confirmation, Carla introduces herself to no one (BND-10).
+    expect((await anna.a_bond('L_c'))?.confirmation).toEqual({ state: 'awaited' })
+    const the_letters_noted = async () =>
+      (await facts_of(anna, 'bonds/address_book/fact/a_letter_of_theirs')).map((fact) => fact.path)
+    // Bruno's letter, signed K_b, at D_mc: not the face of the bond there, nothing noted.
+    await asks(bruno, anna, {
+      id: 'B1',
+      at: D_mc,
+      invokes: the_extensions_in_common,
+      input: { offered: [greetings_at_1] },
+    })
+    expect((await anna.a_bond('L_c'))?.confirmation).toEqual({ state: 'awaited' })
+    expect(await the_letters_noted()).toEqual([])
+    // Carla's letter at D_mc, signed K_c: whatever it asks, it says she has Anna (BND-5).
+    const served_at = story.clock.now()
+    await asks(carla, anna, {
+      id: 'C1',
+      at: D_mc,
+      invokes: the_extensions_in_common,
+      input: { offered: [] },
+    })
+    expect((await anna.a_bond('L_c'))?.confirmation).toEqual({ state: 'received', at: served_at })
+    expect(await facts_of(anna, 'bonds/address_book/fact/a_letter_of_theirs')).toEqual([
+      {
+        path: 'bonds/address_book/fact/a_letter_of_theirs_has_come',
+        payload: {
+          confirmed_bond: { id: 'L_c', confirmation: { state: 'received', at: served_at } },
+        },
+      },
+    ])
+    // Her next letter: nothing more is recorded, the first confirmation stands.
+    await asks(carla, anna, {
+      id: 'C2',
+      at: D_mc,
+      invokes: the_extensions_in_common,
+      input: { offered: [] },
+    })
+    expect(await the_letters_noted()).toEqual([
+      'bonds/address_book/fact/a_letter_of_theirs_has_come',
+    ])
+  })
+
+  test('a response of theirs confirms the bond, and their introduction after it still meets in person', async () => {
+    // Anna opened Bruno's ticket; his introduction is not carried yet: L_b awaits its confirmation.
+    const { anna, bruno } = await annas_phone({ brunos_introduction: 'not_yet' })
+    expect((await anna.a_bond('L_b'))?.confirmation).toEqual({ state: 'awaited' })
+    // Anna greets Bruno; his response comes at her mailbox of L_b, signed by his face.
+    const greeting = await greets(anna, 'L_b')
+    await bruno.serves()
+    await anna.collects()
+    await until(() => anna.is_closed(greeting), 'the greeting answered')
+    expect((await anna.a_bond('L_b'))?.confirmation).toMatchObject({ state: 'received' })
+    expect(
+      (await facts_of(anna, 'bonds/address_book/fact/a_letter_of_theirs')).map((fact) => fact.path),
+    ).toEqual(['bonds/address_book/fact/a_letter_of_theirs_has_come'])
+    // His introduction comes after it: in person all the same, the crossing measured as ever (BND-10).
+    await carried(bruno, anna)
+    expect(await anna.a_bond('L_b')).toMatchObject({
+      handshake: { way: 'in_person' },
+      confirmation: { state: 'received' },
+    })
   })
 })

@@ -31,6 +31,7 @@ import {
   the_calling_off,
   the_collector,
   the_delivery_of_an_activity,
+  the_confirmation_by_a_letter,
   the_delivery_of_my_introduction,
   the_delivery_of_the_extensions_in_common,
   the_extensions_follow_the_office,
@@ -854,6 +855,14 @@ const a_phone_wired =
         the_bond_to_answer_on,
         machine_of,
         trace,
+        a_letter_of_theirs_came: the_confirmation_by_a_letter({
+          clock,
+          address_book: {
+            the_bond_at_my_mailbox: address_book.the_bond_at_my_mailbox,
+            a_bond: address_book.a_bond,
+            note_a_letter_of_theirs: address_book.note_a_letter_of_theirs,
+          },
+        }),
       })
       return {
         office,

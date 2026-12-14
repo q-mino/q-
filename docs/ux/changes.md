@@ -34,6 +34,7 @@ Seen by U5, reproduced by U6 on the published site with the real round plus one 
 - **It is the state, not the words.** BND-5 says the confirmation is "awaited until a letter of theirs comes on the bond, then received". Only the arrival of their **introduction** confirms (`accept_their_introduction` in `bonds/address_book`). Who opens a link sends his introduction and gets none back (BND-10: "the issuer introducing itself back" rejected, "the confirmation comes with their next letter, step 13"); and **the confirmation at a later letter was never built**: it is still listed as open in `packages/domains/src/bonds/README.md` § Open ("The confirmation at a later letter (BND-5): the entry of a letter, step 13"). So for whoever opened a link the line stays forever, and so does the home's «In attesa che ti aggiunga» with Messaggi off.
 - **The fix** (a step of its own, not small): a command of `bonds/address_book` taken at every letter of theirs on the bond (a request or a response that `known` takes, the entry of `the_kernels_entry.ts` after the routing), confirming an awaited bond with the time of my clock (a branch "nothing to do" when received already, DOM-6); its fact, the database's step, the wiring, the domains' minor version, the stories. Bonds made before the fix confirm at their next letter: **no data to clear**.
 - **Meanwhile** A and Daniel will see it on the phone of whoever opened the link.
+- **Fixed after the verification** (14 Dec 2026, `fix/bnd5-confirmed-by-a-letter`): the kernel's entry notes every letter of theirs on a bond awaiting its confirmation (`note_a_letter_of_theirs`, BND-5); the answer to the opener's introduction is the first, so the line goes as soon as the holder's node answers. No data to clear.
 
 ## 2. What changed, by area
 
@@ -208,7 +209,7 @@ All provisional, taken by C so that the night could go on. The whole lists are i
 
 ## 6. Open
 
-1. **The confirmation at a later letter** (BND-5, § 1): the defect A and Daniel will meet first.
+1. ~~**The confirmation at a later letter** (BND-5, § 1): the defect A and Daniel will meet first.~~ Fixed on 14 Dec 2026 (§ 1).
 2. **A fact of the post office for a request served** (high impact 8), then the row's hour can go; and with it, perhaps, a stage "sent".
 3. **On a real phone, not provable here**: the composer over the keyboard, Android's back on a sheet and on a chat, TalkBack on a bubble and on the send, the focus ring after a tap, Android's own text scaling (the reset's `text-size-adjust: 100%` may hold it back), the installed icon and the themed one, iOS (`interactive-widget` does not exist there).
 4. A switch that waits is not drawn waiting; her own face after the first screen; the passage between screens; ping pong's moment.

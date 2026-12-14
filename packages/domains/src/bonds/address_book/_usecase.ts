@@ -98,6 +98,13 @@ export const open_their_ticket = usecase.open_their_ticket
 export const accept_their_introduction = usecase.accept_their_introduction
 
 /**
+ * The kernel's entry notes a letter of theirs on a bond still awaiting its confirmation (BND-5).
+ *
+ * @see {@link usecase.note_a_letter_of_theirs}
+ */
+export const note_a_letter_of_theirs = usecase.note_a_letter_of_theirs
+
+/**
  * A ticket of the user's, to show.
  *
  * @see {@link usecase.my_ticket}

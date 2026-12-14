@@ -88,6 +88,9 @@ export const registry = {
   'bonds/address_book/fact/their_introduction_has_come': fact.their_introduction_has_come,
   'bonds/address_book/fact/their_introduction_has_come_again':
     fact.their_introduction_has_come_again,
+  'bonds/address_book/fact/a_letter_of_theirs_has_come': fact.a_letter_of_theirs_has_come,
+  'bonds/address_book/fact/a_letter_of_theirs_has_come_again':
+    fact.a_letter_of_theirs_has_come_again,
   'bonds/address_book/predicate/a_face_has_this_id': predicate.a_face_has_this_id,
   'bonds/address_book/predicate/the_face_is_made': predicate.the_face_is_made,
   'bonds/address_book/predicate/a_bond_has_this_id': predicate.a_bond_has_this_id,
@@ -104,6 +107,8 @@ export const registry = {
   'bonds/address_book/predicate/my_introduction_is_sent': predicate.my_introduction_is_sent,
   'bonds/address_book/predicate/the_confirmation_is_received':
     predicate.the_confirmation_is_received,
+  'bonds/address_book/predicate/their_introduction_is_received':
+    predicate.their_introduction_is_received,
   'bonds/address_book/predicate/i_opened_their_ticket_within_the_window_of_a_crossing_of':
     predicate.i_opened_their_ticket_within_the_window_of_a_crossing_of,
   'bonds/address_book/predicate/their_introduction_is_declared_within_the_window_of_a_crossing_of':
@@ -161,6 +166,10 @@ export const registry = {
   'bonds/address_book/command/accept_their_introduction': command.accept_their_introduction,
   'bonds/address_book/command/accept_their_introduction_input':
     command.accept_their_introduction_input,
+  'bonds/address_book/command/they_have_me_already': command.they_have_me_already,
+  'bonds/address_book/command/no_letter_of_theirs_came_yet': command.no_letter_of_theirs_came_yet,
+  'bonds/address_book/command/note_a_letter_of_theirs': command.note_a_letter_of_theirs,
+  'bonds/address_book/command/note_a_letter_of_theirs_input': command.note_a_letter_of_theirs_input,
   'bonds/address_book/query/the_bond_is_kept_under_this_id': query.the_bond_is_kept_under_this_id,
   'bonds/address_book/query/the_bond_is_kept_at_my_mailbox': query.the_bond_is_kept_at_my_mailbox,
   'bonds/address_book/query/my_faces': query.my_faces,
@@ -196,6 +205,7 @@ export const registry = {
   'bonds/address_book/usecase/let_a_ticket_expire': usecase.let_a_ticket_expire,
   'bonds/address_book/usecase/open_their_ticket': usecase.open_their_ticket,
   'bonds/address_book/usecase/accept_their_introduction': usecase.accept_their_introduction,
+  'bonds/address_book/usecase/note_a_letter_of_theirs': usecase.note_a_letter_of_theirs,
   'bonds/address_book/usecase/my_ticket': usecase.my_ticket,
   'bonds/address_book/usecase/the_ticket_at_my_mailbox': usecase.the_ticket_at_my_mailbox,
   'bonds/address_book/usecase/the_mailboxes_i_collect': usecase.the_mailboxes_i_collect,

@@ -315,7 +315,7 @@ export const stories_of_the_stack = (
         met_the_faults(story, plan, { since: 0, deposits_of: ['Anna', 'Bruno'] })
       })
 
-      test('Carla opens Anna’s link: bonded at a distance, Anna confirmed', async () => {
+      test('Carla opens Anna’s link: bonded at a distance, each confirmed', async () => {
         const story = await the_story()
         const the = await the_cast(story, ['Anna', 'Carla'])
         const anna: ASide = { phone: the('Anna'), face: 'F_a', bond: 'L_c', name: 'Carla' }
@@ -333,14 +333,21 @@ export const stories_of_the_stack = (
           handshake: { way: 'at_a_distance' },
           confirmation: { state: 'received' },
         })
-        // Carla's, at a distance, its confirmation awaited: Anna's answer is not written as one (open point).
+        // Carla's, at a distance, confirmed by Anna's answer to her introduction, a letter of
+        // Anna's on the bond (BND-5): noted once, whatever the doubled envelopes.
         expect(carlas_card).toMatchObject({
           name: 'Anna',
           their_face: { key: annas_face?.public_key, introduced_as: 'Anna' },
           their_mailbox: her_card?.my_mailbox,
           handshake: { way: 'at_a_distance' },
-          confirmation: { state: 'awaited' },
+          confirmation: { state: 'received' },
         })
+        expect(
+          (await carla.phone.facts_of('bonds/address_book/fact/a_letter_of_theirs')).map(
+            (fact) => fact.path,
+          ),
+        ).toEqual(['bonds/address_book/fact/a_letter_of_theirs_has_come'])
+        expect(await anna.phone.facts_of('bonds/address_book/fact/a_letter_of_theirs')).toEqual([])
         expect(await carla.phone.the_answer_to(the_introduction_of(carla))).toMatchObject({
           status: 'answered',
           event: { event: 'you_are_bonded', payload: {} },
