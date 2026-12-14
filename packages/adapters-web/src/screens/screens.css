@@ -1,0 +1,318 @@
+/*
+ * The screens' look (WEB-29): the frame of the way (the strip over the
+ * screen shown, held at the top), the fault at the start, and what the
+ * screens hold that only they hold (the points of a mark, a form's
+ * gestures); everything else is the components' (WEB-27). By static classes
+ * and parts, never a class or a style chosen in code. [Q, C, 24 Nov 2026]
+ */
+@layer screens {
+  .screens {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    /* The page's height; a frame's in the gallery. */
+    min-block-size: var(--screen-height);
+  }
+
+  .screens > [data-part='strip'] {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 2;
+  }
+
+  /* The screen shown fills what the strip leaves. */
+  .screens > div:not([data-part]) {
+    display: grid;
+  }
+
+  .screens .screen {
+    --screen-height: auto;
+  }
+
+  /*
+   * While the strip tells of the network the bar is still held (UX-R22): under the strip, which
+   * says its own height (one line, cut: its words are short, UX-R23).
+   */
+  .screens {
+    --strip: 0rem;
+  }
+
+  .screens:has(> [data-part='strip']) {
+    --strip: 2.25rem;
+  }
+
+  .screens > [data-part='strip'] {
+    block-size: var(--strip);
+    overflow: hidden;
+  }
+
+  .screens > [data-part='strip'] > .strip {
+    block-size: 100%;
+    white-space: nowrap;
+  }
+
+  .screens:has(> [data-part='strip']) .screen > .bar {
+    inset-block-start: var(--strip);
+  }
+
+  /* A screen shown appears (WEB-34): a short passage, none with `prefers-reduced-motion`. */
+  .screens > div:not([data-part], [hidden]) > .screen {
+    animation: appear var(--duration-medium) var(--ease-out);
+  }
+
+  .screens > [data-part='opening'],
+  .screens > [data-part='went-wrong'] {
+    padding: var(--space-4);
+  }
+
+  /* The fault at the start: sober, its reason folded under «Perché». */
+  .it-does-not-start {
+    display: grid;
+    align-content: start;
+    gap: var(--space-4);
+    inline-size: 100%;
+    max-inline-size: var(--measure);
+    margin-inline: auto;
+    padding: var(--space-6) var(--space-4);
+  }
+
+  .it-does-not-start > h1 {
+    font-size: var(--text-display);
+  }
+
+  /* A form of a screen: its fields, then its gestures in a row. */
+  .screen form {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .screen form > [data-part='gestures'],
+  .screen [data-part='gestures'] {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  /* A held letter: its words, then her gestures and her reason under them, the row's full width. */
+  .screen .row:has(> [data-part='trail'] form) {
+    grid-template-areas:
+      'lead main'
+      'lead trail';
+    grid-template-columns: auto minmax(0, 1fr);
+    row-gap: var(--space-2);
+    padding-block: var(--space-3);
+  }
+
+  .screen .row:has(> [data-part='trail'] form) > [data-part='lead'] {
+    align-self: start;
+  }
+
+  .screen .row:has(> [data-part='trail'] form) > [data-part='trail'] {
+    display: grid;
+    gap: var(--space-2);
+    justify-items: start;
+  }
+
+  /* An action of an extension and how it ended, beside it. */
+  .screen [data-part='action'] {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-2);
+  }
+
+  /*
+   * The introduction (UI-6): its card in the middle of the body, its glyph
+   * large in the cumin over its title; under it, where she is among the
+   * cards, a dot each, the one shown long.
+   */
+  .screen > [data-part='body'] > [data-part='card'] {
+    display: grid;
+    align-content: center;
+    gap: var(--space-4);
+    min-block-size: 100%;
+  }
+
+  [data-part='card'] > .card > [data-part='glyph'] {
+    order: -1;
+    color: var(--cumin-ink);
+    font-size: calc(var(--text-display) * 2);
+    line-height: 1;
+  }
+
+  [data-part='card'] > .card > p {
+    max-inline-size: var(--measure);
+  }
+
+  [data-part='card'] > [data-part='cards'] {
+    display: flex;
+    justify-content: center;
+    gap: var(--space-2);
+    padding: 0;
+    list-style: none;
+  }
+
+  [data-part='cards'] > li {
+    inline-size: var(--space-2);
+    block-size: var(--space-2);
+    border-radius: var(--radius-round);
+    background: var(--ink-soft);
+    transition: inline-size var(--duration-short);
+  }
+
+  [data-part='cards'] > li[aria-current='step'] {
+    inline-size: var(--space-5);
+    background: var(--cumin);
+  }
+
+  /*
+   * The home (UX-R1): what it holds, one under the other, to the screen's edges; a proposal
+   * (UX-R9) in the page's column, over the list.
+   */
+  .screen [data-part='the-home'] {
+    display: grid;
+    align-content: start;
+    min-block-size: 100%;
+  }
+
+  .screen[data-state='none_yet'] [data-part='the-home'] {
+    align-content: center;
+  }
+
+  .screen [data-part='a-proposal'] {
+    padding-block-end: var(--space-3);
+  }
+
+  /* The first run (UX-R10): the name of the app and what it is, then her name, in the middle. */
+  .screen > [data-part='the-welcome'] {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-2);
+    padding: var(--space-6) var(--gutter) 0;
+    color: var(--ink-soft);
+    text-align: center;
+  }
+
+  .screen form[data-part='her-name'] {
+    align-content: center;
+    gap: var(--space-4);
+    min-block-size: 100%;
+  }
+
+  .screen form[data-part='her-name'] > h1 {
+    font-size: var(--text-display);
+    font-weight: var(--weight-display);
+    line-height: var(--line-tight);
+  }
+
+  .screen form[data-part='her-name'] > h1:focus {
+    outline: none;
+  }
+
+  .screen [data-part='what-a-face-is'] {
+    color: var(--ink-soft);
+  }
+
+  .screen [data-part='her-face'],
+  .screen [data-part='who'] {
+    display: grid;
+    justify-items: center;
+  }
+
+  /* A contact as a profile (UX-R13): her face and her name in the middle, what is told of her under them. */
+  .screen [data-part='the-profile'] {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-2);
+    padding-block: var(--space-3);
+    text-align: center;
+  }
+
+  .screen [data-part='the-profile'] > form {
+    justify-self: stretch;
+    text-align: start;
+  }
+
+  .screen [data-part='the-name'] {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    /* The pencil's width on the other side, so that the name stands in the middle. */
+    padding-inline-start: var(--tap);
+  }
+
+  .screen [data-part='the-name'] > h2 {
+    font-size: var(--text-title);
+    overflow-wrap: anywhere;
+  }
+
+  .screen [data-part='introduced-as'],
+  .screen [data-part='the-confirmation'],
+  .screen [data-part='what-it-is-for'] {
+    color: var(--ink-soft);
+    font-size: var(--text-detail);
+  }
+
+  .screen [data-part='the-extensions'],
+  .screen [data-part='the-extension'],
+  .screen [data-part='the-server'] {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  /* A link alone on its line takes a finger (UX-R30; U6): the public configuration, the Nostr relays. */
+  .screen [data-part='the-server'] p > a:only-child {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--tap);
+  }
+
+  /* What deletes: last, apart from everything else (UX-R14). */
+  .screen [data-part='removing'] {
+    display: grid;
+    justify-items: start;
+    margin-block-start: var(--space-5);
+  }
+
+  /* What an extension will be able to do, in its notice: a plain list. */
+  [data-part='what-it-asks'],
+  [data-part='the-flaws'],
+  [data-part='the_flaws_of_the_nostr_relays'] {
+    display: grid;
+    gap: var(--space-2);
+    margin: 0;
+    padding-inline-start: var(--space-4);
+  }
+
+  /* The settings: a sample of the text, in the size chosen. */
+  .screen [data-part='the-size-of-the-text'] {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .screen [data-part='a-sample'] {
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-m);
+    background: var(--paper-sunken);
+  }
+
+  /* The information: the signature at the top, the mark of a test release beside it. */
+  .screen [data-part='the-signature'] {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-2);
+    padding-block: var(--space-4);
+  }
+
+  .screen [data-part='channel'] {
+    padding: var(--space-1) var(--space-3);
+    border: 1px dashed var(--cumin-ink);
+    border-radius: var(--radius-round);
+    color: var(--cumin-ink);
+    font-size: var(--text-caption);
+  }
+
+  .screen [data-part='the-version'],
+  .screen [data-part='the-code'],
+  .screen [data-part='the-relay'] {
+    overflow-wrap: anywhere;
+  }
+}

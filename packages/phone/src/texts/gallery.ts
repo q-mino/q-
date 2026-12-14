@@ -1,0 +1,237 @@
+import { texts } from './it.ts'
+
+// The gallery's words (WEB-28): its own, and the words its stories show,
+// the app's own where the app has them (provisional, C's, 24 Nov 2026).
+const common = texts.screens.common
+const the_slot = common.the_points.the_slot
+const a_contact = texts.screens.a_contact
+
+/**
+ * The words of greetings, the test extension, as its `texts/` would give
+ * them (EXT-16, WEB-22): the app does not carry it, so they are the
+ * gallery's, for the stories of a part (K-3; part M4 of messaging).
+ */
+export const the_words_of_greetings = {
+  name: 'Saluti',
+  actions: { greet: 'Saluta' },
+  slots: { the_greetings_of_a_bond: 'Saluti', the_greetings_in_my_contacts: 'Saluti' },
+  pages: {},
+  events: {
+    the_greeting_is_sent: 'Saluto partito',
+    the_greeting_cannot_be_sent: 'Il saluto non parte',
+  },
+}
+
+export const the_gallery = {
+  title: 'Galleria di Cumino',
+  intro:
+    'Ogni componente in ogni suo caso, in Roano (il tema chiaro) e Lavagna (il tema scuro), disegnato come lo disegna l’app.',
+  themes: { light: 'Roano', dark: 'Lavagna' },
+  all_the_stories: 'Tutta la galleria',
+  no_such_story: (id: string) => `Nella galleria non c’è la storia «${id}».`,
+  samples: {
+    back: common.back,
+    the_slot,
+    the_mark_of: common.the_mark_of,
+    no_network: common.no_network,
+    the_relay_does_not_answer: common.the_relay_does_not_answer,
+    the_relay_is_full: common.the_relay_is_full,
+    in_progress: common.in_progress,
+    done: common.how_it_ended.done,
+    something_went_wrong: common.something_went_wrong,
+    no_answer: a_contact.the_answer.no_answer.no_response,
+    waiting: a_contact.the_answer.waiting,
+    rename_it: a_contact.rename_it,
+    remove_it: a_contact.remove_it,
+    the_name: a_contact.the_name,
+    give_the_name: a_contact.give_the_name,
+    stop_renaming: a_contact.stop_renaming,
+    your_name: texts.screens.the_first_face.your_name,
+    make_it: texts.screens.the_first_face.make_it,
+    the_storage: texts.the_storage.best_effort,
+    a_name_hint: 'Lo vedono i contatti a cui lo dai.',
+    a_name_fault: 'Scrivi almeno una lettera.',
+    a_flaw_title: texts.screens.common.what_it_does_not_guarantee,
+    contacts: 'I miei contatti',
+    a_long_name: 'Bartolomeo Maria Giovanni della Rovere di Montefeltro',
+    names: ['Anna', 'Bruno', 'Carla'],
+    a_handshake: 'Stretta di mano di persona, il 21 novembre 2026',
+    a_strip: 'una striscia',
+    // Two extensions of the gallery only (WEB-30): the app ships none with a slot (WEB-23).
+    the_extensions_of_a_story: {
+      messages: {
+        name: 'Messaggi',
+        the_conversation: 'La conversazione',
+        said: [
+          { by: 'Bruno', words: 'Ci vediamo alle cinque?' },
+          { by: 'Anna', words: 'Sì, al campetto.' },
+        ],
+      },
+      dice: {
+        name: 'Dadi',
+        a_throw: 'Un tiro',
+        throw_them: 'Tira',
+        thrown: (who: string, points: number) => `${who} ha tirato un ${String(points)}.`,
+      },
+      ping: common.the_mark_of('Ping pong'),
+    },
+    // The identity's story (PWA-7): the names of the proposals, the icons by what they are for.
+    the_identity: {
+      proposals: {
+        listening: 'In ascolto (il logo scelto)',
+        from_the_front: 'Di fronte',
+        in_profile: 'Di profilo',
+        in_chalk: 'Col gesso',
+      },
+      icons: {
+        any: 'L’icona dell’app',
+        maskable: 'L’icona adattiva: intera, e ritagliata a cerchio e a quadrato stondato',
+        monochrome: 'L’icona a un colore, tinta dal telefono',
+        apple: 'L’icona per iOS',
+        favicon: 'L’icona della scheda, a 16 e a 32 px',
+      },
+    },
+    // The design system's stories (WEB-34, 13 Dec 2026): the gallery's own words, C's.
+    the_system: {
+      a_sentence: 'Cumino informa, non garantisce.',
+      not_measured: 'non misurato',
+      what_it_is_for: {
+        an_edge: 'un bordo che il dito trova',
+        a_line: 'una linea fra le parti: decorativa',
+        the_ring: 'l’anello della tastiera',
+        on_cumin: 'il primo gesto, l’invio, il badge',
+        cumin_on_the_page: 'un riempimento di cumino sulla pagina',
+        cumin_on_raised_paper: 'un riempimento di cumino sulla carta rialzata',
+        cumin_as_ink: 'un link, un gesto discreto',
+        her_bubble: 'la sua bolla, una riga scelta',
+        an_hour: 'un’ora nella sua bolla',
+        the_logo: 'il logo: lo stesso cumino',
+        what_deletes: 'un gesto che elimina',
+        the_marks_words: 'le parole del segno',
+        an_action: 'un’azione di un’estensione',
+        the_line_beside: 'la linea accanto a ciò che è suo',
+      },
+      on: (ground: string) => `su ${ground}`,
+      the_states: {
+        rest: 'A riposo',
+        hover: 'Sotto il puntatore',
+        pressed: 'Premuto',
+        focus: 'Con la tastiera',
+        off: 'Spento',
+        waiting: 'In attesa',
+      },
+      the_roles: {
+        display: 'Ciao, sono Cumino',
+        title: 'I miei contatti',
+        body: 'In Cumino ci si aggiunge stringendosi la mano, di persona o a distanza.',
+        detail: 'In attesa che ti aggiunga',
+        label: 'Nuovo contatto',
+        caption: '09:57 · consegnato',
+      },
+      the_sizes: { as_usual: 'Come al solito', large: 'Grande', larger: 'Più grande' },
+      cumino: 'Cumino',
+      new_contact: 'Nuovo contatto',
+      turning_on: 'Accendo Messaggi…',
+      search: 'Cerca',
+      the_menu: 'Menu',
+      what_happened: 'Cosa è successo',
+      settings: 'Impostazioni',
+      a_line_of_the_bar: 'Vi siete aggiunti a vicenda',
+      open_the_card_of: (name: string) => `Apri la scheda di ${name}`,
+      people: [
+        'Anna',
+        'Bruno',
+        'Carla',
+        'Dario',
+        'Elena',
+        'Franco',
+        'Giulia',
+        'Ivo',
+        'Luca',
+        'Marta',
+        'Nadia',
+        'Olmo',
+      ],
+      to_read: (count: number) => `${String(count)} da leggere`,
+      the_rows: {
+        to_read: { name: 'Bruno', line: 'Sono al cancello', at: '09:57' },
+        mine: { name: 'Carla', line: 'Grazie per ieri, a presto!', at: 'ieri' },
+        waiting: { name: 'Dario', line: 'Ci sentiamo stasera', at: 'mer' },
+        not_yet: { name: 'Elena', line: 'In attesa che ti aggiunga' },
+        no_chat: { name: 'Franco', line: 'Messaggi spenti' },
+        long: {
+          name: 'Bartolomeo Maria Giovanni della Rovere',
+          line: 'Allora ci vediamo domani mattina alle nove e mezza davanti alla stazione, porto io le chiavi',
+          at: '12 dic',
+        },
+      },
+      the_credit: 'Le anteprime sono di Messaggi.',
+      a_message: 'Messaggio',
+      write_a_message: 'Scrivi un messaggio',
+      send: 'Invia',
+      a_reason: 'Vuoi dire perché?',
+      for_example: 'Per esempio: Anna',
+      messages_with: (name: string) => `Messaggi con ${name}`,
+      you_can_write_to_each_other: 'Potete scrivervi.',
+      ping_pong_with: (name: string) => `Ping pong con ${name}`,
+      the_question: 'Come vuoi vedere Cumino?',
+      the_answers: [
+        {
+          answer: 'as_the_phone',
+          name: 'Come il telefono',
+          detail: 'Chiaro o scuro, come è impostato il telefono',
+        },
+        { answer: 'light', name: 'Chiaro', detail: 'Sempre chiaro' },
+        { answer: 'dark', name: 'Scuro', detail: 'Sempre scuro' },
+      ],
+      the_size_of_the_text: 'Dimensione del testo',
+      a_section: 'Estensioni',
+      details: 'Dettagli',
+      the_details: 'Server da cui passano le sue lettere: relay.example. Versione 0.1.0.',
+      no_contacts: 'Ancora nessun contatto',
+      no_contacts_yet: 'In Cumino ci si aggiunge stringendosi la mano.',
+      nothing_to_fix: 'Niente da sistemare',
+      nothing_to_fix_yet: 'Se un messaggio non parte, lo trovi qui.',
+      on_this_phone: 'Tutto sta su questo telefono',
+      on_this_phone_only:
+        'I tuoi contatti e i tuoi messaggi stanno solo qui. Se cancelli i dati del browser, Cumino non può recuperarli.',
+      understood: 'Ho capito',
+      name_changed: 'Nome cambiato.',
+      the_ways: [
+        { title: 'Di persona', detail: 'Vi inquadrate a vicenda il QR.' },
+        { title: 'A distanza', detail: 'Mandi un link: chi lo apre diventa tuo contatto.' },
+      ],
+      the_details_of_a_message: 'Dettagli del messaggio',
+      the_annotations: [
+        ['Ricevuto', 'oggi alle 09:57, secondo il tuo telefono'],
+        ['Ora dichiarata', '09:56'],
+        ['Firma', 'valida'],
+      ],
+      copy: 'Copia',
+      send_again: 'Invia di nuovo',
+      the_conversation_with: (name: string) => `La conversazione con ${name}`,
+      yesterday: 'Ieri',
+      today: 'Oggi',
+      said: {
+        theirs_1: 'Domani ci vediamo al campo?',
+        mine_1: 'Sì, alle 10. Porto io il pallone',
+        theirs_2: 'Perfetto 👍',
+        mine_2: 'Sono arrivata, tu dove sei?',
+        theirs_3: 'Arrivo, cinque minuti',
+        theirs_4: 'Sono al cancello',
+        mine_3: 'Ti vedo!',
+        mine_long:
+          'Se arrivi prima tu, chiedi al custode le chiavi dello spogliatoio: gliele ho lasciate ieri sera insieme alle casacche.',
+        mine_not_sent: 'Porti tu l’acqua?',
+      },
+      the_stages: { waiting: 'in attesa', delivered: 'consegnato', not_sent: 'non partito' },
+      silence:
+        'Bruno riceve i messaggi quando apre Cumino con Messaggi acceso. Cumino non sa dirti se li ha visti.',
+      the_unread_begin: '2 messaggi da leggere',
+      no_network_note: 'Senza rete: i messaggi aspettano.',
+      whose_screen: 'Chi ha lo schermo',
+      what_a_part_draws:
+        'Quello che disegna un riquadro, con elementi semplici e le classi del kernel',
+    },
+  },
+} as const
