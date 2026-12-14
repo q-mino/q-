@@ -189,8 +189,27 @@ export const their_introduction_has_come = fact({
   }),
 })
 
-/** Nothing to do (DOM-6): their introduction came again, the confirmation was received already. */
+/** Nothing to do (DOM-6): their introduction came again, the first one taken already. */
 export const their_introduction_has_come_again = fact({
+  payload: z.strictObject({
+    bond_id: id.bond_id,
+  }),
+})
+
+/**
+ * A letter of theirs came on the bond while the confirmation was awaited
+ * (BND-5): their node answered, pinged, wrote, signed by their face at my
+ * mailbox of the bond, so they have me. The confirmation is received, with
+ * when my node took the letter.
+ */
+export const a_letter_of_theirs_has_come = fact({
+  payload: z.strictObject({
+    confirmed_bond: value.kept_bond.pick({ id: true, confirmation: true }),
+  }),
+})
+
+/** Nothing to do (DOM-6): a letter of theirs came, and the confirmation was received already. */
+export const a_letter_of_theirs_has_come_again = fact({
   payload: z.strictObject({
     bond_id: id.bond_id,
   }),

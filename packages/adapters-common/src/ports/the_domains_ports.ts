@@ -72,6 +72,7 @@ export type TheAddressBooksPorts = CommandPorts<{
   readonly let_a_ticket_expire: typeof address_book.let_a_ticket_expire
   readonly open_their_ticket: typeof address_book.open_their_ticket
   readonly accept_their_introduction: typeof address_book.accept_their_introduction
+  readonly note_a_letter_of_theirs: typeof address_book.note_a_letter_of_theirs
 }> &
   ReadPorts<
     typeof address_book_registry,

@@ -416,11 +416,16 @@ export const my_ticket_is_ready_with_its_secret = AND({
   the_secret_is_the_ticket_s: predicate.the_secret_is_the_ticket_s,
 })
 
-/** I opened their ticket first, with this face of theirs, and the secret given is my ticket's: they have me now. */
+/**
+ * I opened their ticket first, with this face of theirs, their introduction
+ * still to come, and the secret given is my ticket's. A letter of theirs
+ * may have come before it and confirmed the bond (BND-5): in the crossed
+ * QR their answer to my introduction comes before theirs.
+ */
 export const i_opened_their_ticket_first = AND({
   the_bond_is_kept: predicate.the_bond_is_kept,
   the_bond_is_with_their_face: predicate.the_bond_is_with_this_face,
-  the_confirmation_is_awaited: NOT(predicate.the_confirmation_is_received),
+  their_introduction_is_awaited: NOT(predicate.their_introduction_is_received),
   the_secret_is_the_ticket_s: predicate.the_secret_is_the_ticket_s,
 })
 
@@ -442,11 +447,11 @@ export const i_opened_their_ticket_first_outside_the_window_of_a_crossing = AND(
   ),
 })
 
-/** The bond is kept with this face of theirs, and they have me already. */
+/** The bond is kept with this face of theirs, and their introduction came already. */
 export const their_introduction_came_already = AND({
   the_bond_is_kept: predicate.the_bond_is_kept,
   the_bond_is_with_their_face: predicate.the_bond_is_with_this_face,
-  the_confirmation_is_received: predicate.the_confirmation_is_received,
+  their_introduction_is_received: predicate.their_introduction_is_received,
 })
 
 /**
@@ -493,7 +498,7 @@ export const accept_their_introduction = command({
     const first = {
       the_bond_is_kept: { bond_id: input.bond_id },
       the_bond_is_with_their_face: their_face,
-      the_confirmation_is_awaited: { bond_id: input.bond_id },
+      their_introduction_is_awaited: { bond_id: input.bond_id },
       the_secret_is_the_ticket_s: the_secret,
     }
     const within = { bond_id: input.bond_id, declared_at: input.declared_at }
@@ -548,8 +553,69 @@ export const accept_their_introduction = command({
         {
           the_bond_is_kept: { bond_id: input.bond_id },
           the_bond_is_with_their_face: their_face,
-          the_confirmation_is_received: { bond_id: input.bond_id },
+          their_introduction_is_received: { bond_id: input.bond_id },
         },
+        { bond_id: input.bond_id },
+      ],
+    }
+  },
+})
+
+/** The bond is kept with this face of theirs, and they have me: the confirmation came already. */
+export const they_have_me_already = AND({
+  the_bond_is_kept: predicate.the_bond_is_kept,
+  the_bond_is_with_their_face: predicate.the_bond_is_with_this_face,
+  the_confirmation_is_received: predicate.the_confirmation_is_received,
+})
+
+/** The bond is kept with this face of theirs, and the confirmation is awaited: no letter of theirs came yet. */
+export const no_letter_of_theirs_came_yet = AND({
+  the_bond_is_kept: predicate.the_bond_is_kept,
+  the_bond_is_with_their_face: predicate.the_bond_is_with_this_face,
+  the_confirmation_is_awaited: NOT(predicate.the_confirmation_is_received),
+})
+
+/**
+ * Bruno writes to Anna on their bond (BND-5): his node answered her
+ * introduction, pinged her, wrote her a message. Anna opened Bruno's link,
+ * and Bruno introduces himself to no one: his letter, signed by his face at
+ * her mailbox of the bond, says he has her, and the confirmation is
+ * received, with when her node took it. The kernel's entry notes it at a
+ * letter of his while the confirmation is awaited, and not after: no fact
+ * at every letter. Come again, it changes nothing (DOM-6).
+ */
+export const note_a_letter_of_theirs = command({
+  input: z.strictObject({
+    bond_id: id.bond_id,
+    key: value.face_key,
+  }),
+  outcomes: {
+    no_letter_of_theirs_came_yet_so_they_have_me_now: [
+      no_letter_of_theirs_came_yet,
+      fact.a_letter_of_theirs_has_come,
+    ],
+    they_have_me_already_so_nothing_changes: [
+      they_have_me_already,
+      fact.a_letter_of_theirs_has_come_again,
+    ],
+  },
+  creator: (context) => (input) => {
+    const on_the_bond = {
+      the_bond_is_kept: { bond_id: input.bond_id },
+      the_bond_is_with_their_face: { bond_id: input.bond_id, key: input.key },
+    }
+    return {
+      no_letter_of_theirs_came_yet_so_they_have_me_now: [
+        { ...on_the_bond, the_confirmation_is_awaited: { bond_id: input.bond_id } },
+        {
+          confirmed_bond: {
+            id: input.bond_id,
+            confirmation: { state: 'received', at: context.now },
+          },
+        },
+      ],
+      they_have_me_already_so_nothing_changes: [
+        { ...on_the_bond, the_confirmation_is_received: { bond_id: input.bond_id } },
         { bond_id: input.bond_id },
       ],
     }

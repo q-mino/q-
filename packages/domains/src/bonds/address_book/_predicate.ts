@@ -137,6 +137,17 @@ export const the_confirmation_is_received =
 export type the_confirmation_is_received = z.output<typeof the_confirmation_is_received>
 
 /**
+ * Their introduction came on this bond (BND-10): the bond came of it, or it
+ * came after I opened their ticket. A letter of theirs before it confirms
+ * the bond (BND-5) and leaves it awaited.
+ *
+ * @see {@link predicate.their_introduction_is_received}
+ */
+export const their_introduction_is_received =
+  predicate.their_introduction_is_received.brand<'bonds/address_book/predicate/their_introduction_is_received'>()
+export type their_introduction_is_received = z.output<typeof their_introduction_is_received>
+
+/**
  * I opened their ticket on this bond within the window of a crossing of the
  * time their introduction declares (BND-10): the two tickets crossed, in
  * person. The time is theirs, a claim (PER-13).

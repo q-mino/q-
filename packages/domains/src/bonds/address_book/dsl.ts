@@ -98,6 +98,10 @@ export const my_introduction_is_sent = (the_bond: value.bond | undefined): boole
 export const the_confirmation_is_received = (the_bond: value.bond | undefined): boolean =>
   the_bond?.confirmation?.state === 'received'
 
+/** Their introduction came on the bond. */
+export const their_introduction_is_received = (the_bond: value.bond | undefined): boolean =>
+  the_bond?.their_introduction?.state === 'received'
+
 /** A relay of Nostr's, by its case (BND-4). */
 export const is_a_nostr_relay = (relay: value.relay_address): relay is value.a_nostr_relay =>
   'a_nostr_relay' in relay

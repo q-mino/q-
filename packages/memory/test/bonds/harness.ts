@@ -387,6 +387,16 @@ export const a_phone = async (
         ),
       )
     },
+    note_a_letter_of_theirs: (
+      input: { readonly bond_id: string; readonly key: string },
+      sent?: Sent,
+    ) =>
+      all(
+        address_book.note_a_letter_of_theirs(
+          sent_as('bonds/address_book/usecase/note_a_letter_of_theirs', input)(sent),
+          input,
+        ),
+      ),
     rename_a_bond: (input: { readonly bond_id: string; readonly name: string }, sent?: Sent) =>
       all(
         address_book.rename_a_bond(

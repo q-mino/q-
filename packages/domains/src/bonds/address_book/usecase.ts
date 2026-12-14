@@ -51,6 +51,11 @@ export const accept_their_introduction = command_use_case({
   command: command.accept_their_introduction,
 })
 
+/** The kernel's entry notes a letter of theirs on a bond still awaiting its confirmation (BND-5). */
+export const note_a_letter_of_theirs = command_use_case({
+  command: command.note_a_letter_of_theirs,
+})
+
 /** A ticket of the user's, to show. */
 export const my_ticket = read_use_case({ query: query.my_ticket })
 

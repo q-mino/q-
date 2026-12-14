@@ -24,6 +24,7 @@ import {
   the_bond_is_kept,
   the_bond_is_removed,
   the_confirmation_is_received,
+  their_introduction_is_received,
   the_content_a_ticket_s_secret_signs,
   the_face_is_being_made,
   the_face_is_made,
@@ -44,6 +45,7 @@ import {
   my_bonds,
   my_faces,
   my_ticket,
+  note_a_letter_of_theirs,
   open_their_ticket,
   prepare_a_ticket,
   remove_a_bond,
@@ -158,6 +160,8 @@ export const bonds_fragments = (
     my_introduction_is_sent(the_bond(state, p.bond_id)),
   'bonds/address_book/predicate/the_confirmation_is_received': (p) => (state) =>
     the_confirmation_is_received(the_bond(state, p.bond_id)),
+  'bonds/address_book/predicate/their_introduction_is_received': (p) => (state) =>
+    their_introduction_is_received(the_bond(state, p.bond_id)),
   'bonds/address_book/predicate/i_opened_their_ticket_within_the_window_of_a_crossing_of':
     (p) => (state) =>
       i_opened_their_ticket_within_the_window_of_a_crossing_of(p.declared_at)(
@@ -439,6 +443,9 @@ export const bonds_writes: zz.FactWrites<
   'bonds/address_book/fact/their_introduction_has_come': ({ confirmed_bond }) =>
     with_the_bond(confirmed_bond.id, confirmed_bond),
   'bonds/address_book/fact/their_introduction_has_come_again': () => nothing,
+  'bonds/address_book/fact/a_letter_of_theirs_has_come': ({ confirmed_bond }) =>
+    with_the_bond(confirmed_bond.id, confirmed_bond),
+  'bonds/address_book/fact/a_letter_of_theirs_has_come_again': () => nothing,
 }
 
 /** The command use cases of `address_book`, whose ports the oracle builds: the user's (`self`, step 13), the node's entry's (`unknown`, step 13), the reactions' and the executor's (PER-21). */
@@ -452,6 +459,7 @@ export const bonds_command_use_cases = {
   let_a_ticket_expire,
   open_their_ticket,
   accept_their_introduction,
+  note_a_letter_of_theirs,
 }
 
 /** The oracle's state adapter for the commands of `address_book` (TST-2): fragments, writes, the execution. */

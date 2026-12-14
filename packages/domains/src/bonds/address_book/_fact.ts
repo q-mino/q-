@@ -193,10 +193,31 @@ export const their_introduction_has_come =
 export type their_introduction_has_come = z.output<typeof their_introduction_has_come>
 
 /**
- * Nothing to do (DOM-6): their introduction came again, the confirmation was received already.
+ * Nothing to do (DOM-6): their introduction came again, the first one taken already.
  *
  * @see {@link fact.their_introduction_has_come_again}
  */
 export const their_introduction_has_come_again =
   fact.their_introduction_has_come_again.brand<'bonds/address_book/fact/their_introduction_has_come_again'>()
 export type their_introduction_has_come_again = z.output<typeof their_introduction_has_come_again>
+
+/**
+ * A letter of theirs came on the bond while the confirmation was awaited
+ * (BND-5): their node answered, pinged, wrote, signed by their face at my
+ * mailbox of the bond, so they have me. The confirmation is received, with
+ * when my node took the letter.
+ *
+ * @see {@link fact.a_letter_of_theirs_has_come}
+ */
+export const a_letter_of_theirs_has_come =
+  fact.a_letter_of_theirs_has_come.brand<'bonds/address_book/fact/a_letter_of_theirs_has_come'>()
+export type a_letter_of_theirs_has_come = z.output<typeof a_letter_of_theirs_has_come>
+
+/**
+ * Nothing to do (DOM-6): a letter of theirs came, and the confirmation was received already.
+ *
+ * @see {@link fact.a_letter_of_theirs_has_come_again}
+ */
+export const a_letter_of_theirs_has_come_again =
+  fact.a_letter_of_theirs_has_come_again.brand<'bonds/address_book/fact/a_letter_of_theirs_has_come_again'>()
+export type a_letter_of_theirs_has_come_again = z.output<typeof a_letter_of_theirs_has_come_again>

@@ -961,6 +961,125 @@ export const stories_of_the_address_book = (
       ])
     })
 
+    test('a letter of theirs confirms a bond awaiting it, once', async () => {
+      // Tuesday 18:30 Anna opens Carla's link; 19:45 Carla's phone takes her introduction.
+      const { anna, carla } = await three_phones(primitives, storage)
+      const T_c = await shown(carla, 'L_a')
+      anna.at(tuesday('18:30:00'))
+      await anna.prepare_a_ticket({ bond_id: 'L_c', face_id: 'F_a', relays: on_the_relay })
+      await anna.runs()
+      await anna.open_their_ticket({ bond_id: 'L_c', their_ticket: T_c, name: 'Carla' })
+      await anna.runs()
+      await carried(anna, carla, tuesday('19:45:00'))
+      // 19:46 a letter of Carla's comes on L_c, signed by K_c: her answer, a ping, a message.
+      anna.at(tuesday('19:46:00'))
+      const noted = last_of(await anna.note_a_letter_of_theirs({ bond_id: 'L_c', key: T_c.key }))
+      expect(noted).toMatchObject({
+        outcome: 'applied',
+        branch: 'no_letter_of_theirs_came_yet_so_they_have_me_now',
+        fact: {
+          parts: [
+            {
+              path: 'bonds/address_book/fact/a_letter_of_theirs_has_come',
+              payload: {
+                confirmed_bond: {
+                  id: 'L_c',
+                  confirmation: { state: 'received', at: tuesday('19:46:00') },
+                },
+              },
+            },
+          ],
+        },
+      })
+      expect(entries_of(await anna.a_bond('L_c'))).toMatchObject([
+        {
+          handshake: { way: 'at_a_distance', at: tuesday('18:30:00') },
+          confirmation: { state: 'received', at: tuesday('19:46:00') },
+        },
+      ])
+      expect(entries_of(await anna.my_bonds())).toMatchObject([
+        { id: 'L_c', confirmation: { state: 'received', at: tuesday('19:46:00') } },
+      ])
+      // 19:50 another letter of hers: nothing to do, the first confirmation stands.
+      anna.at(tuesday('19:50:00'))
+      expect(
+        last_of(await anna.note_a_letter_of_theirs({ bond_id: 'L_c', key: T_c.key })),
+      ).toMatchObject({
+        outcome: 'applied',
+        branch: 'they_have_me_already_so_nothing_changes',
+        fact: { parts: [{ path: 'bonds/address_book/fact/a_letter_of_theirs_has_come_again' }] },
+      })
+      expect(entries_of(await anna.a_bond('L_c'))).toMatchObject([
+        { confirmation: { state: 'received', at: tuesday('19:46:00') } },
+      ])
+    })
+
+    test('a letter of another face, or on a bond removed, confirms nothing', async () => {
+      const { anna, bruno, carla } = await three_phones(primitives, storage)
+      const T_c = await shown(carla, 'L_a')
+      const T_b = await shown(bruno, 'L_a')
+      anna.at(tuesday('18:30:00'))
+      await anna.prepare_a_ticket({ bond_id: 'L_c', face_id: 'F_a', relays: on_the_relay })
+      await anna.runs()
+      await anna.open_their_ticket({ bond_id: 'L_c', their_ticket: T_c, name: 'Carla' })
+      await anna.runs()
+      const facts = (await anna.recorded()).length
+      // Bruno's key on Carla's bond: refused, no fact.
+      expect(
+        failed(last_of(await anna.note_a_letter_of_theirs({ bond_id: 'L_c', key: T_b.key }))),
+      ).toContain('the_bond_is_with_this_face')
+      // Carla's bond removed: refused, no fact.
+      await anna.remove_a_bond({ bond_id: 'L_c' })
+      const removed = (await anna.recorded()).length
+      expect(removed).toBe(facts + 1)
+      expect(
+        failed(last_of(await anna.note_a_letter_of_theirs({ bond_id: 'L_c', key: T_c.key }))),
+      ).toContain('the_bond_is_kept')
+      expect(await anna.recorded()).toHaveLength(removed)
+    })
+
+    test('crossed QR: their answer to my introduction comes before theirs, in person all the same', async () => {
+      const { anna, bruno } = await three_phones(primitives, storage)
+      const T_b = await shown(bruno, 'L_a')
+      const T_mb = await shown(anna, 'L_b')
+      anna.at(monday('10:00:05'))
+      await anna.open_their_ticket({ bond_id: 'L_b', their_ticket: T_b, name: 'Bruno' })
+      await anna.runs()
+      // 10:00:10 Bruno's phone takes Anna's introduction, and answers it on the bond: at 10:00:12
+      // his answer, a letter of his, comes at her mailbox of L_b before his introduction.
+      await carried(anna, bruno, monday('10:00:10'))
+      anna.at(monday('10:00:12'))
+      expect(
+        last_of(await anna.note_a_letter_of_theirs({ bond_id: 'L_b', key: T_b.key })),
+      ).toMatchObject({
+        outcome: 'applied',
+        branch: 'no_letter_of_theirs_came_yet_so_they_have_me_now',
+      })
+      // 10:00:15 Bruno opens Anna's ticket; his introduction comes at 10:00:20.
+      bruno.at(monday('10:00:15'))
+      await bruno.open_their_ticket({ bond_id: 'L_a', their_ticket: T_mb, name: 'Anna' })
+      await bruno.runs()
+      const { taken } = await carried(bruno, anna, monday('10:00:20'))
+      expect(taken).toMatchObject({
+        outcome: 'applied',
+        branch: 'i_opened_their_ticket_within_the_window_of_a_crossing_so_we_met_in_person',
+        fact: {
+          parts: [{ path: 'bonds/address_book/fact/their_introduction_has_come_in_person' }],
+        },
+      })
+      expect(entries_of(await anna.a_bond('L_b'))).toMatchObject([
+        { handshake: { way: 'in_person', at: monday('10:00:20') } },
+      ])
+      // Taken again, it changes nothing.
+      expect(
+        last_of(
+          (await anna.receives(await bruno.carries(the_last_letter(bruno)), {
+            operation: 'bruno-s-introduction-again',
+          })) ?? [],
+        ),
+      ).toMatchObject({ branch: 'their_introduction_came_already_so_nothing_changes' })
+    })
+
     test('tickets crossed later than two minutes stay at a distance', async () => {
       // Anna opens Bruno's at 10:00:05; his introduction comes at 10:03.
       const first = await three_phones(primitives, storage)
