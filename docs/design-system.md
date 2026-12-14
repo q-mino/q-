@@ -368,7 +368,7 @@ The words are not the look's: who speaks, the three levels of words (hers, Cumin
 
 The decisions of U3 and the alternatives set aside are in the pull request and marked where they live (WEB-30, WEB-34, WEB-35). What the system leaves to the parts that follow:
 
-- **U4**: the home on `PersonRow` and the floating gesture, the screens on `Bar` (a subject as title), `Section`, `Switch`, `Details`, `EmptyState`, `Sheet`; the size of the text as a setting; the storage told once (`Notice` with its closing); the app's frame, so that the bar stays at the top with the strip too; the words.
+- **U4** (done, 14 Dec 2026: UI-7, UI-8, WEB-36): the home on `PersonRow` and the floating gesture, the screens on `Bar` (a subject as title), `Section`, `Switch`, `Details`, `EmptyState`, `Sheet`; the size of the text as a setting; the storage told once (`Notice` with its closing); the app's frame, so that the bar stays at the top with the strip too; the words.
 - **U5**: messaging's part on `.row-areas`, `.conversation`, `.bubble`, `.composer`, `.sheet` and the tokens of a conversation; its targets; ping pong and greetings on the tokens; the relay's pages.
 - **U6**: a real phone, TalkBack, the system's text scaling, the largest size on every screen.
 - **For A**: a face of the type of Cumino's own; a kit of components an extension imports, in place of the classes; the pinch on the app's page.

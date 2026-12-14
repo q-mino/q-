@@ -47,7 +47,7 @@ export const APage = (props: {
     state === undefined || read === undefined ? undefined : a_page.what_it_shows(state, read.given)
   return (
     <Screen
-      title={props.texts.title}
+      title={app.words(opened.extension)?.pages[opened.page] ?? props.texts.title}
       state={shown?.shows}
       back={
         <Back

@@ -12,7 +12,7 @@ import * as what_happened from '@q-mino/domains/ui/what_happened/_dsl.ts'
 import type * as what_happened_value from '@q-mino/domains/ui/what_happened/_value.ts'
 import type * as user_value from '@q-mino/domains/user/_value.ts'
 import type * as activities_value from '@q-mino/domains/user/activities/_value.ts'
-import { Card, Field, Gesture, List, Notice, Row, Screen } from '../design/index.ts'
+import { Details, EmptyState, Field, Gesture, List, Row, Screen, Section } from '../design/index.ts'
 import { a_screen, what_it_is_given } from './a_screen.ts'
 import { Back, TheCourse, TheMark } from './parts.tsx'
 import { the_app, what_it_asked_now, type TheApp } from './the_app.ts'
@@ -28,6 +28,8 @@ export interface TheNewsTexts {
   /** The field of her reason to put it aside. */
   readonly why_aside: string
   readonly put_it_aside: string
+  /** The gesture that lets a held letter go, under her reason (UX-R19). */
+  readonly put_it_aside_really: string
   readonly what_happened: string
   /** What happened, by its case (USR-8), told before its detail when it has one. */
   readonly happened: Readonly<Record<what_happened_without_a_fact['happened'], string>>
@@ -48,6 +50,8 @@ export interface TheNewsTexts {
 export interface WhatHappenedTexts {
   readonly title: string
   readonly nothing_happened: string
+  /** Under it, what this place is for, in a sentence (UX-R35). */
+  readonly nothing_happened_says: string
   readonly in_progress: string
   /** An activity in progress, by what she asked (USR-2). */
   readonly the_activities: Readonly<Record<activities_value.what_is_asked['activity'], string>>
@@ -123,7 +127,7 @@ export const TheNews = (props: {
             {props.held_letters.map((one) => (
               <Row
                 key={one.held.letter}
-                glyph="clock"
+                glyph="circle_alert"
                 title={one.held.what}
                 detail={
                   <span data-part="why" data-state={one.held.why.why}>
@@ -142,28 +146,31 @@ export const TheNews = (props: {
                         props.sends_again(one.held)
                       })}
                     />
-                    <form
-                      onSubmit={(event) => {
-                        event.preventDefault()
-                        const because = new FormData(event.currentTarget).get('because')
-                        props.puts_aside(one.held, typeof because === 'string' ? because : '')
-                      }}
-                    >
-                      <Field
-                        label={props.texts.why_aside}
-                        name="because"
-                        holds={{ holds: 'the_forms' }}
-                        max_length={1024}
-                      />
-                      <div data-part="gestures">
-                        <Gesture
-                          kind="secondary"
-                          label={props.texts.put_it_aside}
-                          off={!ui.it_may_ask(one.course)}
-                          does={{ does: 'submits' }}
+                    {/* Her reason is asked where she lets it go, optional, never as a question of the app's (UX-R19). */}
+                    <Details title={props.texts.put_it_aside}>
+                      <form
+                        onSubmit={(event) => {
+                          event.preventDefault()
+                          const because = new FormData(event.currentTarget).get('because')
+                          props.puts_aside(one.held, typeof because === 'string' ? because : '')
+                        }}
+                      >
+                        <Field
+                          label={props.texts.why_aside}
+                          name="because"
+                          holds={{ holds: 'the_forms' }}
+                          max_length={1024}
                         />
-                      </div>
-                    </form>
+                        <div data-part="gestures">
+                          <Gesture
+                            kind="secondary"
+                            label={props.texts.put_it_aside_really}
+                            off={!ui.it_may_ask(one.course)}
+                            does={{ does: 'submits' }}
+                          />
+                        </div>
+                      </form>
+                    </Details>
                     <TheCourse course={one.course} />
                   </>
                 }
@@ -260,25 +267,14 @@ export const WhatHappened = (props: { texts: WhatHappenedTexts }) => {
       }
     >
       {shown?.shows === 'nothing_happened' && (
-        <Notice kind="information">{props.texts.nothing_happened}</Notice>
+        <EmptyState title={props.texts.nothing_happened} picture="bell">
+          {props.texts.nothing_happened_says}
+        </EmptyState>
       )}
       {shown?.shows === 'what_happened' && (
         <>
-          {shown.in_progress.length > 0 && (
-            <Card title={props.texts.in_progress}>
-              <List>
-                {shown.in_progress.map((card) => (
-                  <Row
-                    key={card.activity_id}
-                    glyph="clock"
-                    title={props.texts.the_activities[card.what.activity]}
-                  />
-                ))}
-              </List>
-            </Card>
-          )}
           {shown.the_kernels.held_letters.length + shown.the_kernels.happened.length > 0 && (
-            <Card title={props.texts.the_kernels}>
+            <Section title={props.texts.the_kernels}>
               <TheNews
                 texts={props.texts.the_news}
                 held_letters={shown.the_kernels.held_letters}
@@ -286,7 +282,7 @@ export const WhatHappened = (props: { texts: WhatHappenedTexts }) => {
                 sends_again={sends_again}
                 puts_aside={puts_aside}
               />
-            </Card>
+            </Section>
           )}
           {/* The marks kept by their extensions' names, as the letters by theirs. */}
           {shown.in_their_marks.map((mark) => (
@@ -300,6 +296,19 @@ export const WhatHappened = (props: { texts: WhatHappenedTexts }) => {
               />
             </TheMark>
           ))}
+          {shown.in_progress.length > 0 && (
+            <Section title={props.texts.in_progress}>
+              <List>
+                {shown.in_progress.map((card) => (
+                  <Row
+                    key={card.activity_id}
+                    glyph="clock"
+                    title={props.texts.the_activities[card.what.activity]}
+                  />
+                ))}
+              </List>
+            </Section>
+          )}
         </>
       )}
     </Screen>

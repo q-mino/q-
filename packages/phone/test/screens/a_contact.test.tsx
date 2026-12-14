@@ -90,22 +90,39 @@ const opens_the_contact = async (app: TheAppOpened, name: string): Promise<void>
   })
   the_button(app.shown(), name).click()
   await until(() => {
-    expect(the_title(app)).toBe(words.a_contact.title)
-    expect(app.shown().querySelector('h2')?.textContent).toBe(name)
+    // The bar's title is the contact's name (UX-R22), and the profile tells it again.
+    expect(the_title(app)).toBe(name)
+    expect(app.shown().querySelector('[data-part="the-profile"] h2')?.textContent).toBe(name)
   })
 }
 
 const the_name_field = (app: TheAppOpened): HTMLInputElement | null =>
   app.shown().querySelector<HTMLInputElement>('input[name="name"]')
 
-/** The extension's entry on the contact, its spaces collapsed. */
+/** The extension's entry on the contact: its switch, and the line under its name. */
 const the_extension_s_entry = (app: TheAppOpened, extension: string): HTMLElement => {
-  const found = [
-    ...app
-      .shown()
-      .querySelectorAll<HTMLElement>(`section[aria-label="${words.a_contact.the_extensions}"] li`),
-  ].find((li) => li.textContent.startsWith(extension))
+  const found = [...app.shown().querySelectorAll<HTMLElement>('[data-part="an-extension"]')].find(
+    (one) => one.querySelector('[data-part="label"]')?.textContent === extension,
+  )
   if (found === undefined) throw new Error(`no entry for ${extension}`)
+  return found
+}
+
+/** The switch of an extension on the contact. */
+const the_switch_of = (app: TheAppOpened, extension: string): HTMLInputElement => {
+  const found = the_extension_s_entry(app, extension).querySelector<HTMLInputElement>(
+    'input[type="checkbox"][role="switch"]',
+  )
+  if (found === null) throw new Error(`no switch for ${extension}`)
+  return found
+}
+
+/** The details of the bond, folded (UX-R13): still in the DOM, which is what a test reads. */
+const the_details_of_the_bond = (app: TheAppOpened): HTMLDetailsElement => {
+  const found = [...app.shown().querySelectorAll<HTMLDetailsElement>('details')].find((one) =>
+    one.querySelector('summary')?.textContent.includes(words.a_contact.the_details),
+  )
+  if (found === undefined) throw new Error('no details of the bond')
   return found
 }
 
@@ -120,16 +137,30 @@ describe('a contact', () => {
     const app = opened
     await opens_the_contact(app, 'Carla R.')
     const when = words.a_contact.when(ten_in_rome, 'Europe/Rome')
-    expect(the_words(app)).toContain(words.a_contact.introduced_as('Carla'))
-    expect(the_words(app)).toContain(words.a_contact.the_handshake.at_a_distance(when))
-    expect(the_words(app)).toContain(words.a_contact.the_confirmation.awaited)
-    expect(the_words(app)).not.toContain(words.a_contact.their_relays)
+    // The profile: how it introduced itself when that differs, and while it has not added her yet.
+    const profile = (): string =>
+      app.shown().querySelector('[data-part="the-profile"]')?.textContent ?? ''
+    expect(profile()).toContain(words.a_contact.introduced_as('Carla'))
+    expect(profile()).toContain(words.a_contact.the_confirmation.awaited)
+    expect(
+      app.shown().querySelector('[data-part="the-confirmation"]')?.getAttribute('data-state'),
+    ).toBe('awaited')
+    // The details of the bond, folded, hold the handshake and the confirmation; no relays for Carla.
+    const carla_s_details = the_details_of_the_bond(app)
+    expect(carla_s_details.open).toBe(false)
+    expect(carla_s_details.textContent).toContain(words.a_contact.the_handshake.at_a_distance(when))
+    expect(carla_s_details.textContent).toContain(words.a_contact.the_confirmation.awaited)
+    expect(carla_s_details.textContent).not.toContain(words.a_contact.their_relays)
     the_button(app.shown(), words.common.back).click()
     await opens_the_contact(app, 'Bruno')
-    expect(the_words(app)).not.toContain(words.a_contact.introduced_as('Bruno'))
-    expect(the_words(app)).toContain(words.a_contact.the_handshake.in_person(when))
-    expect(the_words(app)).toContain(words.a_contact.the_confirmation.received)
-    expect(the_words(app)).toContain('https://relay.example')
+    expect(profile()).not.toContain(words.a_contact.introduced_as('Bruno'))
+    // Once it has added her, nothing in the profile tells it: the details do.
+    expect(app.shown().querySelector('[data-part="the-confirmation"]')).toBeNull()
+    const bruno_s_details = the_details_of_the_bond(app)
+    expect(bruno_s_details.textContent).toContain(words.a_contact.the_handshake.in_person(when))
+    expect(bruno_s_details.textContent).toContain(words.a_contact.the_confirmation.received)
+    expect(bruno_s_details.textContent).toContain(words.a_contact.their_relays)
+    expect(bruno_s_details.textContent).toContain('https://relay.example')
   })
 
   test('renaming keeps the bond’s name as a draft, renames it once, and drops the draft when done', async () => {
@@ -159,14 +190,28 @@ describe('a contact', () => {
         { activity: 'rename_a_bond', bond: 'L_c', name: 'Carla Rossi' },
       ])
     })
+    // Her node renames the bond and the activity ends done: the new name is the end told (UX-R23),
+    // in the profile and in the bar's title, and no notice says that it was done.
+    anna_s.comes_to_hold((now) => ({
+      ...now,
+      contacts: now.contacts.map((one) =>
+        one.bond === 'L_c' ? { ...one, name: 'Carla Rossi' } : one,
+      ),
+      cards: now.cards.map((one) => (one.bond === 'L_c' ? { ...one, name: 'Carla Rossi' } : one)),
+    }))
     anna_s.ends('A3', { ended: 'done', said: said('the_bond_is_renamed') })
     await until(() => {
       expect(the_name_field(app)).toBeNull()
       expect(anna_s.handed()).toContainEqual({ asks: 'to_drop_a_draft', for: the_draft_of_carla })
+      expect(the_title(app)).toBe('Carla Rossi')
+      expect(app.shown().querySelector('[data-part="the-profile"] h2')?.textContent).toBe(
+        'Carla Rossi',
+      )
     })
-    expect(the_words(app)).toContain(
-      `${words.common.how_it_ended.done}: ${words.common.the_kernels_events('the_bond_is_renamed') ?? ''}`,
-    )
+    expect(the_words(app)).not.toContain(words.common.how_it_ended.done)
+    const the_event_s_words = words.common.the_kernels_events('the_bond_is_renamed')
+    expect(the_event_s_words).toBeDefined()
+    expect(the_words(app)).not.toContain(the_event_s_words)
 
     // Her draft kept, she starts again with it; she stops: the draft dropped.
     anna_s.comes_to_hold((now) => ({
@@ -385,22 +430,23 @@ describe('a contact', () => {
     opened = opens_the_app({ node: anna_s.node, device: a_device_of_test(['A5', 'A7', 'A6']) })
     const app = opened
     await opens_the_contact(app, 'Bruno')
+    // Offered to Bruno: its switch is on, and says it is shared; she may withdraw it.
     await until(() => {
-      expect(the_extension_s_entry(app, 'Ping pong').textContent).toContain(words.a_contact.offered)
+      expect(the_extension_s_entry(app, 'Ping pong').getAttribute('data-state')).toBe(
+        'withdraw_the_offer',
+      )
     })
+    expect(the_switch_of(app, 'Ping pong').checked).toBe(true)
+    expect(the_extension_s_entry(app, 'Ping pong').textContent).toContain(words.a_contact.shared)
     expect(the_extension_s_entry(app, 'Ping pong').textContent).not.toContain(
-      words.a_contact.not_offered,
+      words.a_contact.not_shared,
     )
-    the_button(
-      the_extension_s_entry(app, 'Ping pong'),
-      words.a_contact.the_offer.withdraw_the_offer,
-    ).click()
+    the_switch_of(app, 'Ping pong').click()
+    // Once at a time: while it is asked the entry waits, and turning it again asks nothing.
     await until(() => {
-      expect(
-        the_button(the_extension_s_entry(app, 'Ping pong'), words.a_contact.the_offer.wait)
-          .disabled,
-      ).toBe(true)
+      expect(the_extension_s_entry(app, 'Ping pong').getAttribute('data-state')).toBe('wait')
     })
+    the_switch_of(app, 'Ping pong').click()
     await until(() => {
       expect(anna_s.activities_asked()).toEqual([
         { activity: 'withdraw_the_offer_from_a_bond', extension: 'ping_pong', bond: 'L_b' },
@@ -426,11 +472,13 @@ describe('a contact', () => {
     the_button(app.shown(), words.common.back).click()
     await opens_the_contact(app, 'Carla R.')
     await until(() => {
-      expect(the_extension_s_entry(app, 'Ping pong').textContent).toContain(
-        words.a_contact.not_offered,
-      )
+      expect(the_extension_s_entry(app, 'Ping pong').getAttribute('data-state')).toBe('offer')
     })
-    the_button(the_extension_s_entry(app, 'Ping pong'), words.a_contact.the_offer.offer).click()
+    expect(the_switch_of(app, 'Ping pong').checked).toBe(false)
+    expect(the_extension_s_entry(app, 'Ping pong').textContent).toContain(
+      words.a_contact.not_shared,
+    )
+    the_switch_of(app, 'Ping pong').click()
     await until(() => {
       expect(anna_s.activities_asked()).toContainEqual({
         activity: 'offer_an_extension_to_a_bond',
@@ -446,5 +494,49 @@ describe('a contact', () => {
     })
     expect(() => the_extension_s_entry(app, 'Ping pong')).toThrow()
     expect(anna_s.activities_asked()).toHaveLength(3)
+  })
+
+  test('an offer that went well is told by its switch turned, none by a notice; one that did not is told (UX-R23)', async () => {
+    const anna_s = a_node_of_test(anna)
+    opened = opens_the_app({ node: anna_s.node, device: a_device_of_test(['A8', 'A9']) })
+    const app = opened
+    await opens_the_contact(app, 'Carla R.')
+    the_switch_of(app, 'Ping pong').click()
+    await until(() => {
+      expect(anna_s.activities_asked()).toEqual([
+        { activity: 'offer_an_extension_to_a_bond', extension: 'ping_pong', bond: 'L_c' },
+      ])
+    })
+    // Her node offers it, and the activity ends done: the switch is turned, no notice says «Fatto».
+    anna_s.comes_to_hold((now) => ({
+      ...now,
+      offered: [
+        ...now.offered,
+        { bond: 'L_c', offered: [{ extension: 'ping_pong', majors: [1] }] },
+      ],
+    }))
+    anna_s.ends('A8', { ended: 'done', said: said('the_extension_is_offered_again') })
+    await until(() => {
+      expect(the_switch_of(app, 'Ping pong').checked).toBe(true)
+      expect(the_extension_s_entry(app, 'Ping pong').getAttribute('data-state')).toBe(
+        'withdraw_the_offer',
+      )
+    })
+    expect(the_extension_s_entry(app, 'Ping pong').textContent).not.toContain(
+      words.common.how_it_ended.done,
+    )
+    expect(the_words(app)).not.toContain(words.common.how_it_ended.done)
+
+    // Withdrawn, and it cannot be: the end is told by a notice, beside the entry.
+    the_switch_of(app, 'Ping pong').click()
+    await until(() => {
+      expect(anna_s.activities_asked()).toHaveLength(2)
+    })
+    anna_s.ends('A9', { ended: 'cannot_be_done', said: said('the_offer_cannot_be_withdrawn') })
+    await until(() => {
+      expect(the_extension_s_entry(app, 'Ping pong').textContent).toContain(
+        words.common.how_it_ended.cannot_be_done,
+      )
+    })
   })
 })

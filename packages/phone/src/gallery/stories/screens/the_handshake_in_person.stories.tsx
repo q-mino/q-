@@ -23,7 +23,7 @@ const bond = 'G2'
 const opens_the_handshake = (hand: TheStorysHand): Promise<void> =>
   opens_from_her_contacts(
     hand,
-    words.my_contacts.the_entries.the_handshake_in_person,
+    words.my_contacts.the_ways.the_handshake_in_person.name,
     in_person.title,
   )
 

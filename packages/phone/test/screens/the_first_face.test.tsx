@@ -28,9 +28,17 @@ describe('the first face', () => {
     opened = opens_the_app({ node: anna.node, device: a_device_of_test([]) })
     const app = opened
     await until(() => {
-      expect(the_title(app)).toBe(words.the_first_face.title)
+      expect(the_title(app)).toBe(words.the_first_face.what_is_your_name)
     })
     expect(the_button(app.shown(), words.the_first_face.make_it).disabled).toBe(true)
+    // No bar: the welcome in its place, the logotype of Cumino and a line of what it is; then her name.
+    expect(app.shown().querySelector('header.bar')).toBeNull()
+    const welcome = app.shown().querySelector('header[data-part="the-welcome"]')
+    expect(welcome?.textContent).toContain(words.the_first_face.what_cumino_is)
+    expect(app.shown().querySelector('form[data-part="her-name"] h1')?.textContent).toBe(
+      words.the_first_face.what_is_your_name,
+    )
+    expect(the_words(app)).toContain(words.the_first_face.what_a_face_is)
   })
 
   test('her name is kept as a draft as she types it, and given back at the start', async () => {
@@ -58,7 +66,7 @@ describe('the first face', () => {
     opened = opens_the_app({ node: anna.node, device: a_device_of_test(['A1', 'F_a']) })
     const app = opened
     await until(() => {
-      expect(the_title(app)).toBe(words.the_first_face.title)
+      expect(the_title(app)).toBe(words.the_first_face.what_is_your_name)
     })
     types(app.shown(), 'name', 'Anna')
     the_button(app.shown(), words.the_first_face.make_it).click()
@@ -91,11 +99,15 @@ describe('the first face', () => {
     // The server, once (1c, UI-5): the relay her letters go through, what it sees and what not.
     await until(() => {
       expect(the_title(app)).toBe(words.the_server.title)
-      expect(app.shown().textContent).toContain(
-        words.the_server.it_carries_your_letters('https://relay.cumino.test'),
-      )
+      expect(app.shown().textContent).toContain(words.the_server.it_carries_your_letters)
     })
     expect(app.shown().textContent).toContain(words.the_server.it_does_not_see)
+    // The machine's words, one level down, folded: the address of the relay.
+    const its_details = app.shown().querySelector('details')
+    expect(its_details?.open).toBe(false)
+    expect(its_details?.textContent).toContain(
+      words.the_server.its_address('https://relay.cumino.test'),
+    )
     the_button(app.shown(), words.the_server.go_on).click()
     await until(() => {
       expect(the_title(app)).toBe(words.my_contacts.title)
@@ -116,7 +128,7 @@ describe('the first face', () => {
     })
     const app = opened
     await until(() => {
-      expect(the_title(app)).toBe(words.the_first_face.title)
+      expect(the_title(app)).toBe(words.the_first_face.what_is_your_name)
     })
     types(app.shown(), 'name', 'Anna')
     the_button(app.shown(), words.the_first_face.make_it).click()

@@ -57,10 +57,14 @@ const what_ping_pong_asks: user_value.what_an_extension_asks[] = [
 /** The same, in her words. */
 const ping_pong_s_notice = [
   its.what_it_asks.to_send_requests_on_your_bonds,
-  its.to_answer_your_bonds(['usecase/ping']),
+  its.to_answer_your_bonds(),
   its.a_place_on_your_screens.action('Ping', 'a_bond'),
   // A page whose label ping pong's words lack: the fault, in place of the whole line (WEB-22).
   words.common.a_word_missing('the_scores'),
+]
+
+/** What the kernel cannot fence, told apart in the notice, in the sign of a flaw (UX-R18). */
+const ping_pong_s_flaws = [
   its.what_it_asks.all_that_cumino_reaches,
   its.what_it_asks.its_parts_act_with_no_tap,
 ]
@@ -99,14 +103,39 @@ const opens_the_extension = async (app: TheAppOpened, extension: string): Promis
   })
   the_button(app.shown(), extension).click()
   await until(() => {
-    expect(the_title(app)).toBe(its.title)
-    expect(app.shown().querySelector('h2')?.textContent).toBe(extension)
+    // The bar's title is its name (UX-R22).
+    expect(the_title(app)).toBe(extension)
   })
 }
 
-/** The notice, as she reads it: what it asks, in order. */
+/** The notice, a sheet over the screen: what it asks, in order; none while it is closed. */
 const the_notice = (app: TheAppOpened): string[] =>
-  [...app.shown().querySelectorAll('ol li')].map((li) => li.textContent)
+  [...app.shown().querySelectorAll('dialog.sheet ul[data-part="what-it-asks"] li')].map(
+    (li) => li.textContent,
+  )
+
+/** What the kernel cannot fence, in the notice's flaw. */
+const the_flaws_in_the_notice = (app: TheAppOpened): string[] =>
+  [...app.shown().querySelectorAll('dialog.sheet ul[data-part="the-flaws"] li')].map(
+    (li) => li.textContent,
+  )
+
+/** The sheet of the notice, if open: its title is what the extension will be able to do. */
+const the_sheet = (app: TheAppOpened): HTMLDialogElement | null =>
+  app.shown().querySelector<HTMLDialogElement>('dialog.sheet')
+
+/** The switch that turns the extension on and off. */
+const the_switch = (app: TheAppOpened): HTMLInputElement => {
+  const found = app
+    .shown()
+    .querySelector<HTMLInputElement>('[data-part="may"] input[type="checkbox"][role="switch"]')
+  if (found === null) throw new Error('no switch')
+  return found
+}
+
+/** What she may do with the extension now, as the screen says it. */
+const what_she_may = (app: TheAppOpened): string | null | undefined =>
+  app.shown().querySelector('[data-part="may"]')?.getAttribute('data-state')
 
 /** The kernel's mark of the extension on the screen shown, by the name its words give it. */
 const the_mark = (app: TheAppOpened, name: string): HTMLElement => {
@@ -138,34 +167,42 @@ describe('the extensions', () => {
     })
     the_button(app.shown(), words.my_contacts.the_menu).click()
     the_button(app.shown(), words.my_contacts.the_entries.the_extensions).click()
+    // Its row: its name, what it is for, and whether it is on (no version: that is one level down).
+    const what_it_is_for = words.extensions.ping_pong.what_it_is_for
+    expect(what_it_is_for).toBeDefined()
     await until(() => {
       expect(the_words(app)).toContain(
-        `Ping pong ${words.the_extensions.the_version('0.1.0')} ${words.the_extensions.is.not_active}`,
+        `Ping pong ${what_it_is_for ?? ''}${words.the_extensions.is.not_active}`,
       )
     })
+    expect(the_words(app)).not.toContain('0.1.0')
     the_button(app.shown(), words.common.back).click()
     await opens_the_extension(app, 'Ping pong')
-    expect(the_words(app)).toContain(its.is.not_active)
+    expect(the_switch(app).checked).toBe(false)
+    expect(app.shown().querySelector('[data-part="may"]')?.textContent).toContain(its.is.not_active)
     expect(the_notice(app)).toEqual([])
+    expect(the_sheet(app)).toBeNull()
 
-    // The notice, then not accepted: closed, nothing asked.
-    the_button(app.shown(), its.may.activate).click()
+    // The notice, a sheet, then not accepted: closed, nothing asked.
+    the_switch(app).click()
     await until(() => {
       expect(the_notice(app)).toEqual(ping_pong_s_notice)
     })
-    expect(the_words(app)).toContain(its.the_notice('Ping pong', '0.1.0'))
-    // The flaw of an integrated extension, in A's words (USR-7, A, 24 Nov 2026).
-    expect(the_notice(app)).toContain(
-      'Falla: è integrata, quindi fidata: arriva a tutto ciò a cui arriva Cumino, rete compresa. L’elenco dice cosa dichiara, non cosa può fare. Gira dentro l’app e può ridisegnarne lo schermo, cornice compresa: la cornice dice da dove viene ciò che vedi solo se l’estensione la lascia stare.',
+    expect(the_sheet(app)?.getAttribute('aria-label')).toBe(its.the_notice('Ping pong'))
+    // The flaw of an integrated extension, in A's words (USR-7, A, 24 Nov 2026), apart from what it asks.
+    expect(the_flaws_in_the_notice(app)).toEqual(ping_pong_s_flaws)
+    expect(app.shown().querySelector('dialog.sheet')?.textContent).toContain(
+      its.what_cumino_cannot_guarantee,
     )
     the_button(app.shown(), its.do_not_accept).click()
     await until(() => {
       expect(the_notice(app)).toEqual([])
     })
+    expect(the_sheet(app)).toBeNull()
     expect(anna_s.handed()).toEqual([])
 
     // The notice again, accepted: the manifest she was shown.
-    the_button(app.shown(), its.may.activate).click()
+    the_switch(app).click()
     await until(() => {
       expect(the_notice(app)).toEqual(ping_pong_s_notice)
     })
@@ -176,9 +213,11 @@ describe('the extensions', () => {
       ])
     })
     await until(() => {
-      expect(the_button(app.shown(), its.may.wait).disabled).toBe(true)
+      expect(what_she_may(app)).toBe('wait')
     })
+    expect(app.shown().querySelector('[data-part="may"]')?.textContent).toContain(its.may.wait)
     expect(the_notice(app)).toEqual([])
+    expect(the_sheet(app)).toBeNull()
   })
 
   test('a new manifest waits for her to accept it; deactivating asks once', async () => {
@@ -198,15 +237,20 @@ describe('the extensions', () => {
     })
     const app = opened
     await opens_the_extension(app, 'Ping pong')
+    // A new manifest has no switch: the state, and the gesture that reads what it asks.
     expect(the_words(app)).toContain(its.is.waiting_for_the_new_manifest)
+    expect(app.shown().querySelector('[data-part="may"] input[role="switch"]')).toBeNull()
     the_button(app.shown(), its.may.accept_the_new_manifest).click()
     await until(() => {
       expect(the_notice(app)).toEqual([
-        ...ping_pong_s_notice,
+        ping_pong_s_notice[0],
+        ping_pong_s_notice[1],
+        ping_pong_s_notice[2],
+        ping_pong_s_notice[3],
         its.what_it_asks.a_storage_of_its_own,
       ])
     })
-    expect(the_words(app)).toContain(its.the_notice('Ping pong', '0.2.0'))
+    expect(the_sheet(app)?.getAttribute('aria-label')).toBe(its.the_notice('Ping pong'))
     the_button(app.shown(), its.accept).click()
     await until(() => {
       expect(anna_s.activities_asked()).toEqual([
@@ -220,14 +264,17 @@ describe('the extensions', () => {
       extensions: [ping_pong('active', the_manifest('0.2.0'), what_the_new_one_asks)],
     }))
     anna_s.ends('A15', { ended: 'done', said: said('the_extension_is_active') })
+    // Active: its switch is on, and no notice tells that it was done (UX-R23).
     await until(() => {
-      expect(has_a_button(app.shown(), its.may.deactivate)).toBe(true)
+      expect(what_she_may(app)).toBe('deactivate')
+      expect(the_switch(app).checked).toBe(true)
     })
-    the_button(app.shown(), its.may.deactivate).click()
+    expect(the_words(app)).not.toContain(words.common.how_it_ended.done)
+    the_switch(app).click()
     await until(() => {
-      expect(the_button(app.shown(), its.may.wait).disabled).toBe(true)
+      expect(what_she_may(app)).toBe('wait')
     })
-    the_button(app.shown(), its.may.wait).click()
+    the_switch(app).click()
     await until(() => {
       expect(anna_s.activities_asked()).toEqual([
         { activity: 'activate_an_extension', manifest: the_manifest('0.2.0') },
@@ -312,7 +359,7 @@ describe('the extensions', () => {
     // Not active: its news still there. Not installed: no such extension.
     anna_s.comes_to_hold((now) => ({ ...now, extensions: [ping_pong('not_active')] }))
     await until(() => {
-      expect(has_a_button(app.shown(), its.may.activate)).toBe(true)
+      expect(what_she_may(app)).toBe('activate')
     })
     expect(the_mark(app, 'Ping pong').textContent).toContain('Un ping a un contatto tolto')
     expect(the_mark(app, 'Ping pong').textContent).toContain(the_silence)

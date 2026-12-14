@@ -40,12 +40,14 @@ import {
   TheScreenIsShown,
   type TheApp,
   type TheDevice,
+  type TheInformationGiven,
   type ThePartsOfTheApp,
 } from './the_app.ts'
 import { TheExtensions } from './the_extensions.tsx'
 import { TheFirstFace } from './the_first_face.tsx'
 import { TheHandshakeAtADistance } from './the_handshake_at_a_distance.tsx'
 import { TheHandshakeInPerson } from './the_handshake_in_person.tsx'
+import { TheInformation } from './the_information.tsx'
 import { TheIntroduction } from './the_introduction.tsx'
 import { TheServer } from './the_server.tsx'
 import { TheTheme } from './the_theme.tsx'
@@ -99,6 +101,18 @@ export interface TheScreensWiring {
    * the page keeps its own (the gallery's frames, the tests).
    */
   readonly wears_the_theme?: (theme: choices_value.a_theme | undefined) => void
+  /**
+   * What the information's screen tells that is not her node's (UX-R11):
+   * the release and the storage, as the composition root knows them;
+   * without it the screen tells the server only.
+   */
+  readonly the_information?: TheInformationGiven
+  /**
+   * The page's title follows the screen shown (UX-R31): the composition
+   * root gives what writes it (the document's); without it nothing is
+   * written (the gallery's frames, the tests).
+   */
+  readonly titles_the_page?: (title: string) => void
 }
 
 /** No part carried: every slot and page drawn as the app's fault (WEB-23). */
@@ -282,6 +296,9 @@ export const TheScreens = (props: TheScreensWiring) => {
       goes,
       words: (extension) => props.texts.extensions[extension],
       parts: (extension, point) => (props.the_parts ?? no_part)(extension, point),
+      get the_information() {
+        return props.the_information
+      },
     }
     return {
       way,
@@ -371,15 +388,21 @@ export const TheScreens = (props: TheScreensWiring) => {
         return (
           <TheServer
             texts={props.texts.the_server}
-            {...(props.the_relay_s_public_configuration === undefined
-              ? {}
-              : { its_public_configuration: props.the_relay_s_public_configuration })}
+            its_public_configuration={props.the_relay_s_public_configuration}
           />
         )
       case 'the_introduction':
         return <TheIntroduction texts={props.texts.the_introduction} screen={screen} />
       case 'the_theme':
         return <TheTheme texts={props.texts.the_theme} />
+      case 'the_information':
+        return (
+          <TheInformation
+            texts={props.texts.the_information}
+            the_servers={props.texts.the_server}
+            its_public_configuration={props.the_relay_s_public_configuration}
+          />
+        )
     }
   }
   // The focus to the title of the screen shown, at each move of the way
@@ -400,6 +423,14 @@ export const TheScreens = (props: TheScreensWiring) => {
       })
     })
   }, [])
+  // The page's title follows the screen shown (UX-R31): its own title, at each draw of it, so that the
+  // history's entries tell each other apart and a screen reader hears where she is.
+  useEffect(() => {
+    const title = the_main.current
+      ?.querySelector(':scope > div:not([hidden]) > section')
+      ?.getAttribute('aria-label')
+    if (title !== undefined && title !== null) props.titles_the_page?.(title)
+  })
   const strip = root.the_strip.value?.strip
   const why = root.does_not_open.value
   const the_way = root.way.value

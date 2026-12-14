@@ -14,11 +14,14 @@ import {
   a_device_of_test,
   a_history_of_test,
   a_node_of_test,
+  chooses_in_the_menu,
   has_a_button,
   opens_the_app,
   ten_in_rome,
+  takes_a_way_to_a_new_contact,
   texts,
   the_button,
+  the_bell,
   the_page,
   the_title,
   the_words,
@@ -92,18 +95,6 @@ const on = async (app: TheAppOpened, title: string): Promise<void> => {
   })
 }
 
-/** She opens an entry of the menu of her contacts. */
-const chooses = async (app: TheAppOpened, entry: string): Promise<void> => {
-  await until(() => {
-    expect(has_a_button(app.shown(), words.my_contacts.the_menu)).toBe(true)
-  })
-  the_button(app.shown(), words.my_contacts.the_menu).click()
-  await until(() => {
-    expect(has_a_button(app.shown(), entry)).toBe(true)
-  })
-  the_button(app.shown(), entry).click()
-}
-
 /** The addresses of the app's entries, in order. */
 const the_addresses = (history: AHistoryOfTest): readonly string[] =>
   history.the_entries().map((entry) => new URL(entry.url).hash)
@@ -127,12 +118,13 @@ describe("a view's address", () => {
       expect(has_a_button(app.shown(), 'Bruno')).toBe(true)
     })
     the_button(app.shown(), 'Bruno').click()
-    await on(app, words.a_contact.title)
+    // The title of a contact's screen is her name.
+    await on(app, 'Bruno')
     expect(history.the_address()).toBe('#/contatti/L_b')
     expect(history.at()).toBe(1)
     // The refresh: the page opened again on the same history.
     app = opens(node, history)
-    await on(app, words.a_contact.title)
+    await on(app, 'Bruno')
     expect(the_words(app)).toContain('Bruno')
     expect(history.the_address()).toBe('#/contatti/L_b')
     expect(history.the_entries()).toHaveLength(2)
@@ -146,14 +138,14 @@ describe("a view's address", () => {
   test('back across three views to her contacts, then out; her own «Indietro» goes the same way', async () => {
     const history = a_history_of_test()
     const app = opens(anna_s(), history)
-    await chooses(app, words.my_contacts.the_entries.the_extensions)
+    await chooses_in_the_menu(app, words.my_contacts.the_entries.the_extensions)
     await on(app, words.the_extensions.title)
     expect(history.the_address()).toBe('#/estensioni')
     await until(() => {
       expect(has_a_button(app.shown(), 'Ping pong')).toBe(true)
     })
     the_button(app.shown(), 'Ping pong').click()
-    await on(app, words.an_extension.title)
+    await on(app, 'Ping pong')
     expect(history.the_address()).toBe('#/estensioni/ping_pong')
     expect(history.at()).toBe(2)
     // Her own back goes through the browser's history.
@@ -161,7 +153,7 @@ describe("a view's address", () => {
     await on(app, words.the_extensions.title)
     expect(history.at()).toBe(1)
     history.forward()
-    await on(app, words.an_extension.title)
+    await on(app, 'Ping pong')
     history.back()
     await on(app, words.the_extensions.title)
     history.back()
@@ -171,19 +163,63 @@ describe("a view's address", () => {
     expect(history.left()).toBe(true)
   })
 
-  test('a refresh on each view of the menu opens it again', async () => {
+  test('a refresh on each view she can reach opens it again', async () => {
     const node = anna_s()
-    for (const [entry, title, address] of [
-      ['the_handshake_in_person', words.the_handshake_in_person.title, '#/di-persona'],
-      ['the_handshake_at_a_distance', words.the_handshake_at_a_distance.title, '#/a-distanza'],
-      ['the_extensions', words.the_extensions.title, '#/estensioni'],
-      ['what_happened', words.what_happened.title, '#/cosa-e-successo'],
-      ['the_introduction', words.the_introduction.title, '#/introduzione'],
-      ['the_server', words.the_server.title, '#/server'],
-    ] as const) {
+    // Each view, with how she gets there: by the menu, by the sheet of a new contact, by the bell.
+    const views: readonly (readonly [string, string, (app: TheAppOpened) => Promise<void>])[] = [
+      [
+        words.the_handshake_in_person.title,
+        '#/di-persona',
+        (app) =>
+          takes_a_way_to_a_new_contact(
+            app,
+            words.my_contacts.the_ways.the_handshake_in_person.name,
+          ),
+      ],
+      [
+        words.the_handshake_at_a_distance.title,
+        '#/a-distanza',
+        (app) =>
+          takes_a_way_to_a_new_contact(
+            app,
+            words.my_contacts.the_ways.the_handshake_at_a_distance.name,
+          ),
+      ],
+      [
+        words.the_extensions.title,
+        '#/estensioni',
+        (app) => chooses_in_the_menu(app, words.my_contacts.the_entries.the_extensions),
+      ],
+      [
+        words.what_happened.title,
+        '#/cosa-e-successo',
+        async (app) => {
+          await until(() => {
+            expect(app.shown().querySelector('[data-part="what-happened"]')).not.toBeNull()
+          })
+          the_bell(app).click()
+        },
+      ],
+      [
+        words.the_introduction.title,
+        '#/introduzione',
+        (app) => chooses_in_the_menu(app, words.my_contacts.the_entries.the_introduction),
+      ],
+      [
+        words.the_theme.title,
+        '#/tema',
+        (app) => chooses_in_the_menu(app, words.my_contacts.the_entries.the_theme),
+      ],
+      [
+        words.the_information.title,
+        '#/informazioni',
+        (app) => chooses_in_the_menu(app, words.my_contacts.the_entries.the_information),
+      ],
+    ]
+    for (const [title, address, reaches] of views) {
       const history = a_history_of_test()
       let app = opens(node, history)
-      await chooses(app, words.my_contacts.the_entries[entry])
+      await reaches(app)
       await on(app, title)
       expect(history.the_address()).toBe(address)
       app = opens(node, history)
@@ -192,12 +228,17 @@ describe("a view's address", () => {
       history.back()
       await on(app, words.my_contacts.title)
     }
+    // The server's screen is no entry of the menu any more: it is told by the information's, and by its address.
+    const history = a_history_of_test(`${the_page}#/server`)
+    const app = opens(node, history)
+    await on(app, words.the_server.title)
+    expect(the_addresses(history)).toEqual(['#/contatti', '#/server'])
   })
 
   test('an address opened cold opens its view over the screens it is reached from', async () => {
     const history = a_history_of_test(`${the_page}#/estensioni/ping_pong`)
     const app = opens(anna_s(), history)
-    await on(app, words.an_extension.title)
+    await on(app, 'Ping pong')
     expect(the_addresses(history)).toEqual(['#/contatti', '#/estensioni', '#/estensioni/ping_pong'])
     history.back()
     await on(app, words.the_extensions.title)
@@ -322,7 +363,7 @@ describe("the invitation's ticket and the address", () => {
       a_link: the_link,
     })
     const app = opened
-    await on(app, words.an_invitation.title)
+    await on(app, 'Luca')
     expect(the_addresses(history)).toEqual(['#/contatti', '#/invito'])
     expect(JSON.stringify(history.the_entries())).not.toContain('ticket=')
     expect(JSON.stringify(history.the_entries())).not.toContain(luca.secret)
@@ -349,10 +390,10 @@ describe("the invitation's ticket and the address", () => {
       the_link_in: (address) => (address === link ? the_link : undefined),
     })
     const app = opened
-    await chooses(app, words.my_contacts.the_entries.the_extensions)
+    await chooses_in_the_menu(app, words.my_contacts.the_entries.the_extensions)
     await on(app, words.the_extensions.title)
     history.types(link)
-    await on(app, words.an_invitation.title)
+    await on(app, 'Luca')
     expect(the_addresses(history)).toEqual(['#/contatti', '#/estensioni', '#/invito'])
     expect(JSON.stringify(history.the_entries())).not.toContain('ticket=')
     history.back()
@@ -370,7 +411,7 @@ describe("the invitation's ticket and the address", () => {
       the_history: history,
     })
     const app = opened
-    await on(app, words.the_first_face.title)
+    await on(app, words.the_first_face.what_is_your_name)
     expect(history.the_address()).toBe('#/estensioni')
     types(app.shown(), 'name', 'Anna')
     the_button(app.shown(), words.the_first_face.make_it).click()
@@ -407,7 +448,7 @@ describe("the invitation's ticket and the address", () => {
       a_link: the_link,
     })
     const app = opened
-    await on(app, words.the_first_face.title)
+    await on(app, words.the_first_face.what_is_your_name)
     expect(history.location.href).toBe(link)
     types(app.shown(), 'name', 'Anna')
     the_button(app.shown(), words.the_first_face.make_it).click()
@@ -423,7 +464,7 @@ describe("the invitation's ticket and the address", () => {
       expect(has_a_button(app.shown(), words.the_server.go_on)).toBe(true)
     })
     the_button(app.shown(), words.the_server.go_on).click()
-    await on(app, words.an_invitation.title)
+    await on(app, 'Luca')
     expect(the_addresses(history)).toEqual(['#/contatti', '#/invito'])
   })
 })

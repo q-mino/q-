@@ -13,7 +13,7 @@ const at_a_distance = words.the_handshake_at_a_distance
 const opens_the_screen = (hand: TheStorysHand): Promise<void> =>
   opens_from_her_contacts(
     hand,
-    words.my_contacts.the_entries.the_handshake_at_a_distance,
+    words.my_contacts.the_ways.the_handshake_at_a_distance.name,
     at_a_distance.title,
   )
 

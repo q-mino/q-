@@ -22,6 +22,7 @@ import {
   opens_the_app,
   ten_in_rome,
   texts,
+  taps_the_face_of,
   the_button,
   until,
   type HowItAnswersTheParts,
@@ -72,8 +73,8 @@ const anna: Partial<WhatTheNodeHolds> = {
 
 /** The row of her contacts whose title holds these words. */
 const the_row = (app: TheAppOpened, name: string): HTMLElement => {
-  const row = [...app.shown().querySelectorAll<HTMLElement>('li.row')].find(
-    (li) => li.querySelector('[data-part="title"]')?.textContent === name,
+  const row = [...app.shown().querySelectorAll<HTMLElement>('li.person-row')].find(
+    (li) => li.querySelector(':scope > [data-part="title"]')?.textContent === name,
   )
   if (row === undefined) throw new Error(`no row "${name}"`)
   return row
@@ -121,7 +122,7 @@ describe('a part of an extension’s, drawn (K-3)', () => {
     await until(() => {
       expect(the_row(app, 'Bruno')).toBeDefined()
     })
-    the_button(the_row(app, 'Bruno'), 'Bruno').click()
+    taps_the_face_of(app, 'Bruno')
     await until(() => {
       expect(app.shown().querySelector('.slot[data-place="a_bond"] .the-greetings')).not.toBeNull()
     })
@@ -237,7 +238,7 @@ describe('a part of an extension’s, drawn (K-3)', () => {
       expect(follows).toBe(1)
     })
     // Bruno's screen on top: her contacts kept under it, not shown, the row's follow ended at once for the part.
-    the_button(the_row(app, 'Bruno'), 'Bruno').click()
+    taps_the_face_of(app, 'Bruno')
     // The part is drawn before its follow is asked (the fence reads the extensions first): wait for both.
     await until(() => {
       expect(app.shown().querySelector('.a-follow')).not.toBeNull()

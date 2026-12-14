@@ -57,8 +57,15 @@ export const a_screen = z.discriminatedUnion('screen', [
   z.strictObject({ screen: z.literal('an_invitation'), link: what_it_holds }),
   /** The extensions installed. */
   z.strictObject({ screen: z.literal('the_extensions') }),
-  /** An extension's own screen: its manifest, its activation, its places and its news (EXT-16). */
-  z.strictObject({ screen: z.literal('an_extension'), extension: user.value.an_extension }),
+  /**
+   * An extension's own screen: its manifest, its activation, its places and its news (EXT-16);
+   * opened from the home's proposal to turn it on (UX-R9), its notice already open.
+   */
+  z.strictObject({
+    screen: z.literal('an_extension'),
+    extension: user.value.an_extension,
+    the_notice: z.literal('open').optional(),
+  }),
   /** A page of an extension: a screen whose content is the extension's part, in its mark (EXT-16). */
   z.strictObject({
     screen: z.literal('a_page'),
@@ -72,8 +79,10 @@ export const a_screen = z.discriminatedUnion('screen', [
   z.strictObject({ screen: z.literal('the_server') }),
   /** The introduction: three cards that tell what Cumino is, read the first time after her first face or again from the menu (UI-6). */
   z.strictObject({ screen: z.literal('the_introduction'), read: how_the_introduction_is_read }),
-  /** The theme the app is drawn in, chosen from the menu (USR-10, WEB-32). */
+  /** The settings: the theme the app is drawn in (USR-10, WEB-32) and, of the look, the size of its text (WEB-34), chosen from the menu. */
   z.strictObject({ screen: z.literal('the_theme') }),
+  /** The information (UX-R11): this release, the data on the phone, the server; read from the menu. */
+  z.strictObject({ screen: z.literal('the_information') }),
 ])
 
 /** The screens she opened, the last the one shown; back goes to the one before (UI-1). */
@@ -168,12 +177,21 @@ export const the_confirmation = z.discriminatedUnion('state', [
   z.strictObject({ state: z.literal('received'), at: date_time }),
 ])
 
-/** A contact in her list (`my_bonds`): the name she gives it, as it introduced itself, whether it has her yet. */
+/**
+ * A contact in her list (`my_bonds`): the name she gives it, as it introduced
+ * itself, whether it has her yet. Since the home is a list of chats (UX-R2):
+ * when they shook hands, where her node tells it, and when her node last
+ * sent a request of an extension on the bond (a message, a ping: what the
+ * kernel's post office records, never what the request held), none before
+ * the first. [Q, C, high impact: A to discuss, 14 Dec 2026]
+ */
 export const a_contact_seen = z.strictObject({
   bond: user.value.a_bond,
   name: z.string().min(1).max(80),
   introduced_as: z.string().min(1).max(80),
   confirmation: the_confirmation,
+  handshake_at: date_time.optional(),
+  last_activity_at: date_time.optional(),
 })
 
 /**

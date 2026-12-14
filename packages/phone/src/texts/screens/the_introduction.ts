@@ -9,22 +9,22 @@ export const the_introduction = {
     what_cumino_is: {
       title: 'Una rete di mani strette',
       says: [
-        'Cumino è una rete di lettere fra persone vere, senza un centro: nessuno la possiede, ogni telefono è un nodo.',
-        'Un contatto è una mano stretta. Vi scambiate i segni di persona, inquadrando a vicenda i vostri QR, o a distanza, con un link. Nessuno ti scrive se non vi siete stretti la mano.',
+        'Cumino è una rete di messaggi fra persone vere, senza un centro: nessuno la possiede, ogni telefono ne è un pezzo.',
+        'Un contatto è una mano stretta. Ve la stringete di persona, inquadrando ognuno il codice dell’altro, o a distanza, con un link. Nessuno ti scrive se non vi siete stretti la mano.',
       ],
     },
     how_the_letters_travel: {
       title: 'Le lettere viaggiano sigillate',
       says: [
-        'Ogni lettera parte sigillata dal tuo telefono e passa da un server, che vede le buste: quando arrivano e quanto pesano, non chi sei né cosa c’è dentro.',
+        'Ogni messaggio viaggia in una lettera: parte sigillata dal tuo telefono e passa da un server, che vede le buste: quando arrivano e quanto pesano, non chi sei né cosa c’è dentro.',
         'Se il server non risponde, le lettere aspettano sul telefono e partono appena torna.',
       ],
     },
     the_extensions: {
       title: 'Il resto lo accendi tu',
       says: [
-        'Da solo Cumino fa poco: tiene i tuoi contatti e porta le lettere. Ogni altra cosa è un’estensione, che accendi tu e offri ai contatti che vuoi.',
-        'La prima è il ping pong: accendila da Estensioni, offrila a un contatto e manda un ping. Se dall’altra parte è accesa anche lì, torna un pong.',
+        'Da solo Cumino fa poco: tiene i tuoi contatti e porta le lettere. Ogni altra cosa è un’estensione, che accendi tu e usi con i contatti che vuoi.',
+        'La prima da accendere è Messaggi, per scrivervi: te la propone la schermata dei contatti. Poi c’è il ping pong, il gioco per capire Cumino: mandi un ping e, se dall’altra parte è acceso, torna un pong.',
       ],
     },
   },

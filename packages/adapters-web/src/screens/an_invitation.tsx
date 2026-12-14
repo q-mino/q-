@@ -11,7 +11,7 @@ import type * as an_invitation_value from '@q-mino/domains/ui/an_invitation/_val
 import type * as ui_value from '@q-mino/domains/ui/_value.ts'
 import type * as activities_value from '@q-mino/domains/user/activities/_value.ts'
 import { useEffect } from 'preact/hooks'
-import { Field, Gesture, Notice, Screen } from '../design/index.ts'
+import { Face, Field, Gesture, Notice, Screen } from '../design/index.ts'
 import { a_screen, kept, what_it_is_given } from './a_screen.ts'
 import { Back, the_kind_of_an_end } from './parts.tsx'
 import { the_app, the_words_of_an_end, what_it_asked_now } from './the_app.ts'
@@ -29,6 +29,11 @@ export interface AnInvitationTexts {
   /** Told while on its way: offline, it waits for the network. */
   readonly it_waits_offline: string
   readonly bonded: (name: string) => string
+  /** Under it, how they shook hands. */
+  readonly at_a_distance: string
+  /** The ways out once bonded (UX-R12). */
+  readonly open_the_contact: string
+  readonly to_my_contacts: string
   readonly bonded_already: (name: string) => string
   readonly no_longer_holds: (name: string) => string
 }
@@ -102,7 +107,11 @@ export const AnInvitation = (props: {
   const taps = (does: () => void) => ({ does: 'taps', taps: does }) as const
   return (
     <Screen
-      title={props.texts.title}
+      title={
+        shown !== undefined && 'introduced_as' in shown && shown.introduced_as !== ''
+          ? shown.introduced_as
+          : props.texts.title
+      }
       state={shown?.shows}
       back={
         <Back
@@ -122,6 +131,9 @@ export const AnInvitation = (props: {
             accepts()
           }}
         >
+          <div data-part="who">
+            <Face name={shown.introduced_as} of={shown.introduced_as} size="large" />
+          </div>
           <p>{props.texts.wants_to_shake_your_hand(shown.introduced_as)}</p>
           <p>{props.texts.if_you_accept}</p>
           <Field
@@ -143,7 +155,7 @@ export const AnInvitation = (props: {
               does={{ does: 'submits' }}
             />
             <Gesture
-              kind="secondary"
+              kind="quiet"
               label={props.texts.decline}
               does={taps(() => {
                 screen.happens({ happens: 'she_declines' })
@@ -159,11 +171,36 @@ export const AnInvitation = (props: {
         </>
       )}
       {shown?.shows === 'bonded' && (
-        <Notice kind="done">
-          {shown.already
-            ? props.texts.bonded_already(shown.introduced_as)
-            : props.texts.bonded(shown.introduced_as)}
-        </Notice>
+        <>
+          <Notice
+            kind="done"
+            title={
+              shown.already
+                ? props.texts.bonded_already(shown.introduced_as)
+                : props.texts.bonded(shown.introduced_as)
+            }
+          >
+            {shown.already ? '' : props.texts.at_a_distance}
+          </Notice>
+          <div data-part="gestures">
+            {shown.bond !== undefined && (
+              <Gesture
+                kind="primary"
+                label={props.texts.open_the_contact}
+                does={taps(() => {
+                  screen.happens({ happens: 'she_opens_the_contact' })
+                })}
+              />
+            )}
+            <Gesture
+              kind={shown.bond === undefined ? 'primary' : 'quiet'}
+              label={props.texts.to_my_contacts}
+              does={taps(() => {
+                screen.happens({ happens: 'she_goes_to_her_contacts' })
+              })}
+            />
+          </div>
+        </>
       )}
       {shown?.shows === 'the_invitation_no_longer_holds' && (
         <>

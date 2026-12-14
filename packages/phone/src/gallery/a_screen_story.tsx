@@ -5,7 +5,13 @@
 // Lavagna) its own node, its own play. [Q, C, 24 Nov 2026]
 
 import type { TheCameras } from '@q-mino/adapters-web'
-import { TheScreens, type TheDevice, type ThePartsOfTheApp } from '@q-mino/adapters-web/screens'
+import {
+  TheScreens,
+  type TheDevice,
+  type TheInformationGiven,
+  type ThePartsOfTheApp,
+} from '@q-mino/adapters-web/screens'
+import type { ASizeOfTheText } from '@q-mino/adapters-web'
 import type * as boundary from '@q-mino/boundary'
 import type * as ui_value from '@q-mino/domains/ui/_value.ts'
 import { useRef } from 'preact/hooks'
@@ -15,6 +21,7 @@ import {
   a_device_of_test,
   a_node_of_test,
   a_sharing_of_test,
+  a_size_of_the_text_of_test,
   type ACameraOfTest,
   type ANodeOfTest,
   type HowItAnswersTheParts,
@@ -32,6 +39,12 @@ export interface TheStorysHand {
   readonly taps: (words: string) => void
   /** She types in the field of the screen shown, by its name. */
   readonly types: (field: string, text: string) => void
+  /** She taps the face of a row of her contacts, by the name of the contact: its card. */
+  readonly taps_the_face_of: (name: string) => void
+  /** She turns the switch with these words, on the screen shown. */
+  readonly turns: (words: string) => void
+  /** She chooses the answer with these words of a question of the screen shown (a radio). */
+  readonly chooses: (words: string) => void
   /** Until the check holds, three seconds at most. */
   readonly until: (check: () => boolean) => Promise<void>
   /** Until the screen shown has these words. */
@@ -54,6 +67,10 @@ export interface AScreenStorysSetting {
   readonly parts?: ThePartsOfTheApp
   /** How her node answers what the parts ask (K-3); greetings' greeting by default. */
   readonly answers?: HowItAnswersTheParts
+  /** The release and the storage, told on the information's screen (UX-R11), as the composition root gives them; none by default. */
+  readonly the_information?: TheInformationGiven
+  /** The size of the text the page holds (WEB-34): given, the settings offer it, the page's own recording what she chooses; none, none offered. */
+  readonly the_size_of_the_text?: ASizeOfTheText
   /** Whether her phone shares (Web Share); it does by default. */
   readonly shares?: boolean
   /** How many cameras her phone has; one by default. */
@@ -110,6 +127,28 @@ const a_hand = (
       input.value = text
       input.dispatchEvent(new Event('input', { bubbles: true }))
     },
+    taps_the_face_of: (name) => {
+      const row = [...shown().querySelectorAll<HTMLElement>('li.person-row')].find(
+        (one) => one.querySelector(':scope > [data-part="title"]')?.textContent === name,
+      )
+      const face = row?.querySelector<HTMLButtonElement>('button.face')
+      if (face === null || face === undefined) throw new Error(`no face of "${name}"`)
+      face.click()
+    },
+    turns: (words) => {
+      const the_switch = [...shown().querySelectorAll<HTMLElement>('label.switch')]
+        .find((one) => one.querySelector('[data-part="label"]')?.textContent === words)
+        ?.querySelector<HTMLInputElement>('input[role="switch"]')
+      if (the_switch === null || the_switch === undefined) throw new Error(`no switch "${words}"`)
+      the_switch.click()
+    },
+    chooses: (words) => {
+      const the_radio = [...shown().querySelectorAll<HTMLElement>('label.choice')]
+        .find((one) => one.querySelector('[data-part="name"]')?.textContent === words)
+        ?.querySelector<HTMLInputElement>('input[type="radio"]')
+      if (the_radio === null || the_radio === undefined) throw new Error(`no choice "${words}"`)
+      the_radio.click()
+    },
     until,
     until_it_says: (words) =>
       until(() => (the_screen_shown(the_root.current)?.textContent ?? '').includes(words)),
@@ -141,20 +180,30 @@ export const AScreenStory = (props: AScreenStorysSetting) => {
     )
   }
   const { node, camera } = made.current
+  // The size of the text of a story: the page's own, in memory, made once for the story.
+  const the_size = useRef(
+    props.the_size_of_the_text === undefined
+      ? undefined
+      : a_size_of_the_text_of_test(props.the_size_of_the_text),
+  )
   return (
     <div class="a-screen-story" ref={the_root}>
       <TheScreens
         node={node.node}
-        device={a_device_of_test(
-          the_ids,
-          props.scans ?? camera.scans,
-          a_sharing_of_test(props.shares ?? true),
-        )}
+        device={{
+          ...a_device_of_test(
+            the_ids,
+            props.scans ?? camera.scans,
+            a_sharing_of_test(props.shares ?? true),
+          ),
+          ...(the_size.current === undefined ? {} : { the_size_of_the_text: the_size.current }),
+        }}
         texts={
           props.words === undefined ? texts.screens : { ...texts.screens, extensions: props.words }
         }
         {...(props.a_link === undefined ? {} : { a_link: props.a_link })}
         {...(props.parts === undefined ? {} : { the_parts: props.parts })}
+        {...(props.the_information === undefined ? {} : { the_information: props.the_information })}
         {...(props.the_relay_s_public_configuration === undefined
           ? {}
           : { the_relay_s_public_configuration: props.the_relay_s_public_configuration })}

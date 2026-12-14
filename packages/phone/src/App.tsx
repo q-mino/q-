@@ -1,4 +1,4 @@
-import { signal } from '@preact/signals'
+import { signal, type Signal } from '@preact/signals'
 import type { JSX } from 'preact'
 import { useEffect, useRef } from 'preact/hooks'
 import {
@@ -9,7 +9,8 @@ import {
   type WhyItDoesNotStart,
   type WhyItStopped,
 } from './node/index.ts'
-import { Flaw, Gesture, Notice, Why } from '@q-mino/adapters-web/design'
+import { Gesture, Notice, Signature, Why } from '@q-mino/adapters-web/design'
+import type { TheInformationGiven } from '@q-mino/adapters-web/screens'
 import { the_build } from './build_info.ts'
 import { the_repository } from './the_project.ts'
 import { texts } from './texts/index.ts'
@@ -18,18 +19,21 @@ import { UpdatePrompt } from './UpdatePrompt.tsx'
 // The app's frame (PWA-2, PWA-5): the node's start in this tab and what it
 // came to, each a screen of its own, the kernel's screens once it runs
 // (WEB-18); the storage the browser keeps or may clear, told (WEB-11, F6);
-// the update with notice; where the files come from. A node that stops by
+// the update with notice. Since U4 (UX-R11) the storage is told once, in a
+// notice she closes, and stays in «Informazioni» with the release, which
+// the screens tell there: nothing is pinned over or under every screen.
+// While it opens, the logo and the name on the theme's paper (UX-R34). A node that stops by
 // itself (another tab took it, a new release closed it) says so and offers
 // to open it here again (WEB-10). The data of an older test release (WEB-8),
 // met at the start or by the screens' first reads, can be cleared on the
 // test channel only: the node stopped, its database deleted, the app opened
 // again.
 
-// The commit's instant, told in the device's zone and the Italian way (A, 23 Nov 2026).
-const the_time_of = (instant: string): string =>
-  new Intl.DateTimeFormat('it-IT', { dateStyle: 'short', timeStyle: 'short' }).format(
-    Date.parse(instant),
-  )
+/** The key under which the page keeps that she closed the notice of the storage, by what it told (told again if the browser's answer changes). */
+const the_key_of_the_storage_told = 'cumino.told.the_storage'
+
+/** What the page keeps of what she was told once: its local storage, which a private window may refuse (WEB-5). */
+export type WhatThePageKeeps = () => Pick<Storage, 'getItem' | 'setItem'>
 
 /** What the app shows now: the start under way, or what it came to; the data being cleared (WEB-8). */
 type TheAppNow =
@@ -50,7 +54,10 @@ export interface TheAppsWiring {
   readonly screens: (
     node: ANodeRunning,
     clears_the_data_and_starts_again: (() => void) | undefined,
+    the_information: TheInformationGiven,
   ) => JSX.Element
+  /** What the page keeps of what she was told once (UX-R11): its local storage, given as it is. */
+  readonly keeps: WhatThePageKeeps
   readonly reopens: () => void
   readonly clears_the_data: () => Promise<void>
 }
@@ -73,8 +80,9 @@ export const App = (props: TheAppsWiring) => {
   return (
     <div class="app" data-state={it.now}>
       {(it.now === 'opening' || it.now === 'clearing_the_data') && (
-        <div data-part="told">
-          <Notice kind="waiting">{texts.start.opening}</Notice>
+        <div data-part="opening" role="status">
+          <Signature size="large" named={texts.app.reading} />
+          <p>{texts.start.opening}</p>
         </div>
       )}
       {it.now === 'another_tab' && (
@@ -154,26 +162,9 @@ export const App = (props: TheAppsWiring) => {
           clears_the_data_and_starts_again={
             on_the_test_channel ? clears_the_data_and_starts_again : undefined
           }
+          keeps={props.keeps}
         />
       )}
-      <footer class="about">
-        {the_build.channel !== 'release' && (
-          <p data-part="channel">
-            <strong>{texts.app.testChannel}</strong>
-          </p>
-        )}
-        <h2>{texts.about.title}</h2>
-        <p>
-          {texts.app.name} ({texts.app.reading}) · {texts.about.version}: {the_build.version} ·{' '}
-          {texts.about.code}:{' '}
-          <a href={`${the_repository}/commit/${the_build.commit}`}>
-            {the_build.commit.slice(0, 7)}
-          </a>
-          {the_build.committed_at !== 'unknown' && (
-            <> {texts.about.committed_on(the_time_of(the_build.committed_at))}</>
-          )}
-        </p>
-      </footer>
       <UpdatePrompt before_the_update={before_the_update} />
     </div>
   )
@@ -234,12 +225,22 @@ const the_gesture_on = (
         clears(node)
       }
 
-/** A node running: the storage told (WEB-11), and its screens, made once for it. */
+/** What she was told of the storage and closed, as the page kept it; none kept, or a storage refused: nothing. */
+const what_was_told = (keeps: WhatThePageKeeps): string | null => {
+  try {
+    return keeps().getItem(the_key_of_the_storage_told)
+  } catch {
+    return null
+  }
+}
+
+/** A node running: the storage told once, until she closes it (WEB-11, UX-R11), and its screens, made once for it. */
 const TheNodeRunning = (props: {
   node: ANodeRunning
   screens: TheAppsWiring['screens']
   /** Her gesture on the data of an older test release, on the test channel only (WEB-8). */
   clears_the_data_and_starts_again: ((node: ANodeRunning | undefined) => void) | undefined
+  keeps: WhatThePageKeeps
 }) => {
   const screens = useRef<{ readonly node: ANodeRunning; readonly drawn: JSX.Element } | undefined>(
     undefined,
@@ -250,17 +251,46 @@ const TheNodeRunning = (props: {
       drawn: props.screens(
         props.node,
         the_gesture_on(props.node, props.clears_the_data_and_starts_again),
+        {
+          release: {
+            version: the_build.version,
+            commit: the_build.commit,
+            committed_at: the_build.committed_at === 'unknown' ? undefined : the_build.committed_at,
+            the_code: `${the_repository}/commit/${the_build.commit}`,
+            on_the_test_channel: the_build.channel !== 'release',
+          },
+          storage: props.node.the_storage,
+        },
       ),
     }
+  // What she was told of the storage and closed, as the page kept it: told again only if the browser's answer changed.
+  const made = useRef<Signal<string | null> | undefined>(undefined)
+  made.current ??= signal(what_was_told(props.keeps))
+  const the_storage_told = made.current
+  const told = the_storage_told.value
   return (
     <>
-      {props.node.the_storage !== 'persistent' && (
+      {props.node.the_storage !== 'persistent' && told !== props.node.the_storage && (
         <div data-part="the-storage" data-state={props.node.the_storage}>
-          <Flaw title={texts.the_storage.title}>
+          <Notice
+            kind="information"
+            title={texts.the_storage.title}
+            closes={{
+              label: texts.the_storage.understood,
+              taps: () => {
+                the_storage_told.value = props.node.the_storage
+                try {
+                  props.keeps().setItem(the_key_of_the_storage_told, props.node.the_storage)
+                } catch {
+                  // A storage refused: told again at the next start.
+                }
+              },
+            }}
+          >
             {props.node.the_storage === 'best_effort'
               ? texts.the_storage.best_effort
               : texts.the_storage.not_told}
-          </Flaw>
+          </Notice>
         </div>
       )}
       {screens.current.drawn}

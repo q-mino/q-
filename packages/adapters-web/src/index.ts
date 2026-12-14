@@ -40,6 +40,12 @@ export {
   the_key_of_the_theme,
   the_scheme_of,
   the_theme_on_the_page,
+  the_key_of_the_size_of_the_text,
+  the_size_of_the_text_on_the_page,
+  the_sizes_of_the_text,
+  type ASizeOfTheText,
+  type ThePageOfTheSizeOfTheText,
+  type TheSizeOfTheText,
   type AScheme,
   type ThePageOfTheTheme,
 } from './theme/index.ts'

@@ -12,6 +12,7 @@ import {
   opens_the_app,
   ten_in_rome,
   texts,
+  the_bell,
   the_button,
   the_title,
   the_words,
@@ -57,14 +58,21 @@ describe('what happened', () => {
     const quiet = a_node_of_test(anna)
     opened = opens_the_app({ node: quiet.node, device: a_device_of_test([]) })
     const first = opened
+    // The bell of the home says nothing waits there, and opens the screen all the same.
     await until(() => {
-      expect(has_a_button(first.shown(), words.my_contacts.the_menu)).toBe(true)
+      expect(has_a_button(first.shown(), words.my_contacts.what_happened)).toBe(true)
     })
-    the_button(first.shown(), words.my_contacts.the_menu).click()
-    the_button(first.shown(), words.my_contacts.the_entries.what_happened).click()
+    expect(the_bell(first).textContent).toBe(words.my_contacts.what_happened)
+    expect(
+      first.shown().querySelector('[data-part="what-happened"]')?.getAttribute('data-state'),
+    ).toBe('no')
+    expect(first.shown().querySelector('[data-part="what-happened"] .badge')).toBeNull()
+    the_bell(first).click()
     await until(() => {
+      expect(the_title(first)).toBe(words.what_happened.title)
       expect(the_words(first)).toContain(words.what_happened.nothing_happened)
     })
+    expect(the_words(first)).toContain(words.what_happened.nothing_happened_says)
     first.closes()
 
     const the_kernel_s_letter = user_value.a_held_letter.parse({
@@ -97,14 +105,34 @@ describe('what happened', () => {
     })
     opened = opens_the_app({ node: anna_s.node, device: a_device_of_test(['A18', 'A19']) })
     const app = opened
+    // The bell carries the count: the letters held and what happened (2 + 2), and opens the screen.
     await until(() => {
-      expect(has_a_button(app.shown(), words.my_contacts.something_happened(2, 2))).toBe(true)
+      expect(the_bell(app).querySelector('[data-part="words"]')?.textContent).toBe(
+        words.my_contacts.something_happened(2, 2),
+      )
     })
-    the_button(app.shown(), words.my_contacts.something_happened(2, 2)).click()
+    expect(
+      app.shown().querySelector('[data-part="what-happened"]')?.getAttribute('data-state'),
+    ).toBe('yes')
+    expect(
+      app.shown().querySelector('[data-part="what-happened"] .badge [aria-hidden="true"]')
+        ?.textContent,
+    ).toBe('4')
+    the_bell(app).click()
     await until(() => {
       expect(the_title(app)).toBe(words.what_happened.title)
       expect(the_words(app)).toContain(words.what_happened.the_activities.rename_a_bond)
     })
+    // The order: the kernel's news, the marks, then what is in progress.
+    expect(
+      [...app.shown().querySelectorAll('section[aria-label]')]
+        .map((section) => section.getAttribute('aria-label'))
+        .filter((label) => label !== words.what_happened.title),
+    ).toEqual([
+      words.what_happened.the_kernels,
+      words.common.the_mark_of('Ping pong'),
+      words.what_happened.in_progress,
+    ])
     const the_kernel_s = the_section(app, words.what_happened.the_kernels)
     expect(the_kernel_s.textContent).toContain('La conferma a Bruno')
     expect(the_kernel_s.textContent).toContain(news.why_it_is_held.it_could_not_be_delivered)

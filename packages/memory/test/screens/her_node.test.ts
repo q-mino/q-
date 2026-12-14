@@ -401,6 +401,8 @@ describe('her node, over a phone of the stack', () => {
         name: 'Bruno',
         introduced_as: 'Bruno',
         confirmation: { state: 'received', at: '2026-11-20T10:00:00.000Z' },
+        // When they shook hands, as the card tells it (UX-R2); no request of an extension sent yet.
+        handshake_at: '2026-11-20T10:00:00.000Z',
       },
     ])
     expect(await anna.her.a_contact('L_b')).toEqual({
@@ -423,6 +425,87 @@ describe('her node, over a phone of the stack', () => {
     ).toMatchObject({ ended: 'done' })
     expect(await anna.her.offered_to('L_b')).toEqual([{ extension: 'ping_pong', majors: [1] }])
     expect(await anna.her.the_offers()).toEqual([{ extension: 'ping_pong', bonds: ['L_b'] }])
+  })
+
+  test('a contact’s last activity is when her node last sent a request of an extension on its bond, none before; a question of the kernel’s is none', async () => {
+    const story = await a_story()
+    const anna = await anna_with_her_face(story)
+    const bruno = await a_node(story, {
+      phone: 2,
+      face_id: 'F_b',
+      name: 'Bruno',
+      installed: 'not_installed',
+    })
+    await anna.asks_and_it_ends('A1', { activity: 'prepare_a_ticket', bond: 'L_b', face: 'F_a' })
+    const in_the_link = the_ticket_in_a_link((await anna.her.her_ticket('L_b'))?.link ?? '')
+    if (in_the_link.carries !== 'a_ticket') throw new Error('no ticket in her link')
+    await bruno.prepares_a_ticket('L_a')
+    await bruno.opens_their_ticket({
+      bond_id: 'L_a',
+      their_ticket: in_the_link.ticket,
+      name: 'Anna',
+    })
+    const letter = bruno.letters().at(-1)
+    if (letter === undefined) throw new Error('no introduction of Bruno’s')
+    await anna.receives(await bruno.carries(letter))
+    const [shown] = await anna.her.the_extensions()
+    if (shown === undefined) throw new Error('no extension shown')
+    await anna.asks_and_it_ends('A2', {
+      activity: 'activate_an_extension',
+      manifest: shown.manifest,
+    })
+    const following = anna.follows_the_office()
+    await until(() => anna.the_life_of('ping_pong') === 'running', 'ping pong loaded')
+    // Her node is followed, as the home follows it: the facts of the log are read as they are told.
+    let told = 0
+    const stops = anna.her.when_it_changes(() => {
+      told += 1
+    })
+    await until(() => told > 0, 'the log caught up')
+    const the_last_activity = async () => (await anna.her.her_contacts()).at(0)?.last_activity_at
+    expect(await the_last_activity()).toBeUndefined()
+
+    // Her node asks Bruno what they have in common: the kernel's own question, no activity of hers.
+    expect(
+      await anna.asks_and_it_ends('A3', {
+        activity: 'ask_a_bond_for_the_extensions_in_common',
+        bond: 'L_b',
+        offered: await anna.her.offered_to('L_b'),
+      }),
+    ).toMatchObject({ ended: 'done' })
+    await quiet()
+    // The question left her node (it waits for its answer), and it is no activity.
+    expect(await anna.her.the_extensions_in_common_with('L_b')).toEqual({ answer: 'waiting' })
+    expect(await the_last_activity()).toBeUndefined()
+
+    // A ping of ping pong, sent as she would: the request of an extension, at the time it declares.
+    const fenced = through_a_parts_fence({
+      part: { extension: 'ping_pong', shown: true },
+      active: true,
+      message: {
+        message: 'invoke',
+        id: 'x1',
+        use_case: 'usecase/send_a_ping',
+        version: '1.0.0',
+        input: { bond: 'L_b' },
+      },
+      now: '2026-11-20T10:00:00.000Z',
+    })
+    if (fenced.fenced !== 'served') throw new Error('the fence refused it')
+    const flow = anna.her.a_part_asks(fenced)[Symbol.asyncIterator]()
+    expect((await flow.next()).value).toMatchObject({ event: 'the_ping_is_sent' })
+    await flow.return?.(undefined)
+    await until(async () => (await the_last_activity()) !== undefined, 'the ping read')
+    expect(await the_last_activity()).toBe('2026-11-20T10:00:00.000Z')
+    expect(await anna.her.her_contacts()).toEqual([
+      expect.objectContaining({
+        bond: 'L_b',
+        handshake_at: '2026-11-20T10:00:00.000Z',
+        last_activity_at: '2026-11-20T10:00:00.000Z',
+      }),
+    ])
+    stops()
+    await following.stop()
   })
 
   test('the extensions show ping pong not active, with what it asks; active once she activates it', async () => {
@@ -462,11 +545,12 @@ describe('her node, over a phone of the stack', () => {
       told += 1
     })
     await quiet()
-    expect(told).toBe(0)
+    // Told once at the start, when the log has caught up: the screens read her node again (the home's order).
+    expect(told).toBe(1)
     await anna.her.asks(
       an_activity('A1', { activity: 'make_my_first_face', face: 'F_a', name: 'Anna' }),
     )
-    await until(() => told > 0, 'a change told')
+    await until(() => told > 1, 'a change told')
     await anna.how_it_ended('A1')
     stops()
     const told_when_stopped = told

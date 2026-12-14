@@ -64,3 +64,58 @@ export const the_theme_on_the_page =
       // A storage refused (a private window, the site's data blocked): nothing kept.
     }
   }
+
+/**
+ * The size of the text she chose (WEB-34, UX-R29): as it is, large, or
+ * larger: a multiplier of the type's roles, said on the page's root
+ * (`data-text-size`). It is the device's, not her node's: how large she
+ * reads is of this screen and these eyes, so the page keeps it (its local
+ * storage, as it keeps the theme for its first paint) and her node knows
+ * nothing of it. [Q, C, 14 Dec 2026]
+ */
+export const the_sizes_of_the_text = ['as_it_is', 'large', 'larger'] as const
+
+/** A size of the text. */
+export type ASizeOfTheText = (typeof the_sizes_of_the_text)[number]
+
+/** The key the size of the text is kept under, in the origin's local storage (`phone/public/the_theme.js` reads it). */
+export const the_key_of_the_size_of_the_text = 'cumino.text_size'
+
+/** The size of the text of a page: read, and chosen. */
+export interface TheSizeOfTheText {
+  readonly reads: () => ASizeOfTheText
+  readonly chooses: (size: ASizeOfTheText) => void
+}
+
+/** The page's parts the size of the text is worn on (WEB-5): its document's root, and its local storage, which a private window may refuse. */
+export interface ThePageOfTheSizeOfTheText {
+  readonly document: Pick<Document, 'documentElement'>
+  readonly storage: () => Pick<Storage, 'setItem' | 'removeItem'>
+}
+
+/**
+ * The size of the text on the page: read from its root, where the page's
+ * first script wrote what was kept; chosen, said on the root and kept for
+ * the next start (none kept for the size as it is). A storage refused keeps
+ * nothing: the next start is drawn as it is.
+ */
+export const the_size_of_the_text_on_the_page = (
+  page: ThePageOfTheSizeOfTheText,
+): TheSizeOfTheText => ({
+  reads: () => {
+    const said = page.document.documentElement.dataset['textSize']
+    return said === 'large' || said === 'larger' ? said : 'as_it_is'
+  },
+  chooses: (size) => {
+    const root = page.document.documentElement
+    if (size === 'as_it_is') delete root.dataset['textSize']
+    else root.dataset['textSize'] = size
+    try {
+      const storage = page.storage()
+      if (size === 'as_it_is') storage.removeItem(the_key_of_the_size_of_the_text)
+      else storage.setItem(the_key_of_the_size_of_the_text, size)
+    } catch {
+      // A storage refused (a private window, the site's data blocked): nothing kept.
+    }
+  },
+})

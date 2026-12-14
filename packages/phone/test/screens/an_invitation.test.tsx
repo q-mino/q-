@@ -11,6 +11,7 @@ import {
   a_node_of_test,
   has_a_button,
   opens_the_app,
+  ten_in_rome,
   texts,
   the_button,
   the_title,
@@ -58,9 +59,7 @@ const anna_with_her_face = (): ANodeOfTest =>
 
 /** The screens of the way, the shown one last, by their titles. */
 const the_way = (app: TheAppOpened): readonly string[] =>
-  [...app.root.querySelectorAll('main > div > section > header h1')].map(
-    (title) => title.textContent,
-  )
+  [...app.root.querySelectorAll('main > div > section h1')].map((title) => title.textContent)
 
 /** The activities handed with their ids, in order. */
 const the_activities_handed = (
@@ -86,9 +85,10 @@ describe('an invitation', () => {
     const anna = anna_with_her_face()
     const app = opens({ node: anna.node, device: a_device_of_test([]), a_link: luca_s_link })
     await until(() => {
-      expect(the_way(app)).toEqual([words.my_contacts.title, invitation.title])
+      expect(the_way(app)).toEqual([words.my_contacts.title, 'Luca'])
     })
-    expect(the_title(app)).toBe(invitation.title)
+    // The title is who invites.
+    expect(the_title(app)).toBe('Luca')
     the_button(app.shown(), words.common.back).click()
     await until(() => {
       expect(the_way(app)).toEqual([words.my_contacts.title])
@@ -121,7 +121,7 @@ describe('an invitation', () => {
       a_link: luca_s_link,
     })
     await until(() => {
-      expect(the_way(first)).toEqual([words.the_first_face.title])
+      expect(the_way(first)).toEqual([words.the_first_face.what_is_your_name])
     })
     types(first.shown(), 'name', 'Bea')
     the_button(first.shown(), words.the_first_face.make_it).click()
@@ -132,12 +132,15 @@ describe('an invitation', () => {
     bea.ends('A1', { ended: 'done', said: { event: 'your_face_is_being_made', payload: {} } })
     // The introduction and the server first, once (UI-6, UI-5); then the start opens the link waiting.
     await until(() => {
-      expect(the_way(first)).toEqual([words.the_first_face.title, words.the_introduction.title])
+      expect(the_way(first)).toEqual([
+        words.the_first_face.what_is_your_name,
+        words.the_introduction.title,
+      ])
     })
     the_button(first.shown(), words.the_introduction.skip).click()
     await until(() => {
       expect(the_way(first)).toEqual([
-        words.the_first_face.title,
+        words.the_first_face.what_is_your_name,
         words.the_introduction.title,
         words.the_server.title,
       ])
@@ -145,7 +148,7 @@ describe('an invitation', () => {
     })
     the_button(first.shown(), words.the_server.go_on).click()
     await until(() => {
-      expect(the_way(first)).toEqual([words.my_contacts.title, invitation.title])
+      expect(the_way(first)).toEqual([words.my_contacts.title, 'Luca'])
     })
     expect(the_words(first)).toContain(invitation.wants_to_shake_your_hand('Luca'))
   })
@@ -216,6 +219,100 @@ describe('an invitation', () => {
       expect(the_way(declined)).toEqual([words.my_contacts.title])
     })
     expect(carla.handed()).toEqual([])
+  })
+
+  test('once bonded, «Apri il contatto» opens the contact and «Vai ai contatti» goes home; one bonded already has no contact to open', async () => {
+    const luca_s_card = ui_value.a_contact_card.parse({
+      bond: 'B3',
+      name: 'Luca B.',
+      introduced_as: 'Luca',
+      confirmation: { state: 'awaited' },
+      handshake: { way: 'at_a_distance', at: ten_in_rome },
+      their_relays: [],
+    })
+    /** The invitation accepted and ended done, her node holding the bond. */
+    const bonded = async (the_way_it_ended: 'done' | 'done_already') => {
+      const anna = anna_with_her_face()
+      const app = opens({
+        node: anna.node,
+        device: a_device_of_test(['B3', 'A13', 'A14']),
+        a_link: luca_s_link,
+      })
+      await accepts(anna, app, 'B3')
+      anna.comes_to_hold((now) => ({ ...now, tickets: [anna_s_ticket_for('B3')] }))
+      await until(() => {
+        expect(anna.activities_asked()).toHaveLength(2)
+      })
+      anna.comes_to_hold((now) => ({
+        ...now,
+        contacts: [
+          ui_value.a_contact_seen.parse({
+            bond: 'B3',
+            name: 'Luca B.',
+            introduced_as: 'Luca',
+            confirmation: { state: 'awaited' },
+          }),
+        ],
+        cards: [luca_s_card],
+      }))
+      anna.ends('A13', {
+        ended: 'done',
+        said: { event: 'your_ticket_is_being_prepared', payload: {} },
+      })
+      anna.ends(
+        'A14',
+        the_way_it_ended === 'done'
+          ? { ended: 'done', said: { event: 'you_are_bonded', payload: {} } }
+          : {
+              ended: 'done_already',
+              said: { event: 'you_opened_their_ticket_already', payload: {} },
+            },
+      )
+      return app
+    }
+
+    // Bonded: both ways out. «Apri il contatto»: the contact's screen, by its name.
+    const app = await bonded('done')
+    await until(() => {
+      expect(has_a_button(app.shown(), invitation.open_the_contact)).toBe(true)
+      expect(has_a_button(app.shown(), invitation.to_my_contacts)).toBe(true)
+    })
+    expect(the_words(app)).toContain(invitation.bonded('Luca'))
+    the_button(app.shown(), invitation.open_the_contact).click()
+    await until(() => {
+      expect(the_title(app)).toBe('Luca B.')
+    })
+    expect(app.shown().querySelector('[data-part="the-profile"] h2')?.textContent).toBe('Luca B.')
+    // The contact opened over the invitation: back is the invitation, and from it, home.
+    expect(the_way(app)).toEqual([words.my_contacts.title, 'Luca', 'Luca B.'])
+    the_button(app.shown(), words.common.back).click()
+    await until(() => {
+      expect(the_title(app)).toBe('Luca')
+    })
+    the_button(app.shown(), invitation.to_my_contacts).click()
+    await until(() => {
+      expect(the_way(app)).toEqual([words.my_contacts.title])
+    })
+
+    // «Vai ai contatti»: home.
+    opened?.closes()
+    const again = await bonded('done')
+    await until(() => {
+      expect(has_a_button(again.shown(), invitation.to_my_contacts)).toBe(true)
+    })
+    the_button(again.shown(), invitation.to_my_contacts).click()
+    await until(() => {
+      expect(the_way(again)).toEqual([words.my_contacts.title])
+    })
+
+    // Bonded already: no bond to open, only the way home.
+    opened?.closes()
+    const already = await bonded('done_already')
+    await until(() => {
+      expect(the_words(already)).toContain(invitation.bonded_already('Luca'))
+    })
+    expect(has_a_button(already.shown(), invitation.open_the_contact)).toBe(false)
+    expect(has_a_button(already.shown(), invitation.to_my_contacts)).toBe(true)
   })
 
   test('a link out of its form is not an invitation; one used or expired is told', async () => {

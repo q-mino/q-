@@ -6,7 +6,7 @@ import * as user_value from '@q-mino/domains/user/_value.ts'
 import * as activities_value from '@q-mino/domains/user/activities/_value.ts'
 import { ten_in_rome } from '../../../the_node_of_a_story/index.ts'
 import { AScreenStory, type TheStorysHand } from '../../a_screen_story.tsx'
-import { anna, opens_an_entry, ping_pong, words } from './fixtures_a.ts'
+import { anna, opens_what_happened as opens_it, ping_pong, words } from './fixtures_a.ts'
 
 export default { title: 'Screens/What happened', component: TheScreens }
 
@@ -42,9 +42,8 @@ const with_news = {
   ],
 } as const
 
-const opens_what_happened = async (hand: TheStorysHand): Promise<void> => {
-  await opens_an_entry(hand, words.my_contacts.the_entries.what_happened)
-}
+/** By the bell of the bar of her contacts. */
+const opens_what_happened = (hand: TheStorysHand): Promise<void> => opens_it(hand)
 
 const sends_the_ping_again = async (hand: TheStorysHand): Promise<void> => {
   await hand.until_it_says(words.what_happened.the_activities.rename_a_bond)

@@ -8,8 +8,10 @@
 import * as the_theme from '@q-mino/domains/ui/the_theme/_dsl.ts'
 import type * as the_theme_value from '@q-mino/domains/ui/the_theme/_value.ts'
 import type * as choices_value from '@q-mino/domains/user/choices/_value.ts'
-import { Screen } from '../design/index.ts'
-import { a_screen, what_it_is_given } from './a_screen.ts'
+import { signal } from '@preact/signals'
+import { Choices, Screen } from '../design/index.ts'
+import { the_sizes_of_the_text, type ASizeOfTheText } from '../theme/index.ts'
+import { a_screen, kept, what_it_is_given } from './a_screen.ts'
 import { Back } from './parts.tsx'
 import { the_app } from './the_app.ts'
 
@@ -22,6 +24,12 @@ export interface TheThemeTexts {
   readonly the_themes: Readonly<
     Record<choices_value.a_theme, { readonly name: string; readonly detail: string }>
   >
+  /** The question the sizes of the text answer (WEB-34, UX-R29). */
+  readonly which_size: string
+  /** Each size of the text, its name. */
+  readonly the_sizes: Readonly<Record<ASizeOfTheText, string>>
+  /** A sentence drawn under the sizes, in the size chosen: what she will read like. */
+  readonly a_sample: string
 }
 
 export const TheTheme = (props: { texts: TheThemeTexts }) => {
@@ -37,6 +45,10 @@ export const TheTheme = (props: { texts: TheThemeTexts }) => {
       const chosen = await app.node.the_theme()
       return chosen === undefined ? {} : { chosen }
     },
+  )
+  // The size of the text is the page's (WEB-34): read from it once, chosen on it, drawn from what was chosen.
+  const the_size = kept(() =>
+    signal<ASizeOfTheText>(app.device.the_size_of_the_text?.reads() ?? 'as_it_is'),
   )
   const state = screen.state.value
   const read = given.value
@@ -57,24 +69,37 @@ export const TheTheme = (props: { texts: TheThemeTexts }) => {
       }
     >
       {it !== undefined && (
-        <fieldset data-part="themes">
-          <legend>{props.texts.which}</legend>
-          {it.themes.map((one) => (
-            <label key={one.theme} data-part="theme">
-              <input
-                type="radio"
-                name="theme"
-                value={one.theme}
-                checked={one.chosen}
-                onChange={() => {
-                  screen.happens({ happens: 'she_chooses', theme: one.theme })
-                }}
-              />
-              <span data-part="name">{props.texts.the_themes[one.theme].name}</span>
-              <small data-part="detail">{props.texts.the_themes[one.theme].detail}</small>
-            </label>
-          ))}
-        </fieldset>
+        <Choices
+          question={props.texts.which}
+          name="theme"
+          answers={it.themes.map((one) => ({
+            answer: one.theme,
+            name: props.texts.the_themes[one.theme].name,
+            detail: props.texts.the_themes[one.theme].detail,
+          }))}
+          chosen={it.themes.find((one) => one.chosen)?.theme}
+          chooses={(theme) => {
+            screen.happens({ happens: 'she_chooses', theme })
+          }}
+        />
+      )}
+      {it !== undefined && app.device.the_size_of_the_text !== undefined && (
+        <div data-part="the-size-of-the-text" data-state={the_size.value}>
+          <Choices
+            question={props.texts.which_size}
+            name="text-size"
+            answers={the_sizes_of_the_text.map((size) => ({
+              answer: size,
+              name: props.texts.the_sizes[size],
+            }))}
+            chosen={the_size.value}
+            chooses={(size) => {
+              app.device.the_size_of_the_text?.chooses(size)
+              the_size.value = size
+            }}
+          />
+          <p data-part="a-sample">{props.texts.a_sample}</p>
+        </div>
       )}
     </Screen>
   )

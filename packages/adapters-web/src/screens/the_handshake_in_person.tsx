@@ -360,7 +360,7 @@ export const TheHandshakeInPerson = (props: { texts: TheHandshakeInPersonTexts }
               })}
             />
             <Gesture
-              kind="secondary"
+              kind="quiet"
               label={props.texts.shake_another_hand}
               does={taps(() => {
                 a_new_ticket('she_shakes_another_hand')

@@ -12,6 +12,8 @@ export const views = {
   what_happened: 'cosa-e-successo',
   the_server: 'server',
   // [Q, C, provisional: A to confirm] (WEB-32).
+  // The settings keep the theme's word: an address she may have kept [Q, C, 14 Dec 2026].
   the_theme: 'tema',
+  the_information: 'informazioni',
   the_introduction: 'introduzione',
 } satisfies TheViewsWords

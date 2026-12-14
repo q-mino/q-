@@ -7,7 +7,15 @@
 
 import * as the_handshake_at_a_distance from '@q-mino/domains/ui/the_handshake_at_a_distance/_dsl.ts'
 import type * as the_handshake_at_a_distance_value from '@q-mino/domains/ui/the_handshake_at_a_distance/_value.ts'
-import { Field, Flaw, Gesture, Notice, Screen, type AGestureKind } from '../design/index.ts'
+import {
+  Details,
+  Field,
+  Flaw,
+  Gesture,
+  Notice,
+  Screen,
+  type AGestureKind,
+} from '../design/index.ts'
 import { a_screen, what_it_is_given } from './a_screen.ts'
 import { Back, the_kind_of_an_end } from './parts.tsx'
 import { the_app, the_words_of_an_end, what_it_asked_now } from './the_app.ts'
@@ -23,6 +31,10 @@ export interface TheHandshakeAtADistanceTexts {
   readonly try_again: string
   /** The label of the link, to copy. */
   readonly your_link: string
+  /** The link is ready: what to do with it, in a line (UX-R16). */
+  readonly the_link_is_ready: string
+  /** The title under which the link itself is folded: an address is the machine's (UX-R27). */
+  readonly see_the_link: string
   /** The gesture that shares the link with the phone's share (Web Share). */
   readonly share_the_link: string
   /** Where the phone has no share: the gesture that copies the link, and once it is copied. */
@@ -142,11 +154,14 @@ export const TheHandshakeAtADistance = (props: { texts: TheHandshakeAtADistanceT
       )}
       {shown?.shows === 'the_link' && link !== undefined && (
         <>
-          <Field
-            label={props.texts.your_link}
-            name="link"
-            holds={{ holds: 'a_text_to_copy', value: link }}
-          />
+          <Notice kind="done">{props.texts.the_link_is_ready}</Notice>
+          <Details title={props.texts.see_the_link}>
+            <Field
+              label={props.texts.your_link}
+              name="link"
+              holds={{ holds: 'a_text_to_copy', value: link }}
+            />
+          </Details>
           <div data-part="gestures">
             {shown.gesture === 'copied' ? (
               <div data-part="the-gesture" data-state={shown.gesture}>
@@ -168,7 +183,7 @@ export const TheHandshakeAtADistance = (props: { texts: TheHandshakeAtADistanceT
                 />
               </div>
             )}
-            <MakeALink kind="secondary" words={props.texts.make_another} makes={makes_a_link} />
+            <MakeALink kind="quiet" words={props.texts.make_another} makes={makes_a_link} />
           </div>
         </>
       )}

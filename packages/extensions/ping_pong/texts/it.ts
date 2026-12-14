@@ -16,6 +16,8 @@ import type { registry } from '../persona/self/_registry.ts'
 
 export const words = {
   name: 'Ping pong',
+  // [Q, C, provisional: A to confirm, 14 Dec 2026] (UX-R18)
+  what_it_is_for: 'Manda un ping a un contatto e aspetta il suo pong.',
   actions: { ping: 'Ping' },
   slots: {},
   pages: {},

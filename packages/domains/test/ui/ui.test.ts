@@ -9,6 +9,7 @@ import * as my_contacts from '../../src/ui/my_contacts/_dsl.ts'
 import * as the_first_face from '../../src/ui/the_first_face/_dsl.ts'
 import * as the_handshake_at_a_distance from '../../src/ui/the_handshake_at_a_distance/_dsl.ts'
 import * as the_handshake_in_person from '../../src/ui/the_handshake_in_person/_dsl.ts'
+import * as the_information from '../../src/ui/the_information/_dsl.ts'
 import * as the_introduction from '../../src/ui/the_introduction/_dsl.ts'
 import * as the_server from '../../src/ui/the_server/_dsl.ts'
 import * as the_theme from '../../src/ui/the_theme/_dsl.ts'
@@ -17,7 +18,7 @@ import type * as a_contact_value from '../../src/ui/a_contact/_value.ts'
 import type * as an_extension_value from '../../src/ui/an_extension/_value.ts'
 import type * as an_invitation_value from '../../src/ui/an_invitation/_value.ts'
 import type * as at_a_distance_value from '../../src/ui/the_handshake_at_a_distance/_value.ts'
-import type * as my_contacts_value from '../../src/ui/my_contacts/_value.ts'
+import * as my_contacts_value from '../../src/ui/my_contacts/_value.ts'
 import type * as in_person_value from '../../src/ui/the_handshake_in_person/_value.ts'
 import type * as what_happened_value from '../../src/ui/what_happened/_value.ts'
 import * as activities_value from '../../src/user/activities/_value.ts'
@@ -152,12 +153,14 @@ const a_contact_seen = (
   name: string,
   introduced_as: string,
   they_have_me: boolean,
+  when: { readonly handshake_at?: string; readonly last_activity_at?: string } = {},
 ): ui_value.a_contact_seen =>
   ui_value.a_contact_seen.parse({
     bond,
     name,
     introduced_as,
     confirmation: they_have_me ? { state: 'received', at: ten } : { state: 'awaited' },
+    ...when,
   })
 
 const a_card_of = (bond: string, name: string): ui_value.a_contact_card =>
@@ -216,10 +219,14 @@ const it_fell = user_value.what_happened_without_a_fact.parse({
   fall: 'the_first',
 })
 
-/** No extension, no offer: the rows hold no mark. */
-const none_offered: Pick<my_contacts_value.what_it_is_given, 'extensions' | 'offers'> = {
+/** No extension, no offer, no hour a row shows: the rows hold no mark. */
+const none_offered: Pick<
+  my_contacts_value.what_it_is_given,
+  'extensions' | 'offers' | 'the_hours_of_the_rows'
+> = {
   extensions: [],
   offers: [],
+  the_hours_of_the_rows: [],
 }
 
 describe('ui, the screens of stage 1 (part 16.2)', () => {
@@ -361,7 +368,7 @@ describe('ui, the screens of stage 1 (part 16.2)', () => {
     ])
   })
 
-  test('no contacts shows the two handshakes; some, by her name, as introduced when it differs, and whether they have her', () => {
+  test('no contacts shows none yet and proposes nothing; some, by her name, as introduced when it differs, and whether they have her', () => {
     const closed = my_contacts.at_the_start()
     expect(
       my_contacts.what_it_shows(closed, {
@@ -371,10 +378,9 @@ describe('ui, the screens of stage 1 (part 16.2)', () => {
         ...none_offered,
       }),
     ).toEqual({
-      contacts: {
-        are: 'none_yet',
-        ways: ['the_handshake_in_person', 'the_handshake_at_a_distance'],
-      },
+      contacts: { are: 'none_yet' },
+      over_it: { is: 'nothing' },
+      proposals: [],
     })
     const contacts = [
       a_contact_seen(L_b, 'Bruno', 'Bruno', true),
@@ -395,6 +401,8 @@ describe('ui, the screens of stage 1 (part 16.2)', () => {
           { bond: L_c, name: 'Carla R.', introduced_as: 'Carla', they_have_me: false, marks: [] },
         ],
       },
+      over_it: { is: 'nothing' },
+      proposals: [],
     })
     expect(
       my_contacts.what_it_shows(closed, { contacts, held_letters: 1, happened: 0, ...none_offered })
@@ -404,34 +412,27 @@ describe('ui, the screens of stage 1 (part 16.2)', () => {
 
   test('each entry of the menu opens its screen and closes the menu', () => {
     const open = my_contacts.after(my_contacts.at_the_start(), { happens: 'she_opens_the_menu' })
-    const the_menu = [
-      'the_handshake_in_person',
-      'the_handshake_at_a_distance',
-      'the_extensions',
-      'what_happened',
-      'the_introduction',
-      'the_server',
-      'the_theme',
-    ] as const
+    expect(open.state).toEqual({ over_it: 'the_menu' })
+    const the_menu = ['the_extensions', 'the_theme', 'the_introduction', 'the_information'] as const
     expect(
       my_contacts.what_it_shows(open.state, {
         contacts: [],
         held_letters: 0,
         happened: 0,
         ...none_offered,
-      }).menu,
-    ).toEqual(the_menu)
+      }).over_it,
+    ).toEqual({ is: 'the_menu', entries: the_menu })
     for (const entry of the_menu) {
       const chosen = my_contacts.after(open.state, { happens: 'she_chooses', entry })
-      expect(chosen.state).toEqual({ menu: 'closed' })
+      expect(chosen.state).toEqual({ over_it: 'nothing' })
       expect(chosen.goes).toEqual({
         goes: 'to_a_screen',
         screen: entry === 'the_introduction' ? { screen: entry, read: 'again' } : { screen: entry },
       })
       expect(chosen.asks).toEqual([])
     }
-    expect(my_contacts.after(open.state, { happens: 'she_closes_the_menu' }).state).toEqual({
-      menu: 'closed',
+    expect(my_contacts.after(open.state, { happens: 'she_closes_what_is_over_it' }).state).toEqual({
+      over_it: 'nothing',
     })
   })
 
@@ -627,6 +628,7 @@ describe('ui, the screens of stage 1 (part 16.2)', () => {
       happened: 0,
       extensions: [messaging],
       offers: offered_to(L_b),
+      the_hours_of_the_rows: [],
     })
     expect(shown.contacts.are === 'some' && shown.contacts.list.map((one) => one.marks)).toEqual([
       [
@@ -652,6 +654,7 @@ describe('ui, the screens of stage 1 (part 16.2)', () => {
       happened: 0,
       extensions: [ping_pong_seen('not_active', messaging.manifest)],
       offers: offered_to(L_b),
+      the_hours_of_the_rows: [],
     })
     expect(off.contacts.are === 'some' && off.contacts.list.map((one) => one.marks)).toEqual([
       [],
@@ -1069,7 +1072,7 @@ describe('ui, the screens of stage 1 (part 16.2)', () => {
       an_invitation.what_it_shows(bonded, {
         activities: [a_card('A13', prepare, done), a_card('A14', open, done)],
       }),
-    ).toEqual({ shows: 'bonded', introduced_as: 'Luca', already: false })
+    ).toEqual({ shows: 'bonded', bond: 'B3', introduced_as: 'Luca', already: false })
     const declined = an_invitation.after(named.state, { happens: 'she_declines' })
     expect(declined.goes).toEqual({ goes: 'back' })
     expect(declined.asks).toEqual([])
@@ -1419,7 +1422,7 @@ describe('ui, the screens of stage 1 (part 16.2)', () => {
       },
     ])
   })
-  test('the server is shown once after the introduction, read again from the menu, and goes on to the start', () => {
+  test('the server is shown once after the introduction, and goes on to the start; the menu no longer holds it', () => {
     const shown = the_server.what_it_shows(the_server.at_the_start(), {
       relay: 'https://relay.cumino.test',
       nostr_relays: [],
@@ -1442,11 +1445,12 @@ describe('ui, the screens of stage 1 (part 16.2)', () => {
         goes: { goes: 'to_the_start' },
       })
     }
-    const from_the_menu = my_contacts.after(
-      { menu: 'open' },
-      { happens: 'she_chooses', entry: 'the_server' },
-    )
-    expect(from_the_menu.goes).toEqual({ goes: 'to_a_screen', screen: { screen: 'the_server' } })
+    // Read again, it is told inside the information (story 35), not from the menu.
+    const menu = my_contacts.what_it_shows(
+      { over_it: 'the_menu' },
+      { contacts: [], held_letters: 0, happened: 0, ...none_offered },
+    ).over_it
+    expect(menu.is === 'the_menu' && menu.entries).not.toContain('the_server')
   })
   test('the theme is the phone’s until she chooses one, each chosen asked of her node; she stays, back goes back', () => {
     const at_the_start = the_theme.at_the_start()
@@ -1471,7 +1475,7 @@ describe('ui, the screens of stage 1 (part 16.2)', () => {
       goes: 'back',
     })
     const from_the_menu = my_contacts.after(
-      { menu: 'open' },
+      { over_it: 'the_menu' },
       { happens: 'she_chooses', entry: 'the_theme' },
     )
     expect(from_the_menu.goes).toEqual({ goes: 'to_a_screen', screen: { screen: 'the_theme' } })
@@ -1537,7 +1541,7 @@ describe('ui, the screens of stage 1 (part 16.2)', () => {
       goes: 'back',
     })
     const from_the_menu = my_contacts.after(
-      { menu: 'open' },
+      { over_it: 'the_menu' },
       { happens: 'she_chooses', entry: 'the_introduction' },
     )
     expect(from_the_menu.goes).toEqual({
@@ -1636,5 +1640,265 @@ describe('ui, the screens of stage 1 (part 16.2)', () => {
       answer: 'no_answer',
       why: 'no_response',
     })
+  })
+
+  test('her contacts are in the order of their last activity; one with none stands by its handshake; ties by handshake, name, bond', () => {
+    const long_ago = '2026-11-01T09:00:00.000Z'
+    const before = '2026-11-10T09:00:00.000Z'
+    const lately = '2026-11-20T09:00:00.000Z'
+    const the_order = (
+      contacts: readonly ui_value.a_contact_seen[],
+      hours: readonly { bond: string; at: string }[] = [],
+    ): readonly string[] => {
+      const shown = my_contacts.what_it_shows(my_contacts.at_the_start(), {
+        contacts: [...contacts],
+        held_letters: 0,
+        happened: 0,
+        ...none_offered,
+        the_hours_of_the_rows: hours.map((hour) => my_contacts_value.the_hour_of_a_row.parse(hour)),
+      })
+      return shown.contacts.are === 'some' ? shown.contacts.list.map((one) => one.bond) : []
+    }
+    // The last activity first, whichever way the list came.
+    const bruno_before = a_contact_seen(L_b, 'Bruno', 'Bruno', true, {
+      handshake_at: long_ago,
+      last_activity_at: before,
+    })
+    const carla_lately = a_contact_seen(L_c, 'Carla', 'Carla', true, {
+      handshake_at: long_ago,
+      last_activity_at: lately,
+    })
+    expect(the_order([bruno_before, carla_lately])).toEqual([L_c, L_b])
+    expect(the_order([carla_lately, bruno_before])).toEqual([L_c, L_b])
+    // One with no activity stands by its handshake: a newer handshake goes above an older activity.
+    const dario_new = a_contact_seen('L_d', 'Dario', 'Dario', false, { handshake_at: lately })
+    const elena_old = a_contact_seen('L_e', 'Elena', 'Elena', false, { handshake_at: long_ago })
+    expect(the_order([bruno_before, elena_old, dario_new])).toEqual(['L_d', L_b, 'L_e'])
+    expect(the_order([elena_old, dario_new])).toEqual(['L_d', 'L_e'])
+    // An hour a row shows, newer than the last activity, wins; an older one lowers nothing.
+    expect(the_order([carla_lately, bruno_before], [{ bond: L_b, at: ten }])).toEqual([L_b, L_c])
+    expect(the_order([carla_lately, bruno_before], [{ bond: L_b, at: long_ago }])).toEqual([
+      L_c,
+      L_b,
+    ])
+    expect(the_order([dario_new, bruno_before], [{ bond: L_b, at: ten }])).toEqual([L_b, 'L_d'])
+    // An hour of a bond she has no more moves no one.
+    expect(the_order([carla_lately, bruno_before], [{ bond: 'L_gone', at: ten }])).toEqual([
+      L_c,
+      L_b,
+    ])
+    // Ties: the newest handshake first.
+    const same = (bond: string, name: string, handshake_at: string) =>
+      a_contact_seen(bond, name, name, true, { handshake_at, last_activity_at: before })
+    expect(the_order([same(L_b, 'Bruno', long_ago), same(L_c, 'Carla', before)])).toEqual([
+      L_c,
+      L_b,
+    ])
+    // Then the name, whatever its case.
+    const named = (bond: string, name: string) => same(bond, name, long_ago)
+    expect(the_order([named('L_3', 'carla'), named('L_2', 'Bruno'), named('L_1', 'anna')])).toEqual(
+      ['L_1', 'L_2', 'L_3'],
+    )
+    // Then the bond; the same name and moment, in any order given.
+    expect(the_order([named(L_c, 'Bruno'), named(L_b, 'Bruno')])).toEqual([L_b, L_c])
+    expect(the_order([named(L_b, 'Bruno'), named(L_c, 'Bruno')])).toEqual([L_b, L_c])
+    // With no moment of any kind: by name, then bond.
+    const bare = (bond: string, name: string) => a_contact_seen(bond, name, name, true)
+    expect(the_order([bare('L_2', 'bruno'), bare('L_1', 'Anna'), bare('L_3', 'Carla')])).toEqual([
+      'L_1',
+      'L_2',
+      'L_3',
+    ])
+    // An instant out of its form counts as none: the contact stands by its handshake.
+    const out_of_form = a_contact_seen(L_b, 'Bruno', 'Bruno', true, { handshake_at: long_ago })
+    const garbled = {
+      ...out_of_form,
+      // cast: a test of the order's guard; the schema refuses an instant out of its form, so the value is built past it
+      last_activity_at: 'not a time' as ui_value.a_contact_seen['last_activity_at'],
+    }
+    expect(the_order([garbled, dario_new])).toEqual(['L_d', L_b])
+    expect(my_contacts.the_last_activity_of(garbled, { the_hours_of_the_rows: [] })).toBeUndefined()
+    expect(my_contacts.the_last_activity_of(carla_lately, { the_hours_of_the_rows: [] })).toBe(
+      Date.parse(lately),
+    )
+  })
+
+  test('a new contact opens the two ways, in person first; she chooses one, which opens its screen and closes them; the menu and the ways are never open together', () => {
+    const none = { contacts: [], held_letters: 0, happened: 0, ...none_offered }
+    const asking = my_contacts.after(my_contacts.at_the_start(), {
+      happens: 'she_asks_for_a_new_contact',
+    })
+    expect(asking.state).toEqual({ over_it: 'the_ways_to_a_new_contact' })
+    expect(asking.goes).toEqual({ goes: 'nowhere' })
+    expect(asking.asks).toEqual([])
+    expect(my_contacts.what_it_shows(asking.state, none).over_it).toEqual({
+      is: 'the_ways_to_a_new_contact',
+      ways: ['the_handshake_in_person', 'the_handshake_at_a_distance'],
+    })
+    for (const way of ['the_handshake_in_person', 'the_handshake_at_a_distance'] as const) {
+      const chosen = my_contacts.after(asking.state, { happens: 'she_chooses_a_way', way })
+      expect(chosen.state).toEqual({ over_it: 'nothing' })
+      expect(chosen.goes).toEqual({ goes: 'to_a_screen', screen: { screen: way } })
+      expect(chosen.asks).toEqual([])
+    }
+    const closed = my_contacts.after(asking.state, { happens: 'she_closes_what_is_over_it' })
+    expect(closed.state).toEqual({ over_it: 'nothing' })
+    expect(my_contacts.what_it_shows(closed.state, none).over_it).toEqual({ is: 'nothing' })
+    // One thing at a time: the menu closes the ways, the ways close the menu.
+    const the_menu = my_contacts.after(asking.state, { happens: 'she_opens_the_menu' })
+    expect(the_menu.state).toEqual({ over_it: 'the_menu' })
+    expect(my_contacts.what_it_shows(the_menu.state, none).over_it.is).toBe('the_menu')
+    const the_ways = my_contacts.after(the_menu.state, { happens: 'she_asks_for_a_new_contact' })
+    expect(my_contacts.what_it_shows(the_ways.state, none).over_it.is).toBe(
+      'the_ways_to_a_new_contact',
+    )
+  })
+
+  test('an extension off that would draw on her rows is proposed while she has a contact; taking the proposal opens its screen with the notice open', () => {
+    const with_a_slot = a_manifest([
+      { point: 'slot', name: 'the_chat_in_my_contacts', place: 'a_bond_in_my_contacts' },
+    ])
+    const given = (
+      is: 'active' | 'not_active' | 'waiting_for_the_new_manifest',
+      contacts: readonly ui_value.a_contact_seen[],
+      manifest = with_a_slot,
+    ): my_contacts_value.what_it_is_given => ({
+      contacts: [...contacts],
+      held_letters: 0,
+      happened: 0,
+      extensions: [ping_pong_seen(is, manifest)],
+      offers: offered_to(L_b),
+      the_hours_of_the_rows: [],
+    })
+    const bruno = [a_contact_seen(L_b, 'Bruno', 'Bruno', true)]
+    const start = my_contacts.at_the_start()
+    expect(my_contacts.what_it_shows(start, given('not_active', bruno)).proposals).toEqual([
+      ping_pong,
+    ])
+    // Not with no contacts, not when active, not while it waits for a new manifest.
+    expect(my_contacts.what_it_shows(start, given('not_active', [])).proposals).toEqual([])
+    expect(my_contacts.what_it_shows(start, given('active', bruno)).proposals).toEqual([])
+    expect(
+      my_contacts.what_it_shows(start, given('waiting_for_the_new_manifest', bruno)).proposals,
+    ).toEqual([])
+    // Not one with no slot on a row: ping pong draws an action, on the contact's own screen.
+    expect(
+      my_contacts.what_it_shows(start, given('not_active', bruno, the_manifest)).proposals,
+    ).toEqual([])
+    expect(
+      my_contacts.what_it_shows(
+        start,
+        given(
+          'not_active',
+          bruno,
+          a_manifest([{ point: 'slot', name: 'the_chat', place: 'a_bond' }]),
+        ),
+      ).proposals,
+    ).toEqual([])
+    // She takes it: the extension's screen, its notice open at once.
+    const taken = my_contacts.after(start, {
+      happens: 'she_takes_a_proposal',
+      extension: ping_pong,
+    })
+    expect(taken.goes).toEqual({
+      goes: 'to_a_screen',
+      screen: { screen: 'an_extension', extension: ping_pong, the_notice: 'open' },
+    })
+    expect(taken.asks).toEqual([])
+    const opened = an_extension.at_the_start(ping_pong, 'open')
+    expect(opened.the_notice).toBe('open')
+    const shown = an_extension.what_it_shows(opened, {
+      extension: ping_pong_seen('not_active', with_a_slot),
+      held_letters: [],
+      happened: [],
+      activities: [],
+    })
+    expect(shown.shows === 'the_extension' && shown.the_notice).toEqual(
+      user_dsl.what_an_extension_asks(with_a_slot),
+    )
+    expect(an_extension.at_the_start(ping_pong).the_notice).toBe('closed')
+  })
+
+  test('an invitation accepted offers its contact; one that was hers already offers none; she goes to her contacts', () => {
+    const lucas = a_ticket_link('Luca')
+    const accepted = an_invitation.after(
+      an_invitation.after(an_invitation.at_the_start(lucas), {
+        happens: 'she_accepts',
+        bond: 'B3',
+        face: F_a,
+        to_prepare: asked('A13'),
+        to_open: asked('A14'),
+      }).state,
+      { happens: 'her_ticket_is_ready', bond: 'B3' },
+    )
+    const prepare = { activity: 'prepare_a_ticket', bond: 'B3', face: F_a } as const
+    const open = {
+      activity: 'open_their_ticket',
+      bond: 'B3',
+      their_ticket: their_ticket('Luca'),
+      name: 'Luca',
+    } as const
+    const bonded = an_invitation.after(accepted.state, it_ended('A14', done)).state
+    expect(
+      an_invitation.what_it_shows(bonded, {
+        activities: [a_card('A13', prepare, done), a_card('A14', open, done)],
+      }),
+    ).toEqual({ shows: 'bonded', bond: 'B3', introduced_as: 'Luca', already: false })
+    const opens = an_invitation.after(bonded, { happens: 'she_opens_the_contact' })
+    expect(opens.goes).toEqual({
+      goes: 'to_a_screen',
+      screen: { screen: 'a_contact', bond: 'B3' },
+    })
+    expect(opens.asks).toEqual([])
+    // The bond was hers already: her node does not say which, so none is shown.
+    const already = how('done_already')
+    const not_new = an_invitation.after(accepted.state, it_ended('A14', already)).state
+    const told = an_invitation.what_it_shows(not_new, {
+      activities: [a_card('A13', prepare, done), a_card('A14', open, already)],
+    })
+    expect(told).toEqual({ shows: 'bonded', introduced_as: 'Luca', already: true })
+    expect(told.shows === 'bonded' && told.bond).toBeUndefined()
+    // To her contacts from there, and from the same step in any case: to the start.
+    for (const state of [bonded, not_new]) {
+      const to_the_start = an_invitation.after(state, { happens: 'she_goes_to_her_contacts' })
+      expect(to_the_start.goes).toEqual({ goes: 'to_the_start' })
+      expect(to_the_start.asks).toEqual([])
+    }
+    // Before it is accepted there is no contact to open.
+    expect(
+      an_invitation.after(an_invitation.at_the_start(lucas), { happens: 'she_opens_the_contact' })
+        .goes,
+    ).toEqual({ goes: 'nowhere' })
+  })
+
+  test('the information is an entry of the menu, tells nothing of its own, and back goes back', () => {
+    const the_menu = my_contacts.what_it_shows(
+      { over_it: 'the_menu' },
+      { contacts: [], held_letters: 0, happened: 0, ...none_offered },
+    ).over_it
+    expect(the_menu.is === 'the_menu' && the_menu.entries).toContain('the_information')
+    expect(
+      my_contacts.after(
+        { over_it: 'the_menu' },
+        { happens: 'she_chooses', entry: 'the_information' },
+      ),
+    ).toEqual({
+      state: { over_it: 'nothing' },
+      asks: [],
+      goes: { goes: 'to_a_screen', screen: { screen: 'the_information' } },
+    })
+    expect(the_information.at_the_start()).toEqual({})
+    expect(the_information.after(the_information.at_the_start())).toEqual({
+      state: {},
+      asks: [],
+      goes: { goes: 'back' },
+    })
+    expect(
+      ui.the_way_after(
+        [{ screen: 'my_contacts' }],
+        { goes: 'to_a_screen', screen: { screen: 'the_information' } },
+        [{ screen: 'my_contacts' }],
+      ),
+    ).toEqual([{ screen: 'my_contacts' }, { screen: 'the_information' }])
   })
 })

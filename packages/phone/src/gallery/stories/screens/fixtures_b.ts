@@ -44,14 +44,21 @@ export const anna_s_ticket_for = (bond: string): HerTicket => ({
 export const until_it_shows = (hand: TheStorysHand, state: string): Promise<void> =>
   hand.until(() => hand.shown().dataset['state'] === state)
 
-/** From her contacts, she opens a screen by its entry's words. */
+/** From her contacts, she asks for a new contact and takes a way of the sheet, by its name, to the screen with this title. */
 export const opens_from_her_contacts = async (
   hand: TheStorysHand,
-  entry: string,
+  way: string,
   the_title: string,
 ): Promise<void> => {
-  await hand.until_it_says(texts.screens.my_contacts.title)
-  hand.taps(entry)
+  const the_new_contact = texts.screens.my_contacts.a_new_contact
+  await hand.until(() =>
+    [...hand.shown().querySelectorAll('button')].some(
+      (one) => one.textContent.trim() === the_new_contact,
+    ),
+  )
+  hand.taps(the_new_contact)
+  await hand.until(() => hand.shown().querySelector('dialog.sheet') !== null)
+  hand.taps(way)
   await hand.until(() => hand.shown().querySelector('header h1')?.textContent === the_title)
 }
 
