@@ -3,7 +3,10 @@
 // What it holds is the screen's (UI-1): the field shows it and tells each
 // key; or, with no value given, the form it is in reads it when she sends it
 // (her reason to put a letter aside). Read only, it shows a text to copy
-// (her link), selected when she touches it. [Q, C, 24 Nov 2026]
+// (her link), selected when she touches it. [Q, C, 24 Nov 2026] Of one line,
+// or of many: then it grows with what she writes. What it shows before she
+// writes (`placeholder`) is an example, never its label. Inert, it is
+// drawn and takes nothing. [Q, C, 13 Dec 2026]
 
 /** What a field tells under it: nothing, a hint, or what is wrong. */
 export type WhatAFieldTells =
@@ -31,35 +34,48 @@ export const Field = (props: {
   autocomplete?: string
   /** The longest text it takes. */
   max_length?: number
+  /** How many lines it takes: one, or many (it grows with what she writes). */
+  lines?: 'one' | 'many' | undefined
+  /** What it shows before she writes: an example. */
+  placeholder?: string | undefined
+  /** Inert: drawn, and takes nothing. */
+  inert?: boolean | undefined
 }) => {
   const tells = props.tells ?? { tells: 'nothing' }
   const holds = props.holds
+  const what_it_holds =
+    holds.holds === 'the_screens'
+      ? {
+          value: holds.value,
+          onInput: (event: { currentTarget: HTMLInputElement | HTMLTextAreaElement }) => {
+            holds.types(event.currentTarget.value)
+          },
+        }
+      : holds.holds === 'a_text_to_copy'
+        ? {
+            value: holds.value,
+            readOnly: true,
+            onFocus: (event: { currentTarget: HTMLInputElement | HTMLTextAreaElement }) => {
+              event.currentTarget.select()
+            },
+          }
+        : {}
+  const what_it_is = {
+    name: props.name,
+    inputMode: props.keyboard ?? 'text',
+    'aria-invalid': tells.tells === 'a_fault',
+    maxLength: props.max_length,
+    placeholder: props.placeholder,
+    disabled: props.inert === true,
+  } as const
   return (
     <label class="field" data-state={tells.tells === 'a_fault' ? 'faulty' : 'fine'}>
       <span data-part="label">{props.label}</span>
-      <input
-        name={props.name}
-        inputMode={props.keyboard ?? 'text'}
-        autocomplete={props.autocomplete ?? 'off'}
-        aria-invalid={tells.tells === 'a_fault'}
-        maxLength={props.max_length}
-        {...(holds.holds === 'the_screens'
-          ? {
-              value: holds.value,
-              onInput: (event: { currentTarget: HTMLInputElement }) => {
-                holds.types(event.currentTarget.value)
-              },
-            }
-          : holds.holds === 'a_text_to_copy'
-            ? {
-                value: holds.value,
-                readOnly: true,
-                onFocus: (event: { currentTarget: HTMLInputElement }) => {
-                  event.currentTarget.select()
-                },
-              }
-            : {})}
-      />
+      {props.lines === 'many' ? (
+        <textarea rows={2} {...what_it_is} {...what_it_holds} />
+      ) : (
+        <input autocomplete={props.autocomplete ?? 'off'} {...what_it_is} {...what_it_holds} />
+      )}
       {tells.tells === 'a_hint' && <small data-part="hint">{tells.text}</small>}
       {tells.tells === 'a_fault' && (
         <small data-part="fault" role="alert">

@@ -56,18 +56,22 @@ export const APage = (props: {
           }}
         />
       }
-    >
-      {shown?.shows === 'no_longer_there' && (
-        <Notice kind="information">{props.texts.no_longer_there}</Notice>
-      )}
-      {shown?.shows === 'the_part' && (
-        <>
+      end={
+        shown?.shows === 'the_part' && (
           <Corner
             label={app.common.the_points.the_slot.who_has_the_screen}
             chain={[
               the_word_or_its_fault(app.common, app.words(shown.extension)?.name, shown.extension),
             ]}
           />
+        )
+      }
+    >
+      {shown?.shows === 'no_longer_there' && (
+        <Notice kind="information">{props.texts.no_longer_there}</Notice>
+      )}
+      {shown?.shows === 'the_part' && (
+        <>
           <TheMark extension={shown.extension}>
             <APart
               extension={shown.extension}

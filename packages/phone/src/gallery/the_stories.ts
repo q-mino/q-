@@ -1,21 +1,35 @@
-// The files of stories the gallery shows (WEB-28), in its order: the
-// tokens, the identity (PWA-7), then each component of the design (WEB-27),
-// then each screen (WEB-29).
+// The files of stories the gallery shows (WEB-28), in its order: the design
+// system (WEB-34), its foundations and then each component of the design
+// (WEB-27), the identity among them (PWA-7); then each screen (WEB-29).
 
 import { the_file_of } from './a_story.ts'
-import * as field from './stories/field.stories.tsx'
-import * as flaw from './stories/flaw.stories.tsx'
-import * as gesture from './stories/gesture.stories.tsx'
-import * as icon from './stories/icon.stories.tsx'
+import * as colour from './stories/colour.stories.tsx'
+import * as type from './stories/type.stories.tsx'
+import * as space_and_shape from './stories/space_and_shape.stories.tsx'
+import * as elevation_and_movement from './stories/elevation_and_movement.stories.tsx'
 import * as identity from './stories/identity.stories.tsx'
-import * as list from './stories/list.stories.tsx'
-import * as notice from './stories/notice.stories.tsx'
+import * as icon from './stories/icon.stories.tsx'
+import * as gesture from './stories/gesture.stories.tsx'
+import * as bar from './stories/bar.stories.tsx'
 import * as screen from './stories/screen.stories.tsx'
-import * as strip from './stories/strip.stories.tsx'
-import * as tokens from './stories/tokens.stories.tsx'
+import * as face from './stories/face.stories.tsx'
+import * as badge from './stories/badge.stories.tsx'
+import * as list from './stories/list.stories.tsx'
+import * as field from './stories/field.stories.tsx'
+import * as switch_ from './stories/switch.stories.tsx'
+import * as choices from './stories/choices.stories.tsx'
+import * as conversation from './stories/conversation.stories.tsx'
 import * as card from './stories/card.stories.tsx'
+import * as section from './stories/section.stories.tsx'
+import * as details from './stories/details.stories.tsx'
+import * as empty_state from './stories/empty_state.stories.tsx'
+import * as notice from './stories/notice.stories.tsx'
+import * as passing_word from './stories/passing_word.stories.tsx'
+import * as flaw from './stories/flaw.stories.tsx'
+import * as strip from './stories/strip.stories.tsx'
 import * as menu from './stories/menu.stories.tsx'
 import * as question from './stories/question.stories.tsx'
+import * as sheet from './stories/sheet.stories.tsx'
 import * as qr from './stories/qr.stories.tsx'
 import * as why from './stories/why.stories.tsx'
 import * as mark from './stories/mark.stories.tsx'
@@ -58,22 +72,36 @@ const the_screens = [
 ]
 
 export const the_files = [
-  tokens,
+  colour,
+  type,
+  space_and_shape,
+  elevation_and_movement,
   identity,
   icon,
   gesture,
-  notice,
-  flaw,
-  strip,
+  bar,
+  screen,
+  face,
+  badge,
   list,
   field,
+  switch_,
+  choices,
+  conversation,
   card,
+  section,
+  details,
+  empty_state,
+  notice,
+  passing_word,
+  flaw,
+  strip,
   menu,
   question,
+  sheet,
   qr,
   why,
   mark,
   slot,
-  screen,
   ...the_screens,
 ].map(the_file_of)

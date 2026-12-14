@@ -50,7 +50,10 @@ export const Question = (props: {
   }, [])
   return (
     <dialog class="question" data-kind={props.kind} aria-label={props.title} ref={the_dialog}>
-      <h2>{props.title}</h2>
+      {/* Where the focus goes when it is asked (UX-R32): its title, read and not tapped, never an answer. */}
+      <h2 tabIndex={-1} autofocus>
+        {props.title}
+      </h2>
       {props.children}
       <div data-part="answers">{props.answers}</div>
     </dialog>

@@ -19,10 +19,20 @@
     gap: var(--space-3);
   }
 
+  .gallery > header nav {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .gallery > header nav h2 {
+    color: var(--ink-soft);
+    font-size: var(--text-label);
+  }
+
   .gallery > header ul {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-2) var(--space-4);
+    gap: var(--space-1) var(--space-4);
     margin: 0;
     padding: 0;
     list-style: none;
@@ -34,7 +44,7 @@
   }
 
   .gallery > section > h2 {
-    font-size: var(--text-xl);
+    font-size: var(--text-display);
     border-block-end: 1px solid var(--roan-line);
     padding-block-end: var(--space-2);
   }
@@ -45,16 +55,16 @@
   }
 
   .gallery-story > h3 {
-    font-size: var(--text-m);
+    font-size: var(--text-body);
   }
 
-  .gallery-story > [data-part='themes'] {
+  .gallery-story > [data-part='frames'] {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
     gap: var(--space-3);
   }
 
-  .gallery-story [data-part='theme'] {
+  .gallery-story [data-part='frame'] {
     --screen-height: 36rem;
     display: grid;
     align-content: start;
@@ -68,13 +78,13 @@
     position: relative;
   }
 
-  .gallery-story [data-part='theme']:has(.slot[data-state='on_the_whole_screen']) {
+  .gallery-story [data-part='frame']:has(.slot[data-state='on_the_whole_screen']) {
     min-block-size: var(--screen-height);
   }
 
   /* A screen fills its frame, as it fills a phone. */
-  .gallery-story [data-part='theme']:has(> .screen),
-  .gallery-story [data-part='theme']:has(> .a-screen-story) {
+  .gallery-story [data-part='frame']:has(> .screen),
+  .gallery-story [data-part='frame']:has(> .a-screen-story) {
     padding: 0;
     overflow: clip;
   }
@@ -103,33 +113,73 @@
     display: none;
   }
 
-  .gallery[data-state='a_story'] .gallery-story [data-part='theme'] {
+  .gallery[data-state='a_story'] .gallery-story [data-part='frame'] {
     --screen-height: 100dvh;
     min-block-size: 100dvh;
     border: 0;
     border-radius: 0;
   }
 
-  /* The tokens' story: a swatch per colour. */
-  .gallery-swatches {
+  /* A slot on the whole screen, a sheet, a passing word: each in its frame, as tall as a phone. */
+  .gallery-story [data-part='frame']:has(.sheet, .passing-word) {
+    min-block-size: var(--screen-height);
+  }
+
+  .gallery-story [data-part='frame'] .sheet:not(:modal) {
+    position: absolute;
+    inset-block: auto 0;
+    inset-inline: 0;
+  }
+
+  .gallery-story [data-part='frame'] .passing-word {
+    position: absolute;
+  }
+
+  /* The foundations' stories (WEB-34): a table of tokens, each with what it is and, for a pair, what it measures. */
+  .gallery-tokens {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-2);
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
-  .gallery-swatches > li {
+  .gallery-tokens > li {
     display: grid;
-    gap: var(--space-1);
-    font-size: var(--text-s);
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-3);
+    font-size: var(--text-detail);
   }
 
-  .gallery-swatches [data-part='swatch'] {
+  .gallery-tokens [data-part='swatch'] {
+    display: grid;
+    place-items: center;
+    inline-size: 4rem;
     block-size: 2.5rem;
-    border: 1px solid var(--roan-line);
     border-radius: var(--radius-s);
+    box-shadow: inset 0 0 0 1px var(--roan-line);
+    font-size: var(--text-body);
+    font-weight: var(--weight-strong);
+  }
+
+  .gallery-tokens [data-part='names'] {
+    display: grid;
+    overflow-wrap: anywhere;
+  }
+
+  .gallery-tokens [data-part='names'] > small {
+    color: var(--ink-soft);
+  }
+
+  .gallery-tokens [data-part='ratio'] {
+    font-variant-numeric: tabular-nums;
+    font-weight: var(--weight-strong);
+  }
+
+  .gallery-tokens [data-part='ratio'][data-state='under'] {
+    color: var(--fault);
   }
 
   .gallery-row {
@@ -137,6 +187,138 @@
     flex-wrap: wrap;
     align-items: center;
     gap: var(--space-2);
+  }
+
+  .gallery-column {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  /* The roles of the type, each drawn as itself over its name. */
+  .gallery-type {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .gallery-type > p {
+    display: grid;
+  }
+
+  .gallery-type code,
+  .gallery-shapes code {
+    color: var(--ink-soft);
+    font-family: var(--font-fixed);
+    font-size: var(--text-caption);
+    font-weight: var(--weight-regular);
+  }
+
+  .gallery-shapes {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
+    gap: var(--space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .gallery-shapes > li {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-1);
+  }
+
+  .gallery-shapes [data-part='shape'] {
+    inline-size: 4.5rem;
+    block-size: 3rem;
+    background: var(--paper-raised);
+    box-shadow: inset 0 0 0 1px var(--roan-edge);
+  }
+
+  .gallery-shapes [data-part='space'] {
+    block-size: 1.5rem;
+    background: var(--cumin);
+  }
+
+  .gallery-shapes [data-part='moves'] {
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+    border-radius: 50%;
+    background: var(--cumin);
+    animation: gallery-moves 1.6s infinite alternate;
+  }
+
+  @keyframes gallery-moves {
+    from {
+      translate: 0 0;
+    }
+
+    to {
+      translate: 3rem 0;
+    }
+  }
+
+  /*
+   * A component in each of its states (WEB-34): what her pointer, her
+   * finger and her keyboard show is drawn still, by the same veil and the
+   * same ring the look uses, so that a page shows them all at once.
+   */
+  .gallery-states {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+    align-items: end;
+    gap: var(--space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .gallery-states > li {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-1);
+  }
+
+  .gallery-states > li > small {
+    color: var(--ink-soft);
+    font-size: var(--text-caption);
+  }
+
+  .gallery-states [data-shows='hover'] :is(:scope > *, .row, .person-row, .choice, .switch) {
+    --state: var(--its-hover, var(--hover));
+  }
+
+  .gallery-states [data-shows='pressed'] :is(:scope > *, .row, .person-row, .choice, .switch) {
+    --state: var(--its-press, var(--press));
+  }
+
+  .gallery-states [data-shows='focus'] > * {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  .gallery-states:has(.list, .choices, .switch, .field, .composer) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .gallery-states > li:has(.list, .choices, .switch, .field, .composer) {
+    justify-items: stretch;
+  }
+
+  .gallery-states [data-shows]:has(.list, .choices, .switch, .field, .composer) {
+    display: grid;
+  }
+
+  /* A place of the kernel's a story draws by hand: the bar of a conversation, a list to the frame's edges. */
+  .gallery-place {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    margin: calc(-1 * var(--space-4));
+    container: screen / inline-size;
+  }
+
+  .gallery-place[data-kind='a_conversation'] {
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    min-block-size: var(--screen-height);
   }
 
   /* The identity's stories (PWA-7): the proposals, the sizes, the icons as a launcher cuts them, the space kept. */
@@ -234,27 +416,6 @@
  * kernel's mark. [Q, C, 24 Nov 2026]
  */
 @layer extensions {
-  .a-conversation-of-a-story {
-    display: grid;
-    gap: var(--space-2);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .a-conversation-of-a-story > li {
-    justify-self: start;
-    max-inline-size: 80%;
-    padding: var(--space-2) var(--space-3);
-    border-radius: var(--radius-m);
-    background: var(--paper-raised);
-  }
-
-  .a-conversation-of-a-story > li[data-by='me'] {
-    justify-self: end;
-    background: var(--paper-sunken);
-  }
-
   .a-throw-of-a-story {
     display: flex;
     flex-wrap: wrap;

@@ -187,10 +187,9 @@ describe('the chat on a contact’s row (story 11, MSG-15)', () => {
         { use_case: 'usecase/read_a_chat', input: { bond: 'L_b', up_to: 'B2' } },
       ])
     })
-    // The conversation names its contact at the top, in the kernel's words.
-    expect(the_text_of(slot.querySelector('[data-part="corner"] [data-part="about"]'))).toBe(
-      'Bruno',
-    )
+    // The conversation names its contact at the top, in the kernel's words, in the bar (WEB-30), her face before it.
+    expect(the_text_of(slot.querySelector(':scope > .bar h1'))).toBe('Bruno')
+    expect(slot.querySelector(':scope > .bar .face')?.textContent).toBe('B')
     // Back in its place: none to read.
     the_button(slot, the_slot.gives_it_back).click()
     await until(() => {

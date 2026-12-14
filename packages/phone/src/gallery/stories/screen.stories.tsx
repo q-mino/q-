@@ -1,7 +1,23 @@
-// Screen (WEB-27): its areas, filled by the other components; with the strip over it.
+// Screen (WEB-27): its areas, filled by the other components; with the
+// strip over it; with a bar of its own and the floating gesture, as a
+// screen that is a list (the home).
 
-import { Field, Flaw, Gesture, List, Notice, Row, Screen, Strip } from '@q-mino/adapters-web/design'
+import {
+  Bar,
+  Face,
+  Field,
+  Flaw,
+  Gesture,
+  List,
+  Logo,
+  Notice,
+  PersonRow,
+  Row,
+  Screen,
+  Strip,
+} from '@q-mino/adapters-web/design'
 import { the_gallery } from '../../texts/index.ts'
+import { the_bond_of } from '../the_people.ts'
 
 const words = the_gallery.samples
 const nothing = () => undefined
@@ -30,7 +46,15 @@ export const a_screen_with_the_strip = {
     <Screen
       title={words.rename_it}
       strip={<Strip glyph="wifi_off">{words.no_network}</Strip>}
-      back={<Gesture kind="quiet" label={words.back} glyph="arrow_left" does={taps} />}
+      back={
+        <Gesture
+          kind="quiet"
+          shape="its_glyph_alone"
+          label={words.back}
+          glyph="arrow_left"
+          does={taps}
+        />
+      }
       gestures={
         <>
           <Gesture kind="primary" label={words.give_the_name} does={{ does: 'submits' }} />
@@ -44,6 +68,49 @@ export const a_screen_with_the_strip = {
         holds={{ holds: 'the_screens', value: 'Bruno', types: nothing }}
       />
       <Notice kind="waiting">{words.waiting}</Notice>
+    </Screen>
+  ),
+}
+
+/** A screen that is a list of people: the home's bar, the rows to its edges, the first gesture floating. */
+export const a_screen_with_the_floating_gesture = {
+  render: () => (
+    <Screen
+      title={words.the_system.cumino}
+      bar={
+        <Bar
+          title={words.the_system.cumino}
+          lead={<Logo size="small" />}
+          end={
+            <Gesture
+              kind="quiet"
+              shape="its_glyph_alone"
+              label={words.the_system.the_menu}
+              glyph="ellipsis_vertical"
+              does={taps}
+            />
+          }
+        />
+      }
+      floating={
+        <Gesture
+          kind="floating"
+          label={words.the_system.new_contact}
+          glyph="user_plus"
+          does={taps}
+        />
+      }
+    >
+      <List label={words.contacts} kind="to_the_edges">
+        {words.the_system.people.map((name) => (
+          <PersonRow
+            key={name}
+            name={name}
+            face={<Face name={name} of={the_bond_of(name)} />}
+            opens={nothing}
+          />
+        ))}
+      </List>
     </Screen>
   ),
 }

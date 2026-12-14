@@ -58,7 +58,7 @@ const anna_with_her_face = (): ANodeOfTest =>
 
 /** The screens of the way, the shown one last, by their titles. */
 const the_way = (app: TheAppOpened): readonly string[] =>
-  [...app.root.querySelectorAll('main > div > section > header > h1')].map(
+  [...app.root.querySelectorAll('main > div > section > header h1')].map(
     (title) => title.textContent,
   )
 

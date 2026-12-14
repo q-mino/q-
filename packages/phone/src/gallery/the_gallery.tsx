@@ -18,6 +18,25 @@ export type WhatItShows =
 
 const both: readonly ATheme[] = ['light', 'dark']
 
+/**
+ * The files by their group, the first part of their title (`Foundations/Colour`:
+ * the group `Foundations`, the name `Colour`), in the order they come: the
+ * design system's foundations, its components (`Design`), the screens.
+ */
+const the_groups_of = (
+  files: readonly AFileShown[],
+): readonly {
+  readonly name: string
+  readonly files: readonly { readonly id: string; readonly name: string }[]
+}[] => {
+  const groups = new Map<string, { readonly id: string; readonly name: string }[]>()
+  for (const file of files) {
+    const [group = '', ...rest] = file.title.split('/')
+    groups.set(group, [...(groups.get(group) ?? []), { id: file.id, name: rest.join('/') }])
+  }
+  return [...groups].map(([name, of]) => ({ name, files: of }))
+}
+
 const AStory = (props: {
   story: AStoryShown
   themes: readonly ATheme[]
@@ -27,9 +46,9 @@ const AStory = (props: {
     <h3>
       <a href={`?story=${props.story.id}`}>{props.story.name}</a>
     </h3>
-    <div data-part="themes">
+    <div data-part="frames">
       {props.themes.map((theme) => (
-        <div key={theme} data-part="theme" data-theme={theme}>
+        <div key={theme} data-part="frame" data-theme={theme}>
           <small data-part="theme-name">{props.texts.themes[theme]}</small>
           <QuestionsHoldThePage.Provider value={props.themes.length === 1}>
             <SlotsTakeTheScreen.Provider value={props.themes.length === 1}>
@@ -71,13 +90,18 @@ export const TheGallery = (props: {
         <h1>{props.texts.title}</h1>
         <p>{props.texts.intro}</p>
         <nav>
-          <ul>
-            {props.files.map((file) => (
-              <li key={file.id}>
-                <a href={`#${file.id}`}>{file.title}</a>
-              </li>
-            ))}
-          </ul>
+          {the_groups_of(props.files).map((group) => (
+            <section key={group.name} aria-label={group.name}>
+              <h2>{group.name}</h2>
+              <ul>
+                {group.files.map((file) => (
+                  <li key={file.id}>
+                    <a href={`#${file.id}`}>{file.name}</a>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
         </nav>
       </header>
       {props.files.map((file) => (

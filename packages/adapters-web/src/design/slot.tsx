@@ -2,25 +2,27 @@
 // the kernel's screens, told the place (`place`) and what it speaks of, its
 // subject (`subject`: on a bond, the contact), which it hands to the part.
 // In its place, a head with its label and the gesture that takes it to the
-// whole screen; on the whole screen (Alessandro, 24 Nov 2026), the same
-// part with the same subject, the corner telling who has the screen (the
-// chain of the marks around it) and the gesture that gives it back. The
-// part is never drawn anew: the slot itself goes to the top layer (a
-// popover), so what the part holds stays as it was; it is told where it
-// is, so that it draws a line in its place and a screen on the whole one
-// (K-3, part M4 of messaging). Escape and Android's
-// back give the screen back, as the browser closes a popover. A slot is a
-// grid of named areas, `head` (or `corner`) and `part`, its columns a
-// subgrid of its mark's, so that what it holds lines up with the rows of
-// the screen; slots nest, a mark inside a slot's part holding slots of its
+// whole screen; on a row, no head is drawn: the gesture is the row's tap
+// (MSG-15). On the whole screen (Alessandro, 24 Nov 2026), the same part
+// with the same subject under a bar of the kernel's, as every screen's
+// (UX-R5): the arrow that gives the screen back, who it is about (her face
+// and her name), and at its end the mark of who has the screen (`Corner`:
+// the chain of the marks around it). The part is never drawn anew: the
+// slot itself goes to the top layer (a popover), so what the part holds
+// stays as it was; it is told where it is, so that it draws a line in its
+// place and a screen on the whole one (K-3, part M4 of messaging). Escape
+// and Android's back give the screen back, as the browser closes a
+// popover. Slots nest, a mark inside a slot's part holding slots of its
 // own. Whether it is on the whole screen is a state of the look, not of
 // `ui` (the MVP's plan, § 6): nothing she can do or read changes.
-// [Q, C, 24 Nov 2026]
+// [Q, C, 24 Nov 2026; the bar: Q, C, 13 Dec 2026]
 
 import { createContext, type ComponentChildren } from 'preact'
 import { useSignal } from '@preact/signals'
 import { useContext, useEffect, useRef } from 'preact/hooks'
+import { Bar } from './bar.tsx'
 import { Corner } from './corner.tsx'
+import { Face } from './face.tsx'
 import { Gesture } from './gesture.tsx'
 import { TheMarksAround } from './mark.tsx'
 
@@ -79,6 +81,10 @@ export const Slot = <Subject,>(props: {
    * messaging: a conversation names its contact); none, the corner alone.
    */
   about?: string
+  /** What the face of its subject takes its colour from (on a bond, the bond): drawn before `about` in the bar. */
+  face_of?: string | undefined
+  /** Her tap on who it is about, in the bar of the whole screen: what it opens (the contact's card). */
+  opens_the_subject?: (() => void) | undefined
   words: TheWordsOfASlot
   /** Where it is when first drawn (a story's case); in its place, else. */
   at_first?: WhereASlotIs
@@ -107,7 +113,8 @@ export const Slot = <Subject,>(props: {
       slot.removeEventListener('toggle', toggled)
     }
   }, [])
-  // The top layer follows where it is; after a move of hers, the focus goes to the gesture that moves it back.
+  // The top layer follows where it is; after a move of hers, the focus goes to the title of the bar on the
+  // whole screen (read, with no ring: UX-R32), and back in its place to the gesture that took it there.
   const shown = useRef<boolean | undefined>(undefined)
   useEffect(() => {
     const slot = the_slot.current
@@ -119,7 +126,9 @@ export const Slot = <Subject,>(props: {
       else if (shown.current === true) slot.hidePopover()
     }
     if (shown.current !== undefined)
-      slot.querySelector<HTMLElement>(':scope > [data-part] .gesture')?.focus()
+      slot
+        .querySelector<HTMLElement>(whole ? ':scope > .bar h1' : ':scope > [data-part] .gesture')
+        ?.focus()
     shown.current = whole
   }, [where])
   const whole = where === 'on_the_whole_screen'
@@ -133,14 +142,17 @@ export const Slot = <Subject,>(props: {
       popover={popover}
       ref={the_slot}
     >
+      {/* Each keyed: the part is the same element wherever the slot is, never matched with its head (never drawn again). */}
       {whole ? (
-        <div data-part="corner">
-          {props.about !== undefined && <p data-part="about">{props.about}</p>}
-          <Corner label={props.words.who_has_the_screen} chain={around}>
+        <Bar
+          key="bar"
+          title={props.about ?? props.label}
+          lead={
             <Gesture
               kind="quiet"
+              shape="its_glyph_alone"
               label={props.words.gives_it_back}
-              glyph="minimize_2"
+              glyph="arrow_left"
               does={{
                 does: 'taps',
                 taps: () => {
@@ -148,10 +160,17 @@ export const Slot = <Subject,>(props: {
                 },
               }}
             />
-          </Corner>
-        </div>
+          }
+          face={
+            props.about !== undefined && props.face_of !== undefined ? (
+              <Face name={props.about} of={props.face_of} />
+            ) : undefined
+          }
+          opens={props.opens_the_subject}
+          end={<Corner label={props.words.who_has_the_screen} chain={around} />}
+        />
       ) : (
-        <div data-part="head">
+        <div key="head" data-part="head">
           <span data-part="label">{props.label}</span>
           <Gesture
             kind="quiet"
@@ -166,7 +185,9 @@ export const Slot = <Subject,>(props: {
           />
         </div>
       )}
-      <div data-part="part">{props.children(props.subject, where)}</div>
+      <div key="part" data-part="part">
+        {props.children(props.subject, where)}
+      </div>
     </div>
   )
 }

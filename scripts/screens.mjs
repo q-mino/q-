@@ -22,11 +22,25 @@
 // with light media into `<id>.forced-dark.png`: it shows whether a page that
 // declares `color-scheme: light dark` is spoiled by that setting.
 //
+// Movement is asked reduced (`prefers-reduced-motion`), so that a shot is of
+// what a story shows, not of something on its way (WEB-34).
+//
+// With `--targets` each story is also measured, in its light shot (UX-R30,
+// WEB-34): everything she can tap (a button, a link that is not in a
+// sentence, a summary, a field, a control with its label) must take her
+// finger for 48 css pixels across its middle, in width and in height, as
+// far as the screen has room; what does not is listed, by story, on the output and in
+// `<out>/targets.txt`. The measure asks the page what is under each point
+// (`elementFromPoint`), so a target larger than what is drawn (a glyph
+// with a round target, a row whose title's target is the whole row)
+// counts as it is tapped. With `--strict` a target under the measure
+// fails the run.
+//
 // Every wait is bounded, so the run always ends. The exit code is 1 if any
 // shot failed, or any story of a screen whose play failed (WEB-29).
 //
 // Usage: node scripts/screens.mjs [--url <gallery url>] [--out <dir>]
-//   [--only <substring>] [--forced-dark]
+//   [--only <substring>] [--forced-dark] [--targets [--strict]]
 import { spawn } from 'node:child_process'
 import { Buffer } from 'node:buffer'
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
@@ -48,6 +62,8 @@ const given_url = option('--url')
 const out_dir = resolve(root, option('--out') ?? 'screens')
 const only = option('--only')
 const forced_dark = args.includes('--forced-dark')
+const targets = args.includes('--targets')
+const strict = args.includes('--strict')
 const chrome_path = process.env.CHROME ?? '/usr/bin/google-chrome'
 
 const phone = { width: 412, height: 915, scale: 2.625 }
@@ -206,7 +222,10 @@ const open_phone = async (browser) => {
 }
 
 const emulate_media = async (page, scheme) => {
-  const features = [{ name: 'prefers-color-scheme', value: scheme }]
+  const features = [
+    { name: 'prefers-color-scheme', value: scheme },
+    { name: 'prefers-reduced-motion', value: 'reduce' },
+  ]
   try {
     await page('Emulation.setEmulatedMedia', {
       features: [...features, { name: 'display-mode', value: 'standalone' }],
@@ -249,6 +268,50 @@ const gallery_url = (base) => {
   return url.href
 }
 
+// What she can tap that does not take a finger: for each, its tag, its words and the size it takes.
+// Run in the page. A point is its own when what is under it is the element, something inside it, or
+// the label of the control; its target must go on for 48 px across its middle, in width and in height.
+const the_small_targets = `(() => {
+  const side = 48
+  const tappable = 'button, a[href], summary, input:not([type=hidden]), textarea, select, [role=button], [role=switch]'
+  const in_a_sentence = (e) => e.tagName === 'A' && getComputedStyle(e).display.startsWith('inline') && e.parentElement !== null && e.parentElement.textContent.trim() !== e.textContent.trim()
+  const small = []
+  for (const e of document.querySelectorAll(tappable)) {
+    if (e.disabled || e.closest('[hidden], [inert]') !== null || in_a_sentence(e)) continue
+    const style = getComputedStyle(e)
+    if (style.pointerEvents === 'none' || style.visibility === 'hidden') continue
+    e.scrollIntoView({ block: 'center', inline: 'center' })
+    const box = e.getBoundingClientRect()
+    if (box.width === 0 && box.height === 0) continue
+    const whole = e.closest('label') ?? e
+    const [x, y] = [box.left + box.width / 2, box.top + box.height / 2]
+    const its_own = (px, py) => {
+      const under = document.elementFromPoint(px, py)
+      return under !== null && (whole.contains(under) || under.contains(e))
+    }
+    if (!its_own(x, y)) continue
+    // How far its target goes from its middle, each way, up to the measure; the screen's edge ends it without fault.
+    const reach = (dx, dy) => {
+      for (let far = 4; far <= side; far += 4) {
+        const [px, py] = [x + dx * far, y + dy * far]
+        if (px < 0 || py < 0 || px >= innerWidth || py >= innerHeight) return side
+        if (!its_own(px, py)) return far - 4
+      }
+      return side
+    }
+    const wide = reach(-1, 0) + reach(1, 0) >= side - 4
+    const tall = reach(0, -1) + reach(0, 1) >= side - 4
+    if (wide && tall) continue
+    const words = (e.getAttribute('aria-label') ?? e.textContent ?? e.getAttribute('name') ?? '').replace(/\\s+/g, ' ').trim().slice(0, 40)
+    small.push(e.tagName.toLowerCase() + ' «' + words + '» ' + Math.round(box.width) + '×' + Math.round(box.height) + (wide ? '' : ' narrow') + (tall ? '' : ' low'))
+  }
+  scrollTo(0, 0)
+  return small
+})()`
+
+// The targets under the measure, by story, as the run meets them.
+const small_targets = []
+
 // One shot: the story in the theme, the whole page height, into the file.
 const shoot = async (page, gallery, story, theme, media, file) => {
   await emulate_media(page, media)
@@ -266,6 +329,9 @@ const shoot = async (page, gallery, story, theme, media, file) => {
     clip: { x: 0, y: 0, width: phone.width, height: Math.ceil(contentSize.height), scale: 1 },
   })
   writeFileSync(file, Buffer.from(data, 'base64'))
+  if (targets && theme === 'light')
+    for (const small of await evaluate(page, the_small_targets))
+      small_targets.push(`${story}: ${small}`)
   // A story of a screen whose play did not reach its case (WEB-29): shot, and failed.
   if (await evaluate(page, `document.querySelector('[data-state="its_play_failed"]') !== null`))
     throw new Error('its play failed: the story does not show its case')
@@ -356,6 +422,12 @@ const main = async () => {
     count += ids.length
   }
   console.log(`${count - failed} of ${count} shots in ${out_dir}`)
+  if (targets) {
+    writeFileSync(join(out_dir, 'targets.txt'), small_targets.map((one) => `${one}\n`).join(''))
+    for (const one of small_targets) console.log(`small ${one}`)
+    console.log(`${small_targets.length} targets under 48 px (${join(out_dir, 'targets.txt')})`)
+    if (strict && small_targets.length > 0) return 1
+  }
   return failed === 0 ? 0 : 1
 }
 

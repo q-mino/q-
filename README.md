@@ -37,7 +37,7 @@ pnpm --filter @q-mino/phone dev
 
 ### The gallery
 
-Every component of the app's look, in every case, in Roano (light) and Lavagna (dark) side by side: the page `galleria.html`, composed on every channel but the release.
+Every component of the app's look, in every case, in Roano (light) and Lavagna (dark) side by side: the page `galleria.html`, composed on every channel but the release. It shows the design system ([`docs/design-system.md`](docs/design-system.md)): its foundations (`Foundations`: colour with the contrast measured, type, space and shape, elevation and movement), its components in every state (`Design`), then the screens.
 
 - **On the test origin**: [q-mino-prova.github.io/q-/galleria.html](https://q-mino-prova.github.io/q-/galleria.html), from the phone or the computer. If the test app is installed in that browser, its worker serves the gallery of the version it holds: accept the update in the app first (or open the link in a private window).
 - **On your computer**, from the project's folder:
@@ -55,11 +55,12 @@ Every component of the app's look, in every case, in Roano (light) and Lavagna (
   pnpm screens                       # every story
   pnpm screens --only design-screen  # the stories whose id holds it
   pnpm screens --forced-dark         # also with Chrome's "darken websites"
+  pnpm screens --targets             # also measures what she can tap: 48 px, listed by story (--strict fails the run)
   ```
 
 The stories are in the Component Story Format (`packages/phone/src/gallery/stories/*.stories.tsx`), so they move to Storybook as they are if it is ever wanted.
 
-- **The contrast** of the design's tokens, every text and graphic on its grounds in both themes, AA (it runs with the tests too):
+- **The contrast** of the design's tokens by role, every text and graphic on its grounds in both themes, at rest and under her finger, AA (it runs with the tests too):
 
   ```sh
   pnpm contrast
