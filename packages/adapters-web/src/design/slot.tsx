@@ -83,7 +83,10 @@ export const Slot = <Subject,>(props: {
   about?: string
   /** What the face of its subject takes its colour from (on a bond, the bond): drawn before `about` in the bar. */
   face_of?: string | undefined
-  /** Her tap on who it is about, in the bar of the whole screen: what it opens (the contact's card). */
+  /**
+   * Her tap on who it is about, in the bar of the whole screen: what it
+   * opens (the contact's card), once the slot has given the screen back.
+   */
   opens_the_subject?: (() => void) | undefined
   words: TheWordsOfASlot
   /** Where it is when first drawn (a story's case); in its place, else. */
@@ -132,6 +135,7 @@ export const Slot = <Subject,>(props: {
     shown.current = whole
   }, [where])
   const whole = where === 'on_the_whole_screen'
+  const opens_the_subject = props.opens_the_subject
   return (
     <div
       class="slot"
@@ -166,7 +170,15 @@ export const Slot = <Subject,>(props: {
               <Face name={props.about} of={props.face_of} />
             ) : undefined
           }
-          opens={props.opens_the_subject}
+          opens={
+            // Her tap on who it is about gives the screen back first: what it opens is a screen of the kernel's, under the slot.
+            opens_the_subject === undefined
+              ? undefined
+              : () => {
+                  moves('in_its_place')
+                  opens_the_subject()
+                }
+          }
           end={<Corner label={props.words.who_has_the_screen} chain={around} />}
         />
       ) : (

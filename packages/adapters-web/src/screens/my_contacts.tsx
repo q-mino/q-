@@ -376,6 +376,7 @@ export const MyContacts = (props: { texts: MyContactsTexts }) => {
                       <ThePoints
                         mark={mark}
                         about={contact.name}
+                        opens_the_subject={opens_the_card}
                         course_of={() => ({ course: 'nothing_asked' })}
                         taps={() => undefined}
                         opens={() => undefined}

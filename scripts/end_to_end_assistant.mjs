@@ -5,10 +5,12 @@
 // Chrome of its own, driven as `scripts/end_to_end.mjs` drives its nodes
 // (`scripts/a_round.mjs`), with no dependency.
 //
-// The round, as a visitor does it on the screens, by their Italian words:
+// The round, as a visitor does it on the screens, by their Italian words (the
+// screens as U4 and U5 draw them: the home «Cumino», a contact opened by her
+// face, an extension turned on by its switch and «Accendi»):
 //   1. The site's release; the assistant's container running, its answerer
 //      (`claude` or `scripted`, from its journal: the report says which).
-//   2. Ottavia (story 26): her first face, Messaggi activated; the page
+//   2. Ottavia (story 26): her first face, Messaggi turned on; the page
 //      `/assistente` read (what it is, that what she writes leaves the
 //      network), «Prendi il link», the link opened on the site, «Accetta»;
 //      «Assistente di Cumino» among her contacts (the time from the tap);
@@ -18,7 +20,7 @@
 //      folder, anonymous (not her name, not a run of eight words of hers);
 //      a question off topic: the reply says it answers only on Cumino.
 //   4. The laptop off (story 28): the container stopped, she writes, her
-//      message «in uscita»; started again: her message «consegnato», the
+//      message «in attesa»; started again: her message «consegnato», the
 //      reply (the times from the start).
 //   5. A start again answers nothing twice (story 21): the container
 //      restarted, no turn in its journal since, no message more in her chat
@@ -65,8 +67,8 @@ const chrome_path = process.env.CHROME ?? '/usr/bin/google-chrome'
 
 const round = a_round({ site, relay, tries, chrome_path })
 const {
+  accept_the_invitation,
   activate,
-  back_to_the_contacts,
   clean_all,
   evaluate,
   a_message_is,
@@ -86,7 +88,8 @@ const {
   the_messages,
   the_site_s_release,
   until,
-  until_the_text,
+  until_the_row_of,
+  until_the_screen,
   until_the_title,
   write_in_the_chat,
 } = round
@@ -174,13 +177,12 @@ const a_link_from_the_page = async (node) => {
 // The link opened on the site, accepted; the assistant among her contacts.
 const the_handshake = async (node, link) => {
   await node.page('Page.navigate', { url: link })
-  if (!(await until_the_title(node, 'Un invito', 30_000))) {
+  if (!(await until_the_screen(node, 'the_invitation', 30_000))) {
     throw new Error(`no invitation: ${await its_text(node)}`)
   }
   const accepted = Date.now()
-  await tap(node, 'Accetta')
-  await back_to_the_contacts(node).catch(() => undefined)
-  if (!(await until_the_text(node, the_face, relay_wait_ms))) {
+  await accept_the_invitation(node)
+  if (!(await until_the_row_of(node, the_face, relay_wait_ms))) {
     throw new Error(`«${the_face}» not among the contacts: ${await its_text(node)}`)
   }
   return (Date.now() - accepted) / 1000
@@ -296,7 +298,7 @@ try {
   // Story 28: the laptop off, then on.
   const off =
     answered &&
-    (await step('The assistant stopped: her message «in uscita»', async () => {
+    (await step('The assistant stopped: her message «in attesa»', async () => {
       docker('stop', container)
       await write_in_the_chat(ottavia, 'Cumino funziona anche quando il telefono è senza rete?')
       if (
@@ -310,7 +312,7 @@ try {
           15_000,
         ))
       ) {
-        throw new Error(`not «in uscita»: ${JSON.stringify(await the_messages(ottavia))}`)
+        throw new Error(`not «in attesa»: ${JSON.stringify(await the_messages(ottavia))}`)
       }
       await sleep(20_000)
       const still = await evaluate(
@@ -323,9 +325,9 @@ try {
       )
       if (!still)
         throw new Error(
-          `not «in uscita» 20 s later: ${JSON.stringify(await the_messages(ottavia))}`,
+          `not «in attesa» 20 s later: ${JSON.stringify(await the_messages(ottavia))}`,
         )
-      return '«in uscita» 20 s after, the container stopped'
+      return '«in attesa» 20 s after, the container stopped'
     }))
   if (off) {
     await step('Started again: «consegnato», then the reply', async () => {
@@ -375,9 +377,9 @@ try {
       (await step('She offers it to the assistant', () => offer_ping_pong(ottavia, the_face)))
     if (pings) {
       await step('Her ping: the pong, the bond kept after the restart', async () => {
-        const seconds = await a_ping(ottavia, the_face, 'pong!', relay_wait_ms)
+        const seconds = await a_ping(ottavia, the_face, 'Pong!', relay_wait_ms)
         report.ping_to_pong_seconds = seconds
-        return `«pong!» ${seconds.toFixed(1)} s after the tap`
+        return `«Pong!» ${seconds.toFixed(1)} s after the tap`
       })
     }
   }

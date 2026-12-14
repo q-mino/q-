@@ -1,6 +1,7 @@
-// The words of the relay's page of a stand (INV-7), Italian, the first
-// language (CLAUDE.md, "Language"): what the assistant is, what leaves the
-// network, when it answers, the steps, the link. Every one provisional
+// The words of the relay's pages, Italian, the first language (CLAUDE.md,
+// "Language"): of a stand's (INV-7): what the assistant is, what leaves the
+// network, when it answers, the steps, the link; and of the relay's own
+// (REL-4, UX-R36). Every one provisional
 // [Q, C, provisional: A to confirm]: the assistant's README, § Its words.
 
 export const words = {
@@ -23,8 +24,10 @@ export const words = {
   what_it_answers: 'Risponde solo su Cumino, e a un numero limitato di messaggi al giorno.',
   how_to_add_it: 'Come aggiungerlo',
   install_cumino: 'Installa Cumino',
-  make_your_face: 'Fai il tuo volto',
-  turn_on_messaging: 'Accendi Messaggi, fra le estensioni',
+  // The app's own words for the same step (UX-R37): its first screen asks «Come ti chiami?».
+  make_your_face: 'Scrivi come ti chiami',
+  turn_on_messaging:
+    'Accendi Messaggi: Cumino te lo propone appena hai un contatto, o lo trovi nel menu, fra le estensioni',
   take_the_link:
     "Prendi il link qui sotto e aprilo sul telefono dove hai Cumino: l'assistente diventa un tuo contatto e ti scrive per primo.",
   the_button: 'Prendi il link',
@@ -40,4 +43,39 @@ export const words = {
   not_there_yet: "L'assistente non è ancora arrivato: torna fra qualche giorno.",
   back: 'Torna alla pagina',
   the_qr_too_long: 'Il link è troppo lungo per un QR: aprilo dal telefono.',
+  // The relay's own page (REL-4, UX-R36), in the words of the app's screen of
+  // the server. [Q, C, provisional: A to confirm, 14 Dec 2026]
+  the_relay: {
+    title: 'Un server di Cumino',
+    what_it_is:
+      'Da qui passano le lettere di chi usa Cumino. Partono sigillate dal telefono di chi scrive: questo server le tiene finché il telefono di chi le riceve le ritira, e non le può aprire.',
+    what_it_sees: {
+      title: 'Cosa vede',
+      points: [
+        'Quando arriva una lettera, quanto pesa e in quale casella va.',
+        'L’indirizzo di rete di chi si collega, come ogni server: solo in memoria, mai scritto.',
+        'Non vede chi scrive, a chi, né cosa c’è scritto.',
+      ],
+    },
+    what_it_keeps: {
+      title: 'Cosa tiene',
+      points: [
+        'Le lettere, sigillate, per otto giorni: poi le dimentica, ritirate o no.',
+        'Gli inviti dell’assistente di Cumino, in chiaro, finché qualcuno li prende o scadono.',
+        'Nessun registro degli accessi.',
+      ],
+    },
+    not_a_guarantee: {
+      title: 'È una dichiarazione, non una garanzia',
+      says: 'Lo dice chi gestisce questo server, e Cumino non può verificarlo. Per questo le lettere viaggiano sigillate.',
+    },
+    the_public_configuration: 'Leggi la configurazione pubblica del server',
+    this_build: {
+      title: 'Cosa gira qui',
+      version: 'Versione',
+      source: 'Codice sorgente',
+      free_software:
+        'Cumino è software libero (AGPL): il codice che gira su questo server è quello del link qui sopra.',
+    },
+  },
 } as const

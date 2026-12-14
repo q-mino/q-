@@ -22,7 +22,9 @@
 //   `{ "fault": "the_relay_is_full" }`, before its body is read, heard by no
 //   tree (REL-3): the transport's refusal, which a phone tries again;
 // - `GET /`, what the relay says of itself: its version, its commit and
-//   where the source of that commit is (REL-4, AGPL § 13), nothing else;
+//   where the source of that commit is (REL-4, AGPL § 13), nothing else; as
+//   JSON, and, for a request that asks for `text/html` by name (a person's
+//   browser), as the relay's page of the same (UX-R36), with a page's headers;
 // - `POST /inviter/leave_an_invitation` (INV-5), body
 //   `{ "version", "operation", "input": { "stand", "ticket", "takeable_until" } }`,
 //   signed: `Authorization: Signature <s>`, `s` the Ed25519 signature in
@@ -139,6 +141,9 @@ export type AStandsPage =
 /** The page of a stand drawn, a whole HTML document (INV-7): the relay's, with its words. */
 export type DrawAStandsPage = (page: AStandsPage) => string
 
+/** The relay's own page drawn (REL-4, UX-R36), a whole HTML document: what `GET /` shows a person, from what it says of itself. */
+export type DrawTheRelaysPage = (about: AboutTheRelay) => string
+
 /**
  * What the interface is wired to: the desk's trees, the hash of R, the
  * relay's clock, the room on its disk for a deposit (REL-3), and what it
@@ -157,6 +162,7 @@ export interface TheDesk {
   readonly stands: readonly AStandServed[]
   readonly the_inviter_signed: TheInviterSigned
   readonly the_page: DrawAStandsPage
+  readonly the_relays_page: DrawTheRelaysPage
 }
 
 /**
@@ -351,7 +357,15 @@ export const the_desks_http_interface = (the_desk: TheDesk) => {
     .use((c, next) =>
       the_pages.has(c.req.path) ? at_most(the_most_a_body_holds.a_stand)(c, next) : next(),
     )
-    .get('/', (c) => c.json(the_desk.about))
+    // What the relay says of itself (REL-4): to a program its three values as JSON, as ever; to a person's
+    // browser, which asks for HTML by name, the same as a page (UX-R36). Told apart by `Accept`, and said so
+    // (`Vary`), so that no cache gives one the other's.
+    .get('/', (c) => {
+      c.header('Vary', 'Accept')
+      return (c.req.header('accept') ?? '').includes('text/html')
+        ? c.html(the_desk.the_relays_page(the_desk.about), 200, the_headers_of_a_page)
+        : c.json(the_desk.about)
+    })
     .post('/depositor/deposit_an_envelope', async (c) => {
       if ((await the_desk.room()).room === 'too_little') return the_relay_is_full(c)
       const shown = shown_by(c.req.header('authorization'))
@@ -473,7 +487,7 @@ export const the_desks_http_interface = (the_desk: TheDesk) => {
   return app
 }
 
-/** The headers of a stand's page (INV-7). */
+/** The headers of a page, a stand's (INV-7) or the relay's own (REL-4). */
 const the_headers_of_a_page = {
   'Cache-Control': 'no-store',
   'Content-Security-Policy':

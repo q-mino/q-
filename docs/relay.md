@@ -6,7 +6,7 @@ This is what the relay at `https://relay.cumino.aleclofabbro.it` is, who runs it
 
 - **Operator**: the Cumino project (q-mino). Contact: the [issues of the repository](https://github.com/q-mino/q-/issues).
 - **Where**: one machine on AWS Lightsail in Frankfurt (`eu-central-1`, Germany), Debian 13. One relay, the phone's default (from part 3 of step 24).
-- **Software**: this repository's relay (`packages/relay`, built into one module, REL-5), run by Node 24 LTS under systemd, with Caddy before it for HTTPS. Which build runs, and its source, the relay says itself: `GET /` (below).
+- **Software**: this repository's relay (`packages/relay`, built into one module, REL-5), run by Node 24 LTS under systemd, with Caddy before it for HTTPS. Which build runs, and its source, the relay says itself: `GET /` (below). Opened in a browser, the same address shows a page in Italian of what this server is, what it sees and what it keeps, with the link to this document at the commit that runs (REL-4, since 14 Dec 2026); a program gets the three values as JSON.
 
 ## What it is for
 

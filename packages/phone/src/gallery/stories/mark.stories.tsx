@@ -26,7 +26,7 @@ export const a_mark_on_a_contact = {
       <Mark name="Ping pong" title={theirs.ping}>
         <div data-part="action">
           <Gesture kind="extension" label="Ping" does={nothing} />
-          <Notice kind="information">pong!</Notice>
+          <Notice kind="information">Pong!</Notice>
         </div>
       </Mark>
     </>

@@ -22,83 +22,116 @@ export const words = {
 } satisfies boundary.Words<typeof manifest, typeof registry>
 
 /**
- * The words of its part, the chat (MSG-7, MSG-13, MSG-6; part M5): what it
- * tells inside the kernel's mark, in the line on a contact's row and on the
- * whole screen, the conversation. The part's own, never read by the kernel
- * (so not in `texts/it.json`). Provisional [Q, C, provisional: A to confirm].
- * The times come formatted by the part, in the phone's zone.
+ * The words of its part, the chat (MSG-7, MSG-13, MSG-6; part M5; drawn
+ * anew in U5, UX-R6, UX-R7, UX-R8): what it tells in the line on a
+ * contact's row and on the whole screen, the conversation. The part's own,
+ * never read by the kernel (so not in `texts/it.json`). In the voice of
+ * `docs/ux/direction.md` § 3: hers («messaggio», «contatto»), «Cumino» by
+ * name for what it cannot know, the machine's words only in a message's
+ * details. Provisional [Q, C, provisional: A to confirm, 14 Dec 2026]. The
+ * times come formatted by the part, in the phone's zone.
  */
 export const the_words_of_the_chat = {
-  /** In its place: the chat in a line, on a contact's row and under the slot's head on a contact's screen. */
+  /** In its place: the chat in a line, on a contact's row and on a contact's screen. */
   the_line: {
     none: 'Ancora nessun messaggio',
+    /** Before her own last message, to a screen reader. */
     mine: 'Tu:',
-    to_read: (how_many: number) => `${String(how_many)} da leggere`,
+    to_read: (how_many: number) =>
+      how_many === 1 ? '1 messaggio da leggere' : `${String(how_many)} messaggi da leggere`,
     not_read: 'Chat non disponibile ora',
   },
   /** On the whole screen: the conversation. */
   the_conversation: {
     the_list: 'Messaggi della chat',
-    reading: 'Lettura dei messaggi…',
-    none: 'Ancora nessun messaggio: scrivi il primo.',
-    not_read: 'Chat non disponibile: l’estensione Messaggi non risponde.',
+    reading: 'Apro la chat…',
+    /** No message yet: what to do, and how a message leaves (the place of «crittografia end-to-end»). */
+    none: {
+      title: 'Scrivi il primo messaggio',
+      says: 'Parte sigillato dal tuo telefono: lo apre solo il tuo contatto.',
+    },
+    not_read: 'La chat non si apre: Messaggi non risponde.',
     read_again: 'Riprova',
     older: 'Messaggi precedenti',
     /** Who wrote it and when, to a screen reader: «Tu, oggi alle 10:00». */
     by_me: (when: string) => `Tu, ${when}`,
     by_them: (when: string) => `Il tuo contatto, ${when}`,
-    /** The gesture that shows a message's annotations, after its time and its stage. */
-    details: 'dettagli',
-    send_again: 'Invia di nuovo',
+    /** Where what she has not read begins. */
+    to_read: (how_many: number) =>
+      how_many === 1 ? '1 messaggio da leggere' : `${String(how_many)} messaggi da leggere`,
+    /** The gesture back to the newest message, and the same when one came meanwhile. */
+    to_the_newest: 'Vai all’ultimo messaggio',
+    to_the_newest_one_came: 'Nuovi messaggi: vai all’ultimo',
   },
-  /** Where her message stands, in a word (MSG-13): never told by a glyph alone. */
+  /**
+   * What Cumino tells in the conversation itself, where it happens (UX-R7):
+   * why her message waits. Calm, never a fault: silence is a state.
+   */
+  told: {
+    /** Her message has waited a minute, and none of hers was ever delivered in this chat. */
+    silence:
+      'Il tuo contatto riceve i messaggi quando apre Cumino con Messaggi acceso. Cumino non sa dirti se li ha visti.',
+    /** Her message has waited a minute, in a chat where hers were delivered before. */
+    waiting: 'In attesa che il tuo contatto apra Cumino.',
+    no_network: 'Senza rete: i messaggi partono appena torna.',
+  },
+  /**
+   * Where her message stands, in a word (MSG-13): the name of its glyph for
+   * a screen reader on every message, drawn where it tells her something.
+   */
   the_stages: {
-    on_its_way: 'in uscita',
+    on_its_way: 'in attesa',
     delivered: 'consegnato',
-    no_receipt: 'nessuna ricevuta in 7 giorni',
-    could_not_be_delivered: 'non consegnabile',
+    no_receipt: 'nessuna conferma dopo 7 giorni',
+    could_not_be_delivered: 'non consegnato',
     called_off: 'annullato',
-    held: 'fermo',
-    put_aside: 'messo da parte',
+    held: 'non partito',
+    put_aside: 'lasciato perdere',
   },
   /** The same, in a line on a contact's row, where room is short. */
   the_stages_in_a_line: {
-    on_its_way: 'in uscita',
+    on_its_way: 'in attesa',
     delivered: 'consegnato',
-    no_receipt: 'nessuna ricevuta',
-    could_not_be_delivered: 'non consegnabile',
+    no_receipt: 'nessuna conferma',
+    could_not_be_delivered: 'non consegnato',
     called_off: 'annullato',
-    held: 'fermo',
-    put_aside: 'messo da parte',
+    held: 'non partito',
+    put_aside: 'lasciato perdere',
   },
-  /** A message on its way while the phone has no network. */
-  when_there_is_a_network: 'partirà appena possibile',
-  /** Its annotations, at a tap (MSG-6, MSG-13). */
-  the_annotations: {
+  /** The details of a message, in a sheet at her tap (MSG-6, MSG-13, UX-R8). */
+  the_details: {
+    title: 'Dettagli del messaggio',
+    /** The gesture on a bubble that opens them. */
+    opens: 'Dettagli del messaggio',
     written: 'Scritto',
     received: 'Ricevuto',
     received_by: (when: string) => `${when}, secondo il tuo telefono`,
     declared: 'Ora dichiarata',
     declared_by: (when: string) => `${when}, secondo il suo telefono`,
     signature: 'Firma',
-    signature_valid: 'valida: è di un tuo contatto',
+    signature_valid: 'Valida: è di un tuo contatto',
     mailbox: 'Casella',
-    the_bond_s_mailbox: 'quella del vostro legame',
+    the_bond_s_mailbox: 'Quella del vostro legame',
     stage: 'Stato',
     learned: 'Aggiornato',
     learned_by: (when: string) => `${when}, secondo il tuo telefono`,
+    /** Where it stands, said whole: the stage's word with a capital, and why. */
     why: {
       on_its_way:
-        'aspetta la ricevuta del tuo contatto: arriva quando apre Cumino con i Messaggi accesi, entro 7 giorni',
-      on_its_way_with_no_network: 'il telefono non ha rete: partirà appena possibile',
-      delivered: 'la ricevuta del tuo contatto è arrivata',
+        'Aspetta la conferma del tuo contatto: arriva quando apre Cumino con Messaggi acceso, entro 7 giorni.',
+      on_its_way_with_no_network: 'Il telefono non ha rete: parte appena torna.',
+      delivered: 'La conferma del tuo contatto è arrivata.',
       no_receipt:
-        'in 7 giorni non è arrivata la ricevuta: forse non l’ha ricevuto, forse la ricevuta si è persa',
-      could_not_be_delivered: 'il telefono del tuo contatto non può riceverlo',
-      called_off: 'hai spento i Messaggi, o li hai tolti a questo contatto, mentre aspettava',
-      held: 'la sua lettera è ferma: la trovi in «Cosa è successo»',
-      put_aside: 'hai messo da parte la sua lettera in «Cosa è successo»',
+        'In 7 giorni la conferma non è arrivata: forse non l’ha ricevuto, forse la conferma si è persa.',
+      could_not_be_delivered: 'Il telefono del tuo contatto non può riceverlo.',
+      called_off: 'Hai spento Messaggi, o l’hai tolto a questo contatto, mentre aspettava.',
+      held: 'La sua lettera si è fermata prima di partire. La trovi anche in «Cosa è successo».',
+      put_aside: 'Hai lasciato perdere la sua lettera in «Cosa è successo».',
     },
+    send_again: 'Invia di nuovo',
+    copy: 'Copia il testo',
+    copied: 'Testo copiato',
+    not_copied: 'Il testo non si è copiato',
   },
   /** When, in words: today, yesterday, or the date. */
   the_times: {
@@ -111,10 +144,10 @@ export const the_words_of_the_chat = {
   },
   /** The field and its gesture. */
   the_field: {
-    label: 'Scrivi un messaggio',
+    label: 'Messaggio',
+    placeholder: 'Scrivi un messaggio',
     send: 'Invia',
-    not_written: 'Messaggio non inviato: riprova.',
-    no_network: 'Il telefono non ha rete: i messaggi partiranno appena possibile.',
+    not_written: 'Il messaggio non è stato salvato. Riprova.',
   },
   /** What a screen reader is told politely, as it comes. */
   announced: {

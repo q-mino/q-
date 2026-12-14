@@ -108,14 +108,27 @@ export const TheMark = (props: { extension: string; children: ComponentChildren 
   )
 }
 
-/** How an action's course is told beside it: in progress, or how it ended in its extension's words. */
-const TheCourseOfAnAction = (props: { extension: string; course: ui_value.a_course }) => {
+/**
+ * How an action's course is told beside it: in progress, its wait in its
+ * extension's words where it gives them (`waits`, UX-R20: a wait is named
+ * by what it does), the kernel's else; or how it ended, in its extension's
+ * words.
+ */
+const TheCourseOfAnAction = (props: {
+  extension: string
+  action: string
+  course: ui_value.a_course
+}) => {
   const app = the_app()
   switch (props.course.course) {
     case 'nothing_asked':
       return null
     case 'in_progress':
-      return <Notice kind="waiting">{app.common.in_progress}</Notice>
+      return (
+        <Notice kind="waiting">
+          {app.words(props.extension)?.waits?.[props.action] ?? app.common.in_progress}
+        </Notice>
+      )
     case 'ended':
       return (
         <Notice kind={the_kind_of_an_end(props.course.how)}>
@@ -139,6 +152,12 @@ export const ThePoints = (props: {
   mark: ui_value.a_mark
   /** Who the place's subject is, in the kernel's words: on a bond, the contact's name, told at the top of a slot on the whole screen. */
   about?: string
+  /**
+   * Her tap on who a slot on the whole screen is about, in its bar (UX-R5):
+   * what it opens, once the slot has given the screen back (the contact's
+   * card; on the card itself, nothing more: the card is under the slot).
+   */
+  opens_the_subject?: (() => void) | undefined
   /** The course of the last activity of an action. */
   course_of: (action: string) => ui_value.a_course
   taps: (action: string) => void
@@ -164,7 +183,11 @@ export const ThePoints = (props: {
               },
             }}
           />
-          <TheCourseOfAnAction extension={props.mark.extension} course={props.course_of(action)} />
+          <TheCourseOfAnAction
+            extension={props.mark.extension}
+            action={action}
+            course={props.course_of(action)}
+          />
         </div>
       ))}
       {props.mark.slots.map((slot) => (
@@ -176,6 +199,7 @@ export const ThePoints = (props: {
           words={app.common.the_points.the_slot}
           {...(props.about === undefined ? {} : { about: props.about })}
           face_of={face_of}
+          opens_the_subject={props.opens_the_subject}
         >
           {(_, where) => (
             <APart

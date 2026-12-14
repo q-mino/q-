@@ -156,7 +156,7 @@ A component that is on a fill says its own veils (`--its-hover`, `--its-press`).
 
 ### 2.10 Targets
 
-Everything she taps takes her finger for 48 px across its middle, in width and in height (`--tap`). What is drawn smaller has a larger target: a glyph alone is a round 48 px; a face on a row has a target around it; a row's title, a switch's or a choice's control take the whole line. `pnpm screens --targets` measures it in the gallery by asking the page what is under each point, and lists what falls short (`--strict` fails the run). Today it lists messaging's own gestures in a bubble (UX-R30), which are U5's.
+Everything she taps takes her finger for 48 px across its middle, in width and in height (`--tap`). What is drawn smaller has a larger target: a glyph alone is a round 48 px; a face on a row has a target around it; a row's title, a switch's or a choice's control take the whole line. `pnpm screens --targets` measures it in the gallery by asking the page what is under each point, and lists what falls short (`--strict` fails the run). Since U5 it lists none: messaging's gestures are the look's (a bubble a finger tall in a run too, § 3).
 
 ## 3. Components
 
@@ -234,11 +234,13 @@ The kernel has no chat: these are the reference of what it gives the extensions 
 
 **`Conversation`** `.conversation` (given) — `ol.conversation`: the lines and the bubbles, the newest at the bottom.
 
-**`Bubble`** `.bubble` (given) — a message: `li.bubble[data-whose='mine'|'theirs'][data-tail='yes'|'no'][data-state='fine'|'fault']` › `[data-part='text']`, `[data-part='meta']` (a `[data-part='stage']` in words, `time`, a glyph), `button[data-part='opens']` (her tap: its details). Hers at the end on the tint of cumin, theirs at the start on raised paper; the last of a run has the tail. The stage is **a glyph, named for a screen reader** (a clock while it waits, two checks once received; never coloured: there is no "read"); **in words only where it tells her something** (the last of hers, what is not on its usual way). What did not leave has the fault's glyph and word; the way to send it again is in its details (a sheet), not a button under each message.
+**`Bubble`** `.bubble` (given) — a message: `li.bubble[data-whose='mine'|'theirs'][data-tail='yes'|'no'][data-state='fine'|'fault']` › `[data-part='text']`, `[data-part='meta']` (a `[data-part='stage']` in words, `time`, a glyph), `button[data-part='opens']` (her tap: its details). Hers at the end on the tint of cumin, theirs at the start on raised paper; the last of a run has the tail. The stage is **a glyph, named for a screen reader** (a clock while it waits, two checks once received; never coloured: there is no "read"); **in words only where it tells her something** (the last of hers, what is not on its usual way). What did not leave has the fault's glyph and word; the way to send it again is in its details (a sheet), not a button under each message. A line of words makes a bubble 2.75 rem tall and a run's gap is 0.25 rem, so that each bubble of a run takes a finger (§ 2.10); its `opens` covers it and half the gap.
 
 **`ConversationLine`** `.conversation-line` (given) — a line that is nobody's: `li.conversation-line[data-kind]`: `day` («Oggi»), `told` (what Cumino tells where it happens: why a message waits; calm, on the waiting tint), `to_read` (where the unread begin).
 
 **`Composer`** `.composer` (given) — `form.composer` › `[data-part='note']`, `label[data-part='field']` › `textarea` (it grows, to 9 rem), `button[data-part='send']` (round, cumin; off while there is nothing to send). At the bottom, over the keyboard (the page resizes with it).
+
+**As messaging draws it** (U5, `packages/extensions/messaging/parts/`, the gallery's `Screens/The chat`): the part adds only its frame (the messages that scroll and hug the field, the gesture back to the newest over them, a `.tap` on floating paper with a dot when one came), and the details of a message: a `.sheet` it opens itself, with the words quoted, what Cumino can tell of it in a `dl`, and its gestures («Invia di nuovo», «Copia il testo»).
 
 ### Others
 
@@ -266,7 +268,7 @@ The kernel has no chat: these are the reference of what it gives the extensions 
 
 ### 5.2 The slot
 
-A part sits in a `Slot`: in its place (a head with its label and the gesture to the whole screen; on a row no head is drawn, the gesture is the row's tap), or on the whole screen under **the kernel's bar**: the arrow that gives the screen back, who it is about (her face, her name), the corner. The theme's paper, no frame: a conversation is not another app (UX-R5). The focus goes to the bar's title.
+A part sits in a `Slot`: in its place (a head with its label and the gesture to the whole screen; on a row no head is drawn, the gesture is the row's tap), or on the whole screen under **the kernel's bar**: the arrow that gives the screen back, who it is about (her face, her name), the corner. The theme's paper, no frame: a conversation is not another app (UX-R5). The focus goes to the bar's title. Her tap on the title, where the place gives one, opens who the screen is about (from the home, the contact's card), the slot giving the screen back first. Under the bar a part of an extension's has the screen to its edges: it says its own gutters (the look's `conversation` and `composer` do).
 
 ### 5.3 One mark, three weights
 
@@ -369,6 +371,6 @@ The words are not the look's: who speaks, the three levels of words (hers, Cumin
 The decisions of U3 and the alternatives set aside are in the pull request and marked where they live (WEB-30, WEB-34, WEB-35). What the system leaves to the parts that follow:
 
 - **U4** (done, 14 Dec 2026: UI-7, UI-8, WEB-36): the home on `PersonRow` and the floating gesture, the screens on `Bar` (a subject as title), `Section`, `Switch`, `Details`, `EmptyState`, `Sheet`; the size of the text as a setting; the storage told once (`Notice` with its closing); the app's frame, so that the bar stays at the top with the strip too; the words.
-- **U5**: messaging's part on `.row-areas`, `.conversation`, `.bubble`, `.composer`, `.sheet` and the tokens of a conversation; its targets; ping pong and greetings on the tokens; the relay's pages.
+- **U5** (done, 14 Dec 2026: MSG-7, MSG-13, WEB-22, WEB-30, WEB-35, REL-4, INV-7): messaging's part on `.row-areas`, `.conversation`, `.bubble`, `.composer`, `.sheet`; a bubble a finger tall; the name in a conversation's bar opens the card; the wait of an action in its extension's words (`waits`); greetings on the classes given, as the example of a part; the relay's pages on the tokens' values, kept by a test.
 - **U6**: a real phone, TalkBack, the system's text scaling, the largest size on every screen.
 - **For A**: a face of the type of Cumino's own; a kit of components an extension imports, in place of the classes; the pinch on the app's page.

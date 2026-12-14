@@ -12,7 +12,7 @@ import type { a_message, a_stage } from './what_it_reads.ts'
 // The chat's instants and stages in its words (part M5): when, as a
 // sentence (oggi alle 10:00, ieri alle 18:40, giovedì 26 novembre alle
 // 9:30); when, in a line (10:00, ieri, lun, 26 nov); a day's heading; a
-// stage, never told by a glyph alone (MSG-13).
+// stage said whole, its word and why (MSG-13).
 
 /** When, as a sentence, in the phone's zone. */
 export const when_in_words = (at: string, phone: ThePhoneOfTheChat): string => {
@@ -58,11 +58,17 @@ export const the_day_in_words = (at: string, phone: ThePhoneOfTheChat): string =
 export const the_day_key = (at: string, phone: ThePhoneOfTheChat): number =>
   -days_ago(new Date(at), phone.now(), phone.zone())
 
-/** A stage in a word (MSG-13); on its way with no network, when it will leave. */
-export const the_stage_in_words = (stage: a_stage, offline: boolean): string =>
-  stage.stage === 'on_its_way' && offline
-    ? `${words.the_stages.on_its_way}: ${words.when_there_is_a_network}`
-    : words.the_stages[stage.stage]
+/** With a capital, as a sentence begins. */
+export const with_a_capital = (words_said: string): string =>
+  words_said.charAt(0).toLocaleUpperCase('it') + words_said.slice(1)
+
+/** Where her message stands, said whole in its details (MSG-13): the stage's word, and why; on its way with no network, when it will leave. */
+export const the_stage_said_whole = (stage: a_stage, offline: boolean): string =>
+  `${with_a_capital(words.the_stages[stage.stage])}. ${
+    stage.stage === 'on_its_way' && offline
+      ? words.the_details.why.on_its_way_with_no_network
+      : words.the_details.why[stage.stage]
+  }`
 
 /** Who wrote a message and when, to a screen reader: «Tu, oggi alle 10:00». */
 export const by_whom_and_when = (message: a_message, phone: ThePhoneOfTheChat): string =>

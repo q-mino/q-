@@ -46,6 +46,7 @@ export interface APhoneOfAStory {
   readonly now: () => Date
   readonly offline: () => boolean
   readonly when_the_network_changes: (listener: () => void) => () => void
+  readonly copies: (text: string) => Promise<boolean>
 }
 
 /** A phone of a story: Saturday 21 November 2026, 10:00 in Rome; online, or with no network. */
@@ -54,6 +55,8 @@ export const a_phone_of_a_story = (network: 'online' | 'offline' = 'online'): AP
   now: () => new Date(ten_in_rome),
   offline: () => network === 'offline',
   when_the_network_changes: () => () => undefined,
+  // A story's phone has no clipboard: the text is said copied.
+  copies: () => Promise.resolve(true),
 })
 
 /** Messaging carried with its part, on a phone of a story, as the composition root carries it (K-3). */

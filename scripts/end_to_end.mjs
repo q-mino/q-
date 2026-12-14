@@ -5,24 +5,26 @@
 // gallery, with no dependency.
 //
 // The round, as a person does it on the screens, by their Italian words:
-//   1. Anna's first face, then Bruno's (one profile loaded at a time: a cold
+//   1. Anna's first face («Come ti chiami?», «Continua», the introduction
+//      skipped, the server told), then Bruno's (one profile loaded at a time: a cold
 //      load is ~800 requests and the worker's ~190, PWA-8, and GitHub Pages
 //      refuses an address that asks too much).
 //      The page's policy must name the relay (`connect-src`), and screen 1c
 //      the relay and its public configuration.
-//   2. The handshake at a distance: Anna makes the link, Bruno opens it and
-//      accepts; each sees the other among the contacts (the confirmation
-//      went through the relay).
-//   3. Anna activates ping pong and offers it to Bruno; Bruno has not
-//      activated it: her ping meets silence ("nessuna risposta", PNG-4's 60
-//      seconds, the screen's 70).
+//   2. The handshake at a distance (the home's «Nuovo contatto», «A distanza»):
+//      Anna makes the link, Bruno opens it and accepts; each sees the other
+//      among the contacts (the confirmation went through the relay).
+//   3. Anna turns ping pong on (the menu, «Estensioni», its switch, «Accendi»)
+//      and shares it with Bruno (his card's switch); Bruno has not turned it
+//      on: her ping meets silence ("Nessuna risposta", PNG-4's 60 seconds,
+//      the screen's 70).
 //   4. Bruno activates it and offers it to Anna; Anna's ping gets its pong
 //      through the relay, and the time from the tap to the pong is measured;
 //      then Bruno's ping to Anna, the same way back.
 //   5. Messaging (its README's story 20; part M6, 27 Nov 2026): both
 //      activate it; Anna writes «Ciao Bruno» while his page is closed
-//      («in uscita»); Bruno opens it, his row of Anna reads «1 da leggere»,
-//      his conversation the message with its annotations; Anna's reads
+//      («in attesa»); Bruno opens it, his row of Anna reads «1 messaggio da
+//      leggere», his conversation the message with its details; Anna's reads
 //      «consegnato»; Bruno answers, her row and her conversation show it, his
 //      reads «consegnato»; both reload, and both chats are as they were.
 // After the first faces, both apps installed (PWA-8): the worker activated
@@ -76,12 +78,13 @@ const chrome_path = process.env.CHROME ?? '/usr/bin/google-chrome'
 const round = a_round({ site, relay, tries, chrome_path })
 const {
   a_message_is,
+  a_new_contact_by,
   a_ping,
+  accept_the_invitation,
   activate,
   back_to_the_contacts,
   clean_all,
   evaluate,
-  from_the_menu,
   give_the_chat_back,
   its_text,
   offer_ping_pong,
@@ -96,15 +99,16 @@ const {
   step,
   tap,
   the_app_installed,
-  the_conversation,
+  the_details_of,
   the_field,
   the_first_face,
+  the_home,
   the_messages,
+  the_stage_said_of,
   the_messages_in,
   until,
   until_the_line,
-  until_the_text,
-  until_the_title,
+  until_the_row_of,
   write_in_the_chat,
 } = round
 
@@ -134,7 +138,7 @@ try {
     anna_ok &&
     bruno_ok &&
     (await step('Anna makes the link', async () => {
-      await from_the_menu(anna, 'Stretta di mano a distanza', 'Stretta di mano a distanza')
+      await a_new_contact_by(anna, 'A distanza', 'A distanza')
       await tap(anna, 'Crea il link')
       if (!(await until(anna, `!!document.querySelector('input[name=link]')?.value`, 30_000))) {
         throw new Error(`no link: ${await its_text(anna)}`)
@@ -144,18 +148,14 @@ try {
     })) &&
     (await step('Bruno opens it and accepts', async () => {
       await bruno.page('Page.navigate', { url: link })
-      if (!(await until_the_title(bruno, 'Un invito', 30_000))) {
-        throw new Error(`no invitation: ${await its_text(bruno)}`)
-      }
-      await tap(bruno, 'Accetta')
-      await back_to_the_contacts(bruno).catch(() => undefined)
-      if (!(await until_the_text(bruno, 'Anna', relay_wait_ms))) {
+      await accept_the_invitation(bruno)
+      if (!(await until_the_row_of(bruno, 'Anna', relay_wait_ms))) {
         throw new Error(`Anna not among Bruno's contacts: ${await its_text(bruno)}`)
       }
     })) &&
     (await step('Anna has Bruno among her contacts, through the relay', async () => {
       await back_to_the_contacts(anna)
-      if (!(await until_the_text(anna, 'Bruno', relay_wait_ms))) {
+      if (!(await until_the_row_of(anna, 'Bruno', relay_wait_ms))) {
         throw new Error(`Bruno not among Anna's contacts: ${await its_text(anna)}`)
       }
     }))
@@ -165,9 +165,9 @@ try {
       (await step('Anna offers it to Bruno', () => offer_ping_pong(anna, 'Bruno')))
     if (anna_s) {
       await step('Anna pings Bruno, who has not activated it: silence', async () => {
-        const seconds = await a_ping(anna, 'Bruno', 'nessuna risposta', silence_wait_ms)
+        const seconds = await a_ping(anna, 'Bruno', 'Nessuna risposta', silence_wait_ms)
         report.silence_seconds = seconds
-        return `«nessuna risposta» after ${seconds.toFixed(1)} s`
+        return `«Nessuna risposta» after ${seconds.toFixed(1)} s`
       })
     }
     const bruno_s =
@@ -175,14 +175,14 @@ try {
       (await step('Bruno offers it to Anna', () => offer_ping_pong(bruno, 'Anna')))
     if (anna_s && bruno_s) {
       await step('Anna pings Bruno: the pong, through the relay', async () => {
-        const seconds = await a_ping(anna, 'Bruno', 'pong!', relay_wait_ms)
+        const seconds = await a_ping(anna, 'Bruno', 'Pong!', relay_wait_ms)
         report.ping_to_pong_seconds = seconds
-        return `«pong!» ${seconds.toFixed(1)} s after the tap`
+        return `«Pong!» ${seconds.toFixed(1)} s after the tap`
       })
       await step('Bruno pings Anna: the pong, the other way', async () => {
-        const seconds = await a_ping(bruno, 'Anna', 'pong!', relay_wait_ms)
+        const seconds = await a_ping(bruno, 'Anna', 'Pong!', relay_wait_ms)
         report.ping_to_pong_back_seconds = seconds
-        return `«pong!» ${seconds.toFixed(1)} s after the tap`
+        return `«Pong!» ${seconds.toFixed(1)} s after the tap`
       })
     }
     // Story 20 of messaging (its README): the chat of their bond, from end
@@ -193,43 +193,41 @@ try {
     let opened = 0
     const chat =
       both &&
-      (await step('Anna writes to Bruno, his page closed: «in uscita»', async () => {
+      (await step('Anna writes to Bruno, his page closed: «in attesa»', async () => {
         await bruno.page('Page.navigate', { url: 'about:blank' })
         await open_the_chat(anna, 'Bruno')
         await write_in_the_chat(anna, 'Ciao Bruno')
         if (!(await until(anna, a_message_is('mine', 'Ciao Bruno', 'on_its_way'), 15_000))) {
           throw new Error(
-            `not «in uscita»: ${JSON.stringify(await the_messages(anna))}; ${await the_field(anna)}`,
+            `not «in attesa»: ${JSON.stringify(await the_messages(anna))}; ${await the_field(anna)}`,
           )
         }
       })) &&
-      (await step('Bruno opens his page: Anna’s row, «1 da leggere»', async () => {
+      (await step('Bruno opens his page: Anna’s row, «1 messaggio da leggere»', async () => {
         opened = Date.now()
-        await open_the_site(bruno, site, 'I miei contatti')
-        const line = await until_the_line(bruno, 'Ciao Bruno', '1 da leggere', relay_wait_ms)
+        await open_the_site(bruno, site, the_home)
+        const line = await until_the_line(
+          bruno,
+          'Ciao Bruno',
+          '1 messaggio da leggere',
+          relay_wait_ms,
+        )
         if (line.to_read !== 'some') throw new Error(`the line: ${JSON.stringify(line)}`)
         const seconds = (Date.now() - opened) / 1000
         report.row_to_read_seconds = seconds
         return `«${line.text}» ${seconds.toFixed(1)} s after the opening`
       })) &&
-      (await step('Bruno’s conversation: «Ciao Bruno» with its annotations', async () => {
+      (await step('Bruno’s conversation: «Ciao Bruno» with its details', async () => {
         await open_the_chat(bruno, 'Anna')
         if (!(await until(bruno, a_message_is('theirs', 'Ciao Bruno', 'received'), 15_000))) {
           throw new Error(`no «Ciao Bruno»: ${JSON.stringify(await the_messages(bruno))}`)
         }
-        await evaluate(
-          bruno,
-          `${shown(`${the_conversation} [data-part="a-message"][data-whose="theirs"] button[data-part="meta"]`)}.click()`,
-        )
-        const annotations = await evaluate(
-          bruno,
-          `[...document.querySelectorAll('${the_conversation} [data-part="annotations"]:not([hidden])')].map((dl) => dl.innerText.replace(/\\s+/g, ' ').trim()).join(' | ')`,
-        )
+        const annotations = await the_details_of(bruno, 'theirs', 'Ciao Bruno')
         for (const said of [
           'Firma',
-          'valida: è di un tuo contatto',
+          'Valida: è di un tuo contatto',
           'Casella',
-          'quella del vostro legame',
+          'Quella del vostro legame',
           'Ora dichiarata',
         ]) {
           if (!annotations.includes(said))
@@ -241,10 +239,7 @@ try {
         if (!(await until(anna, a_message_is('mine', 'Ciao Bruno', 'delivered'), relay_wait_ms))) {
           throw new Error(`not «consegnato»: ${JSON.stringify(await the_messages(anna))}`)
         }
-        const stage = await evaluate(
-          anna,
-          `${shown(`${the_conversation} [data-part="a-message"][data-whose="mine"] [data-part="stage"]`)}.textContent.trim()`,
-        )
+        const stage = await evaluate(anna, the_stage_said_of('mine', 'Ciao Bruno'))
         if (stage !== 'consegnato') throw new Error(`the stage reads «${stage}»`)
         const seconds = (Date.now() - opened) / 1000
         report.delivered_seconds = seconds
@@ -255,7 +250,12 @@ try {
         await back_to_the_contacts(anna)
         const written = Date.now()
         await write_in_the_chat(bruno, 'Ciao Anna')
-        const line = await until_the_line(anna, 'Ciao Anna', '1 da leggere', relay_wait_ms)
+        const line = await until_the_line(
+          anna,
+          'Ciao Anna',
+          '1 messaggio da leggere',
+          relay_wait_ms,
+        )
         const seconds = (Date.now() - written) / 1000
         await open_the_chat(anna, 'Bruno')
         if (!(await until(anna, a_message_is('theirs', 'Ciao Anna', 'received'), 15_000))) {

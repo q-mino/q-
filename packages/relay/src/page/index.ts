@@ -1,14 +1,21 @@
-// The page of a stand (INV-7), drawn on the relay for each request, with no
-// script: what the assistant is, what leaves the network, when it answers,
-// the steps, and a form of one button (`GET`); the link taken, as a link and
-// as its QR (`POST`); the stand empty; or no inviter yet. Its elements are
-// built as data (`hono/jsx`'s `jsx`, which escapes every text and attribute),
-// the QR's modules drawn as SVG elements, never markup as a string (INV-7);
-// only the doctype is written as it is. Its words are `../texts/it.ts`'s.
-// [Q, C, 27 Nov 2026] Since 14 Dec 2026 it opens with Cumino's signature,
-// the logo and the logotype (PWA-7), drawn as elements from the same data
-// the app draws; its icon is the logo as an image's address (`data:`, the
-// one source the page's policy lets an image come from). [Q, C, 14 Dec 2026]
+// The relay's pages, drawn on the relay for each request, with no script:
+// the page of a stand (INV-7): what the assistant is, what leaves the
+// network, when it answers, the steps, and a form of one button (`GET`);
+// the link taken, as a link and as its QR (`POST`); the stand empty; or no
+// inviter yet; and, since U5, the relay's own page (REL-4, UX-R36): what
+// this server is, what it sees and keeps, where its public configuration
+// and its source are, for a person who opens its address. Their elements
+// are built as data (`hono/jsx`'s `jsx`, which escapes every text and
+// attribute), the QR's modules drawn as SVG elements, never markup as a
+// string (INV-7); only the doctype is written as it is. Their words are
+// `../texts/it.ts`'s. [Q, C, 27 Nov 2026] Since 14 Dec 2026 they open with
+// Cumino's signature, the logo and the logotype (PWA-7), drawn as elements
+// from the same data the app draws; their icon is the logo as an image's
+// address (`data:`, the one source the page's policy lets an image come
+// from). Their look is the app's (UX-R37, WEB-34): the values of the look's
+// tokens, Roano and Lavagna by the visitor's scheme, written here by hand
+// since a page of the relay loads no file, and kept equal to the app's by a
+// test (`test/page.test.ts`). [Q, C, 14 Dec 2026]
 
 import { jsx, type Child } from 'hono/jsx'
 import {
@@ -25,7 +32,7 @@ import {
   type AShapeOfTheLogo,
   type Modules,
 } from '@q-mino/adapters-common'
-import type { AStandsPage } from '@q-mino/adapters-node'
+import type { AboutTheRelay, AStandsPage } from '@q-mino/adapters-node'
 import { words } from '../texts/index.ts'
 
 /** An element, its attributes and its children. */
@@ -35,27 +42,67 @@ const h = (
   ...children: Child[]
 ) => jsx(tag, attributes === null ? null : { ...attributes }, ...children)
 
-/** The page's look: readable at a phone's width, dark on light, the QR on white whatever the theme. */
+/**
+ * The tokens of the app's look the pages use (WEB-34, `adapters-web`'s
+ * `design/styles/tokens.css`), each its value in Roano and in Lavagna: a
+ * test keeps them equal to the app's.
+ */
+export const the_tokens_of_the_pages = {
+  paper: ['#fbf8f3', '#1b2023'],
+  'paper-raised': ['#ffffff', '#242a2e'],
+  'paper-sunken': ['#f0ebe3', '#151a1c'],
+  ink: ['#27221e', '#ebe9e3'],
+  'ink-soft': ['#5f5751', '#b3b7b8'],
+  'roan-line': ['#d6cec4', '#384147'],
+  cumin: ['#bf7f2e', '#bf7f2e'],
+  'on-cumin': ['#27221e', '#27221e'],
+  'cumin-ink': ['#85551a', '#dfa862'],
+  focus: ['#1f5fbf', '#8cb4ff'],
+} as const
+
+/** The tokens as the custom properties of a scheme: Roano's (0) or Lavagna's (1). */
+const the_tokens_in = (scheme: 0 | 1): string =>
+  Object.entries(the_tokens_of_the_pages)
+    .map(([name, values]) => `--${name}: ${values[scheme]};`)
+    .join(' ')
+
+/**
+ * The pages' look: the app's, by its tokens: its papers and inks in Roano
+ * and Lavagna by the visitor's scheme, one filled gesture in cumin, round
+ * as the app's, cards on raised paper, the system's own face as the app's
+ * (no name in quotes, no child combinator: the style is an element's text, whose quotes and angle brackets are
+ * escaped, and a declaration with one is dropped); readable at a phone's
+ * width; the QR on white whatever the theme.
+ */
 const the_style = `
-  :root { color-scheme: light dark; --ink: #1d1b16; --paper: #fbf8f1; --soft: #6a6255; --accent: #8a4b14; }
-  @media (prefers-color-scheme: dark) { :root { --ink: #f1ece2; --paper: #1b1914; --soft: #b5ab9a; --accent: #e8a35f; } }
+  :root { color-scheme: light dark; ${the_tokens_in(0)} }
+  @media (prefers-color-scheme: dark) { :root { ${the_tokens_in(1)} } }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--paper); color: var(--ink); font: 1.05rem/1.55 system-ui, sans-serif; }
-  main { max-width: 36rem; margin: 0 auto; padding: 24px 16px 48px; }
-  h1 { font-size: 1.6rem; line-height: 1.25; margin: 0 0 12px; }
-  h2 { font-size: 1.15rem; margin: 28px 0 8px; }
-  ul, ol { padding-left: 1.3rem; }
-  li { margin: 6px 0; }
-  a { color: var(--accent); }
-  .note { color: var(--soft); font-size: 0.95rem; }
-  form { margin: 24px 0 8px; }
-  button, .open { display: inline-block; font: inherit; font-weight: 600; padding: 12px 22px; border-radius: 10px; border: 0; background: var(--accent); color: var(--paper); text-decoration: none; cursor: pointer; }
-  .qr { width: min(18rem, 100%); margin: 20px 0; background: #fff; padding: 8px; border-radius: 8px; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.5 system-ui, -apple-system, Roboto, Arial, sans-serif; -webkit-text-size-adjust: 100%; }
+  main { max-width: 36rem; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+  h1 { font-size: 1.625rem; line-height: 1.2; margin: 0 0 0.75rem; }
+  h2 { font-size: 1.125rem; line-height: 1.3; margin: 1.75rem 0 0.5rem; }
+  p { margin: 0 0 0.75rem; }
+  ul, ol { margin: 0 0 0.75rem; padding-left: 1.3rem; }
+  li { margin: 0.375rem 0; }
+  a { color: var(--cumin-ink); text-underline-offset: 0.15em; }
+  :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .lead { color: var(--ink-soft); font-size: 1.0625rem; }
+  .note { color: var(--ink-soft); font-size: 0.875rem; }
+  .card { margin: 1rem 0; padding: 1rem; border: 1px solid var(--roan-line); border-radius: 0.75rem; background: var(--paper-raised); }
+  .card p:first-child { margin-top: 0; }
+  .card p:last-child { margin-bottom: 0; }
+  form { margin: 1.5rem 0 0.5rem; }
+  button, .open { display: inline-flex; align-items: center; justify-content: center; min-height: 3rem; padding: 0.5rem 1.5rem; border: 0; border-radius: 999rem; background: var(--cumin); color: var(--on-cumin); font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; }
+  .qr { width: min(18rem, 100%); margin: 1.25rem 0; background: #ffffff; padding: 0.5rem; border-radius: 0.75rem; }
   .qr svg { display: block; width: 100%; height: auto; }
-  .link { word-break: break-all; font-size: 0.85rem; color: var(--soft); }
-  .signature { display: flex; align-items: center; gap: 14px; margin: 0 0 28px; }
-  .signature .logo { width: 44px; height: 44px; }
-  .signature .logotype { width: auto; height: 26px; }
+  .link { word-break: break-all; font-size: 0.8125rem; color: var(--ink-soft); }
+  .signature { display: flex; align-items: center; gap: 0.875rem; margin: 0 0 1.75rem; }
+  .signature .logo { width: 2.75rem; height: 2.75rem; }
+  .signature .logotype { width: auto; height: 1.625rem; }
+  dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.25rem 1rem; margin: 0 0 0.75rem; font-size: 0.875rem; }
+  dt { color: var(--ink-soft); }
+  dd { margin: 0; word-break: break-all; }
 `
 
 /** A shape of the logo as an SVG element, in the logo's own colour of its part. */
@@ -156,7 +203,7 @@ const the_svg_of = (modules: Modules) => {
 
 /** What the assistant is, and what to know before writing to it (INV-7, INV-9). */
 const what_it_is = (): Child[] => [
-  h('p', null, words.what_it_is),
+  h('p', { class: 'lead' }, words.what_it_is),
   h('h2', null, words.before_writing),
   h(
     'ul',
@@ -236,8 +283,12 @@ const the_body_of = (page: AStandsPage): Child[] => {
 /** The doctype, the one piece written as it is: no element says it. */
 const the_doctype = '<!doctype html>'
 
-/** A stand's page, a whole HTML document (INV-7): the relay's `DrawAStandsPage`. */
-export const the_page_of_a_stand = (page: AStandsPage): string => {
+/** A page of the relay's, a whole HTML document: its title, its case, what it shows under Cumino's signature. */
+const the_document = (page: {
+  readonly title: string
+  readonly state: string
+  readonly body: Child[]
+}): string => {
   const document = h(
     'html',
     { lang: 'it' },
@@ -247,7 +298,7 @@ export const the_page_of_a_stand = (page: AStandsPage): string => {
       h('meta', { charset: 'utf-8' }),
       h('meta', { name: 'viewport', content: 'width=device-width, initial-scale=1' }),
       h('meta', { name: 'robots', content: 'noindex' }),
-      h('title', null, words.title),
+      h('title', null, page.title),
       h('link', { rel: 'icon', type: 'image/svg+xml', href: the_icon }),
       h('style', null, the_style),
     ),
@@ -256,12 +307,60 @@ export const the_page_of_a_stand = (page: AStandsPage): string => {
       null,
       h(
         'main',
-        { 'data-state': page.page },
+        { 'data-state': page.state },
         the_signature(),
-        h('h1', null, words.title),
-        ...the_body_of(page),
+        h('h1', null, page.title),
+        ...page.body,
       ),
     ),
   )
   return `${the_doctype}${String(document)}`
+}
+
+/** A stand's page, a whole HTML document (INV-7): the relay's `DrawAStandsPage`. */
+export const the_page_of_a_stand = (page: AStandsPage): string =>
+  the_document({ title: words.title, state: page.page, body: the_body_of(page) })
+
+/**
+ * The relay's own page, a whole HTML document (REL-4, UX-R36): the relay's
+ * `DrawTheRelaysPage`. What this server is, what it sees and what it keeps,
+ * in the words the app's screen of the server uses, told as a declaration
+ * and not a guarantee; then where to read it whole (its public
+ * configuration, at the commit that runs) and which build runs, with its
+ * source (AGPL § 13). The same three values `GET /` gives a program.
+ */
+export const the_page_of_the_relay = (about: AboutTheRelay): string => {
+  const its = words.the_relay
+  return the_document({
+    title: its.title,
+    state: 'the_relay',
+    body: [
+      h('p', { class: 'lead' }, its.what_it_is),
+      h('h2', null, its.what_it_sees.title),
+      h('ul', null, ...its.what_it_sees.points.map((point) => h('li', null, point))),
+      h('h2', null, its.what_it_keeps.title),
+      h('ul', null, ...its.what_it_keeps.points.map((point) => h('li', null, point))),
+      h(
+        'div',
+        { class: 'card' },
+        h('p', null, h('strong', null, its.not_a_guarantee.title)),
+        h('p', null, its.not_a_guarantee.says),
+        h(
+          'p',
+          null,
+          h('a', { href: `${about.source}/docs/relay.md` }, its.the_public_configuration),
+        ),
+      ),
+      h('h2', null, its.this_build.title),
+      h(
+        'dl',
+        null,
+        h('dt', null, its.this_build.version),
+        h('dd', null, about.version),
+        h('dt', null, its.this_build.source),
+        h('dd', null, h('a', { href: about.source }, about.commit.slice(0, 12))),
+      ),
+      h('p', { class: 'note' }, its.this_build.free_software),
+    ],
+  })
 }

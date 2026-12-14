@@ -1,7 +1,9 @@
-// The chat's few glyphs (part M5), drawn by the part itself (GR-10: no kit
-// of the kernel's UI pieces): beside a stage's words, never in their place
-// (MSG-13), hidden from a screen reader. Shapes of Lucide
-// (https://lucide.dev), as the kernel's glyphs are (`adapters-web`'s
+// The chat's few glyphs (part M5; U5), drawn by the part itself (GR-10: no
+// kit of the kernel's UI pieces) with the look's class `icon` (WEB-35):
+// where a message stands, as a glyph named for a screen reader (a clock
+// while it waits, two checks once received, an alert for what did not go,
+// a minus for what she called off), and those of its gestures. Shapes of
+// Lucide (https://lucide.dev), as the kernel's glyphs are (`adapters-web`'s
 // `design/glyphs.ts`), copied as data, with its licence's notice:
 //
 // ISC License
@@ -35,23 +37,41 @@ const the_glyphs = {
   circle_alert: ['M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z', 'M12 8v4', 'M12 16h.01'],
   circle_minus: ['M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z', 'M8 12h8'],
   rotate: ['M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8', 'M3 3v5h5'],
+  copy: [
+    'M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2z',
+    'M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2',
+  ],
+  arrow_down: ['M12 5v14', 'm19 12-7 7-7-7'],
+  message_circle: ['M7.9 20A9 9 0 1 0 4 16.1L2 22Z'],
 } as const
 
 export type a_glyph = keyof typeof the_glyphs
 
-/** A glyph, in the colour of its text, hidden from a screen reader. */
-export const Glyph = (props: { glyph: a_glyph }) => (
+/**
+ * A glyph, in the colour of its text: hidden from a screen reader beside
+ * the words that say it, or named when it stands alone (a stage in a
+ * bubble, WEB-35).
+ */
+export const Glyph = (props: {
+  glyph: a_glyph
+  /** The word it stands for, when no text beside it says it. */
+  named?: string | undefined
+  size?: 'small' | 'medium' | 'large' | 'huge' | undefined
+}) => (
   <svg
-    data-part="glyph"
+    class="icon"
     data-glyph={props.glyph}
+    data-size={props.size}
     viewBox="0 0 24 24"
     fill="none"
     stroke="currentColor"
     stroke-width="2"
     stroke-linecap="round"
     stroke-linejoin="round"
-    aria-hidden="true"
     focusable="false"
+    {...(props.named === undefined
+      ? { 'aria-hidden': 'true' }
+      : { role: 'img', 'aria-label': props.named })}
   >
     {the_glyphs[props.glyph].map((d) => (
       <path key={d} d={d} />
@@ -59,7 +79,7 @@ export const Glyph = (props: { glyph: a_glyph }) => (
   </svg>
 )
 
-/** The glyph beside a stage's words: a clock on its way, a double check delivered, an alert else. */
+/** The glyph of a stage: a clock on its way, a double check delivered, an alert for what went wrong, a minus for what she did herself. */
 export const the_glyph_of = (stage: a_stage): a_glyph => {
   switch (stage.stage) {
     case 'on_its_way':
