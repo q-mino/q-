@@ -773,8 +773,13 @@
     rotate: 180deg;
   }
 
+  /* Open, the summary keeps its whole height: what it folds starts under it, not over its lower half (U6). */
+  .flaw[open] > summary {
+    margin-block-end: 0;
+  }
+
   .flaw:is(details) > [data-part='text'] {
-    padding: var(--space-3) 0 0 calc(1.25em + var(--space-3));
+    padding: 0 0 0 calc(1.25em + var(--space-3));
   }
 
   /*
@@ -858,9 +863,9 @@
     line-height: var(--line-snug);
   }
 
-  /* The parts of a detail, apart by a dot drawn, not read. */
+  /* The parts of a detail, apart by a dot drawn, not read; a space each side (a space that starts a line is not drawn). */
   .row [data-part='detail'] > span + span::before {
-    content: '· ';
+    content: ' · ';
   }
 
   /* A row she opens: its title a button, its target the whole row. */

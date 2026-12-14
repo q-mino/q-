@@ -59,7 +59,7 @@ export const TheExtensions = (props: { texts: TheExtensionsTexts }) => {
                     {app.words(one.extension)?.what_it_is_for !== undefined && (
                       <span>{app.words(one.extension)?.what_it_is_for}</span>
                     )}
-                    <span data-part="the-extension" data-state={one.is}>
+                    <span data-part="its-state" data-state={one.is}>
                       {props.texts.is[one.is]}
                     </span>
                   </>
