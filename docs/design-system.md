@@ -24,6 +24,8 @@ Every value is a token of `tokens.css`, by the name of its role. Colours are `li
 
 ### 2.1 Colour
 
+![The colours by role in the gallery, each pair of an ink and its ground with its contrast measured where it is drawn, in Roano and in Lavagna](design-system/colour.webp)
+
 Ratios are WCAG's, Roano / Lavagna, as `pnpm contrast` measures them (360 pairs: a text 4.5:1, a graphic or a control's edge 3:1, and the texts again under the veils of § 2.9).
 
 **The grounds**, by level.
@@ -96,6 +98,8 @@ The system's faces (`--font`: no file on the first visit), and `--font-fixed` fo
 
 ### 2.3 Space and measures
 
+![The roles of the type, the type at its largest size, the radii, the measures, the shadows, the eight colours of a face](design-system/type-and-shape.webp)
+
 | Token                          | Value                           | For                                                                         |
 | ------------------------------ | ------------------------------- | --------------------------------------------------------------------------- |
 | `--space-1` … `--space-3`      | 0.25, 0.5, 0.75 rem             | Inside a component                                                          |
@@ -160,6 +164,8 @@ One static class each; its parts by `data-part`; its kind by `data-kind`; its ca
 
 ### What she taps
 
+![Gestures in every state: primary, secondary, quiet, a glyph alone, the floating gesture, an action of an extension](design-system/gestures.webp)
+
 **`Gesture`** `.gesture` (given) — a button: `button.gesture[data-kind][data-shape][data-state]` › glyph, `[data-part='words']`, a badge.
 
 - Kinds: `primary` (filled with cumin: **one per screen**), `secondary` (edged), `quiet` (its words in cumin's ink; a glyph alone in ink), `dangerous` (what deletes), `floating` (the first gesture of a screen that is a list, at the bottom end, over it), `extension` (an action of an extension's on a screen of the kernel's, in its hue: the kernel draws it).
@@ -188,6 +194,8 @@ One static class each; its parts by `data-part`; its kind by `data-kind`; its ca
 **`Question`** `.question` — what the app asks before it goes on: a `confirmation` (modal, in the middle: before what cannot be undone) or a `proposal` (at the bottom, the screen goes on: an update ready).
 
 ### People and lists
+
+![The bar of the home, a list of chats in Roano and Lavagna, a screen with the floating gesture, an empty state, a sheet](design-system/home.webp)
 
 **`Face`** `.face` (given) — a person's face: `span.face[data-colour][data-size]` › her initial (a glyph for no name); a `button.face` when tapped, with a target around it. The colour is taken from the bond (`the_colour_of_a_face(bond)`: the same person, the same colour, everywhere); the eight are `cumin`, `brick`, `plum`, `slate`, `sea`, `sage`, `moss`, `ochre`. Sizes: `small` 2 rem, `medium` 3 rem (a row), `large` 6 rem (her card); a place may say its own (`--face-size`: 2.5 rem in a bar). Do not: put the logo where a face goes; draw a face without the name beside it or a name for a screen reader.
 
@@ -220,6 +228,8 @@ A fault is told in three parts: what happened, what it means for her, what she c
 
 ### A conversation
 
+![A conversation under the kernel's bar in Roano and Lavagna, every bubble, the lines that are nobody's, the composer, a message's details in a sheet](design-system/conversation.webp)
+
 The kernel has no chat: these are the reference of what it gives the extensions (§ 6), shown in the gallery (`Design/Conversation`).
 
 **`Conversation`** `.conversation` (given) — `ol.conversation`: the lines and the bubbles, the newest at the bottom.
@@ -231,6 +241,8 @@ The kernel has no chat: these are the reference of what it gives the extensions 
 **`Composer`** `.composer` (given) — `form.composer` › `[data-part='note']`, `label[data-part='field']` › `textarea` (it grows, to 9 rem), `button[data-part='send']` (round, cumin; off while there is nothing to send). At the bottom, over the keyboard (the page resizes with it).
 
 ### Others
+
+![Faces, a field in its states, switches, choices, a notice told once, the mark of an extension on a contact](design-system/components.webp)
 
 `Icon` `.icon` (given), `Logo`, `Logotype`, `Signature` (PWA-7, `ux/identity.md`), `Qr`, `Viewfinder`.
 
@@ -245,6 +257,8 @@ The kernel has no chat: these are the reference of what it gives the extensions 
 **Going and coming back**: forward by a row or a gesture; back by the bar's arrow and Android's back; a menu for what is rare; a sheet for a choice; a question before what cannot be undone.
 
 ## 5. The kernel around an extension
+
+![The screens as they stand on the system: the home, a conversation on the whole screen in Roano and Lavagna, a contact, a page of an extension, the home with nobody](design-system/screens.webp)
 
 ### 5.1 The layers
 
