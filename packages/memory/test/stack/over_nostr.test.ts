@@ -68,7 +68,7 @@ const over_nostr = (
           randomness: globalThis.crypto,
         })
         closes.push(nostr.closes)
-        return the_transports_by_relay({ of_cumino: in_process, of_nostr: nostr })
+        return the_transports_by_relay({ of_cumino: in_process, of_nostr: nostr, elapsed: no_time })
       },
       stops: () => {
         for (const each of closes) each()
