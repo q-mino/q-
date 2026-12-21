@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os'
 import { join, relative, sep } from 'node:path'
 import { afterAll, afterEach, beforeAll, describe, expect, test, vi } from 'vitest'
 import { the_logotype, the_svg_of_the_logo } from '@q-mino/adapters-common'
+import { the_relays_with_a_short_name } from '@q-mino/adapters-web'
 import type { TheBuild } from '../src/build_info.ts'
 import {
   compose,
@@ -113,6 +114,18 @@ describe('the relays a channel declares (REL-8)', () => {
     expect(the_nostr_relays_of_a_channel('test')).toEqual(the_defaults)
     expect(the_nostr_relays_of_a_channel('release')).toEqual(the_defaults)
     expect(the_nostr_relays_of_a_channel('dev')).toEqual([])
+  })
+
+  test('the project’s relays have a short name in a ticket, so that its QR is sparse (WEB-1)', () => {
+    const named = the_relays_with_a_short_name.map((relay) =>
+      'a_cumino_relay' in relay ? relay.a_cumino_relay.address : relay.a_nostr_relay.address,
+    )
+    expect(named).toEqual(
+      expect.arrayContaining([
+        the_cumino_relay_of_a_channel('release'),
+        ...the_nostr_relays_of_a_channel('release'),
+      ]),
+    )
   })
 
   test('the policy of the test channel names its four relays, nothing else but those withdrawn', () => {

@@ -25,6 +25,7 @@ export {
   the_link_of_a_ticket,
   the_ticket_in_a_link,
   the_mark_of_a_ticket,
+  the_relays_with_a_short_name,
   type ALinksTicket,
 } from './ticket_link/index.ts'
 export {
