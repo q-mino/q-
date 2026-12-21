@@ -10,7 +10,7 @@ import { words } from './fixtures_a.ts'
 
 export default { title: 'Screens/The server', component: TheScreens }
 
-const the_nostr_relays = ['wss://auth.nostr1.com', 'wss://nip17.com', 'wss://nos.lol']
+const the_nostr_relays = ['wss://auth.nostr1.com', 'wss://nos.lol', 'wss://relay.primal.net']
 
 /** The story of the server, on a configuration with no Nostr relay or with the test channel's (Nostr's stage 1). */
 const the_server_with = (nostr_relays: readonly string[]) => (

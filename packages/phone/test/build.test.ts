@@ -59,9 +59,10 @@ const the_import_map = (): { readonly text: string; readonly imports: Record<str
 
 describe('the app’s policy', () => {
   test('its own files and its import map, WebAssembly, the relays’ origins, no frame', () => {
-    const policy = the_policy_of_the_app(the_relays_the_app_reaches(a_release), "'sha256-x'").split(
-      '; ',
-    )
+    const policy = the_policy_of_the_app(
+      the_relays_the_app_reaches(a_release, []),
+      "'sha256-x'",
+    ).split('; ')
     expect(policy).toContain("script-src 'self' 'wasm-unsafe-eval' 'sha256-x'")
     expect(policy).toContain(
       "connect-src 'self' https://relay.cumino.test wss://auth.nostr1.com wss://nos.lol",
@@ -108,21 +109,23 @@ describe('the relays a channel declares (REL-8)', () => {
   })
 
   test('the project’s Nostr relays on the test and the release channels, none locally', () => {
-    const the_defaults = ['wss://auth.nostr1.com', 'wss://nip17.com', 'wss://nos.lol']
+    const the_defaults = ['wss://auth.nostr1.com', 'wss://nos.lol', 'wss://relay.primal.net']
     expect(the_nostr_relays_of_a_channel('test')).toEqual(the_defaults)
     expect(the_nostr_relays_of_a_channel('release')).toEqual(the_defaults)
     expect(the_nostr_relays_of_a_channel('dev')).toEqual([])
   })
 
-  test('the policy of the test channel names its four relays, nothing else', () => {
+  test('the policy of the test channel names its four relays, nothing else but those withdrawn', () => {
     vi.stubEnv('Q_CHANNEL', 'test')
     vi.stubEnv('Q_RELAY', undefined)
     vi.stubEnv('Q_NOSTR_RELAYS', undefined)
     vi.stubEnv('Q_NOSTR_ALONE', undefined)
     expect(
-      the_policy_of_the_app(the_relays_the_app_reaches(the_release()), "'sha256-x'").split('; '),
+      the_policy_of_the_app(the_relays_the_app_reaches(the_release(), []), "'sha256-x'").split(
+        '; ',
+      ),
     ).toContain(
-      "connect-src 'self' https://relay.cumino.aleclofabbro.it wss://auth.nostr1.com wss://nip17.com wss://nos.lol",
+      "connect-src 'self' https://relay.cumino.aleclofabbro.it wss://auth.nostr1.com wss://nos.lol wss://relay.primal.net",
     )
   })
 
@@ -135,6 +138,12 @@ describe('the relays a channel declares (REL-8)', () => {
     expect(at('unknown')).toContain('wss://relay.primal.net')
   })
 
+  test('nip17.com, withdrawn on 21 Dec 2026, is reached until the 29th', () => {
+    const at = (committed_at: string) => the_relays_the_app_reaches({ ...a_release, committed_at })
+    expect(at('2026-12-28T23:59:59.000Z')).toContain('wss://nip17.com')
+    expect(at('2026-12-29T00:00:00.000Z')).not.toContain('wss://nip17.com')
+  })
+
   test('the release reads its channel’s, or those `Q_RELAY` and `Q_NOSTR_RELAYS` name', () => {
     vi.stubEnv('Q_CHANNEL', 'test')
     vi.stubEnv('Q_RELAY', undefined)
@@ -142,7 +151,7 @@ describe('the relays a channel declares (REL-8)', () => {
     vi.stubEnv('Q_NOSTR_ALONE', undefined)
     expect(the_release()).toMatchObject({
       relay: 'https://relay.cumino.aleclofabbro.it',
-      nostr_relays: ['wss://auth.nostr1.com', 'wss://nip17.com', 'wss://nos.lol'],
+      nostr_relays: ['wss://auth.nostr1.com', 'wss://nos.lol', 'wss://relay.primal.net'],
       declares: 'the_relay_and_the_nostr_relays',
     })
     vi.stubEnv('Q_CHANNEL', 'dev')

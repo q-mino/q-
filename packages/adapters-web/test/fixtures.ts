@@ -68,8 +68,8 @@ export const lucas_ticket_on_nostr: their_ticket = {
     relays: [
       { a_cumino_relay: { address: 'https://relay.cumino.aleclofabbro.it' } },
       { a_nostr_relay: { address: 'wss://auth.nostr1.com' } },
-      { a_nostr_relay: { address: 'wss://nip17.com' } },
       { a_nostr_relay: { address: 'wss://nos.lol' } },
+      { a_nostr_relay: { address: 'wss://relay.primal.net' } },
     ],
     nostr_deposit_address: base64url_of(Uint8Array.from({ length: 32 }, (_, index) => index * 7)),
   },

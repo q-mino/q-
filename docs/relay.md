@@ -77,11 +77,11 @@ Every answer allows any origin (CORS, MBX-9): a page served anywhere, a fork's i
 
 ## The Nostr relays
 
-Since Nostr's stage 1 (December 2026; REL-8, WEB-33, STK-7) a phone of the test and the release channels also declares, for every bond it makes, three **Nostr relays** beside this one: `wss://auth.nostr1.com`, `wss://nip17.com` and `wss://nos.lol`. The list is provisional until the end of December 2026, while the project checks how long they keep what they get. The phone's screen 1c names them and points here; a contact's screen tells their flaws when its mailbox has one.
+Since Nostr's stage 1 (December 2026; REL-8, WEB-33, STK-7) a phone of the test and the release channels also declares, for every bond it makes, three **Nostr relays** beside this one: `wss://auth.nostr1.com`, `wss://nos.lol` and `wss://relay.primal.net`. Each still kept every wrap it had accepted three days after, and no longer served it a few minutes after its seven days (measured from 11 to 18 December 2026; between the third day and the seventh, not measured). Until 21 December 2026 the list had `wss://nip17.com` in place of primal, withdrawn because a collect there took up to 26 seconds: a bond made before still declares it. The phone's screen 1c names them and points here; a contact's screen tells their flaws when its mailbox has one.
 
 ### Who runs them
 
-**Others, not the Cumino project**: they are public, free relays of the Nostr network, each run by its own operator under its own rules, which this project does not set, verify or contract. Each may change its rules, refuse, or stop at any time. Each relay's own declaration, if it has one, is its NIP-11 document (`curl -H 'Accept: application/nostr+json' https://<its host>`). auth.nostr1.com runs strfry; nip17.com runs Chapar; nos.lol runs strfry.
+**Others, not the Cumino project**: they are public, free relays of the Nostr network, each run by its own operator under its own rules, which this project does not set, verify or contract. Each may change its rules, refuse, or stop at any time. Each relay's own declaration, if it has one, is its NIP-11 document (`curl -H 'Accept: application/nostr+json' https://<its host>`). All three run strfry.
 
 ### What a phone leaves there
 
@@ -96,7 +96,7 @@ For each letter, one **wrap**: a Nostr event of kind 1059 (NIP-59's gift wrap) w
 
 ### What they do not guarantee
 
-- **Privacy of the mailbox**: auth.nostr1.com and nip17.com give a mailbox's wraps only to who proves its key; nos.lol gives them to **anyone** who names the address (as most Nostr relays do, measured on 11 Dec 2026), who can then download them, sealed, and see their times and sizes.
+- **Privacy of the mailbox**: auth.nostr1.com gives a mailbox's wraps only to who proves its key; nos.lol and relay.primal.net give them to **anyone** who names the address (as most Nostr relays do, measured on 11 Dec 2026), who can then download them, sealed, and see their times and sizes.
 - **Forgetting**: `expiration` asks to be forgotten after seven days; a relay may keep everything for ever. Nothing on the network proves a wrap deleted.
 - **Keeping**: a relay may lose a wrap at once, refuse it (too large, too many, a key it does not like), or not answer. A letter is delivered **at least once, from at least one relay**: the phone deposits on every relay of the mailbox and, when none keeps it, tries again; the receiving phone drops a letter it already has.
 - **An order**: a wrap's date is the sender's claim, moved back on purpose; the letters are ordered by their own declared times.
