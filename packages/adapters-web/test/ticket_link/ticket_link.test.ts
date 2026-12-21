@@ -3,14 +3,16 @@ import fc from 'fast-check'
 import {
   the_link_of_a_ticket,
   the_mark_of_a_ticket,
+  the_relays_with_a_short_name,
   the_ticket_in_a_link,
 } from '../../src/index.ts'
-import { base64url_of } from '../../src/base64url/index.ts'
+import { base64url_of, bytes_of_base64url } from '../../src/base64url/index.ts'
 import { a_ticket, lucas_ticket, lucas_ticket_on_nostr, the_page } from '../fixtures.ts'
 
-// The ticket's link (WEB-1): the phone's page with the ticket after `#`, the
-// ticket's JSON in base64url; read back, the ticket in its form, none, or a
-// ticket out of its form.
+// The ticket's link (WEB-1): the phone's page with the ticket after `#`, in
+// the compact form, or its JSON when that form cannot tell it whole, in
+// base64url; read back, the ticket in its form, none, or a ticket out of its
+// form.
 
 const link_of = the_link_of_a_ticket(the_page)
 
@@ -50,6 +52,81 @@ describe("the ticket's link, relays of Nostr's (BND-4, WEB-1)", () => {
       expect(the_ticket_in_a_link(a_link_carrying(json({ ...lucas_ticket, mailbox })))).toEqual({
         carries: 'a_ticket_out_of_its_form',
       })
+    }
+  })
+})
+
+describe("the ticket's compact form (WEB-1)", () => {
+  /** The bytes a link carries after the mark. */
+  const the_bytes_in = (link: string): Uint8Array =>
+    bytes_of_base64url(new URL(link).hash.slice(1 + the_mark_of_a_ticket.length)) ??
+    new Uint8Array()
+  /** Luca's ticket on the relays of the release, its bytes with some changed. */
+  const changed = (change: (bytes: number[]) => number[]): string =>
+    a_link_carrying(Uint8Array.from(change([...the_bytes_in(link_of(lucas_ticket_on_nostr))])))
+
+  test('gives back any ticket on relays with a short name, in a third of the characters', () => {
+    fc.assert(
+      fc.property(
+        a_ticket,
+        fc.array(fc.constantFrom(...the_relays_with_a_short_name), { minLength: 1, maxLength: 4 }),
+        (ticket, relays) => {
+          const { deposit_address, nostr_deposit_address = ticket.key } = ticket.mailbox
+          const mailbox = relays.some((relay) => 'a_nostr_relay' in relay)
+            ? { deposit_address, relays, nostr_deposit_address }
+            : { deposit_address, relays }
+          const on_them = { ...ticket, mailbox }
+          const link = link_of(on_them)
+          expect(the_bytes_in(link)[0]).toBe(1)
+          expect(the_ticket_in_a_link(link)).toEqual({ carries: 'a_ticket', ticket: on_them })
+        },
+      ),
+    )
+    const its_json = a_link_carrying(json(lucas_ticket_on_nostr))
+    expect(link_of(lucas_ticket_on_nostr).length).toBeLessThan(its_json.length * 0.4)
+  })
+
+  test('is not taken for a ticket it cannot tell whole: its JSON is, and comes back', () => {
+    const mailbox = { ...lucas_ticket_on_nostr.mailbox }
+    for (const ticket of [
+      lucas_ticket,
+      { ...lucas_ticket_on_nostr, mailbox: { ...mailbox, deposit_address: 'a-short-one' } },
+      { ...lucas_ticket_on_nostr, mailbox: { ...mailbox, deposit_address: 'A'.repeat(42) + 'B' } },
+    ]) {
+      const link = link_of(ticket)
+      expect(the_bytes_in(link)).toEqual(json(ticket))
+      expect(the_ticket_in_a_link(link)).toEqual({ carries: 'a_ticket', ticket })
+    }
+  })
+
+  test("a ticket's JSON is read as well, whatever its relays", () => {
+    expect(the_ticket_in_a_link(a_link_carrying(json(lucas_ticket_on_nostr)))).toEqual({
+      carries: 'a_ticket',
+      ticket: lucas_ticket_on_nostr,
+    })
+  })
+
+  test('the numbers given to the relays never change: a new relay goes at the end', () => {
+    expect(the_relays_with_a_short_name.flatMap((relay) => Object.values(relay))).toEqual([
+      { address: 'https://relay.cumino.aleclofabbro.it' },
+      { address: 'wss://auth.nostr1.com' },
+      { address: 'wss://nip17.com' },
+      { address: 'wss://nos.lol' },
+      { address: 'wss://relay.primal.net' },
+    ])
+  })
+
+  test('is out of its form with a relay unknown, cut short, with no relay, no name, or a name that is no UTF-8', () => {
+    for (const link of [
+      changed(([form = 1, how_many = 4, , ...others]) => [form, how_many, 200, ...others]),
+      changed(([form = 1, how_many = 4, , ...others]) => [form, how_many, 0, ...others]),
+      changed((bytes) => bytes.slice(0, 100)),
+      changed((bytes) => bytes.slice(0, 1)),
+      changed((bytes) => [1, 0, ...bytes.slice(6)]),
+      changed((bytes) => bytes.slice(0, 2 + 4 + 32 + 32 + 64 + 32)),
+      changed((bytes) => [...bytes, 0xff]),
+    ]) {
+      expect(the_ticket_in_a_link(link)).toEqual({ carries: 'a_ticket_out_of_its_form' })
     }
   })
 })

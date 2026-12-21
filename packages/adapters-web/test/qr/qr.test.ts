@@ -86,9 +86,12 @@ describe("a ticket's QR", () => {
     expect(modules.length).toBeLessThanOrEqual(85 + 8)
   })
 
-  test('of a ticket on the relays of the release, Cumino’s and three Nostr relays: version 22 at most, 105 modules and its quiet zone', () => {
-    const modules = modules_of(link_of(lucas_ticket_on_nostr))
-    expect(modules.length).toBeLessThanOrEqual(105 + 8)
+  test('of a ticket on the relays of the release, Cumino’s and three Nostr relays, a name of ten letters: version 12 at most, 65 modules and its quiet zone', () => {
+    const link = the_link_of_a_ticket('https://q-mino-prova.github.io/q-/')({
+      ...lucas_ticket_on_nostr,
+      introduced_as: 'Alessandro',
+    })
+    expect(modules_of(link).length).toBeLessThanOrEqual(65 + 8)
   })
 
   test('in SVG draws the same modules, dark on light', () => {
