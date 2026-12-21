@@ -4,8 +4,20 @@
     "lib": ["ES2024", "DOM", "DOM.Iterable"],
     "types": [],
     "rootDir": "src",
-    "outDir": ".tsbuild/src"
+    "outDir": ".tsbuild/src",
+    "jsx": "react-jsx",
+    "jsxImportSource": "preact"
   },
   "include": ["src"],
-  "references": [{ "path": "../domains" }, { "path": "../adapters-common" }]
+  "references": [
+    {
+      "path": "../domains"
+    },
+    {
+      "path": "../boundary"
+    },
+    {
+      "path": "../adapters-common"
+    }
+  ]
 }

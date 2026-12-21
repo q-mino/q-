@@ -5,10 +5,22 @@
   "type": "module",
   "license": "AGPL-3.0-only",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./screens": "./src/screens/index.ts",
+    "./design": "./src/design/index.ts"
   },
   "dependencies": {
+    "@preact/signals": "2.11.4",
+    "@q-mino/adapters-common": "workspace:*",
+    "@q-mino/boundary": "workspace:*",
     "@q-mino/domains": "workspace:*",
-    "@q-mino/adapters-common": "workspace:*"
+    "nostr-tools": "2.26.1",
+    "preact": "11.2.0",
+    "qr": "0.7.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "fake-indexeddb": "6.2.7",
+    "happy-dom": "21.0.4"
   }
 }

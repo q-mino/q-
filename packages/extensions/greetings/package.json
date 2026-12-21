@@ -1,0 +1,22 @@
+{
+  "name": "@q-mino/greetings",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "AGPL-3.0-only",
+  "exports": {
+    ".": "./configurator.ts",
+    "./manifest.json": "./manifest.json",
+    "./parts/the_greetings.js": "./parts/the_greetings.tsx"
+  },
+  "dependencies": {
+    "@preact/signals": "2.11.4",
+    "@q-mino/boundary": "workspace:*",
+    "@q-mino/domains": "workspace:*",
+    "preact": "11.2.0",
+    "zod": "^4.6.7"
+  },
+  "scripts": {
+    "manifest": "node scripts/manifest.ts"
+  }
+}

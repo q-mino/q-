@@ -37,7 +37,9 @@ export interface Snapshot<entry> {
  *   instance (`tool_name`, read from `tools`' catalogue): its entry (SC-19).
  * - `left`: a candidate, touched or not, no longer satisfies the selection:
  *   its identity only (D72.5).
- * - `caught_up`: the end of the historical part, once (D72.5).
+ * - `caught_up`: the end of the historical part, once (D72.5); then, where
+ *   the adapter says it again with nothing new, the stream still caught up
+ *   at its position, a sign of life (DOM-17).
  * - `position_unavailable`, terminal: the adapter no longer keeps the
  *   position; read the query again, then stream from its position (D73.3).
  */
@@ -76,8 +78,13 @@ export type Stream<selection, source, field, condition = never> = (
 
 /**
  * An event of the fact log, an ADT: a fact recorded at its position; the end
- * of what was recorded when the log was opened, once; or, terminal, a
- * position the adapter keeps no longer (D73.3).
+ * of what was recorded when the log was opened, once, and, if the adapter
+ * says it again to a reader waiting with nothing new, the position that
+ * reader has read up to (a sign of life: a reader's consumer may take
+ * `return` only between two events, so a log that never speaks to a reader
+ * let go keeps it); or, terminal, a position the adapter keeps no longer
+ * (D73.3). Every reader of the library passes a `caught_up` again on or
+ * skips it.
  */
 export type LogEvent =
   | { readonly event: 'fact'; readonly position: position; readonly fact: StoredEnvelope }

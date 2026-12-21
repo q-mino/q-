@@ -8,6 +8,21 @@
     ".": "./src/index.ts"
   },
   "dependencies": {
+    "@q-mino/adapters-common": "workspace:*",
+    "@q-mino/boundary": "workspace:*",
     "@q-mino/domains": "workspace:*"
+  },
+  "devDependencies": {
+    "@hono/node-server": "2.1.6",
+    "@noble/curves": "2.0.1",
+    "@q-mino/adapters-node": "workspace:*",
+    "@q-mino/adapters-web": "workspace:*",
+    "@q-mino/greetings": "workspace:*",
+    "@q-mino/messaging": "workspace:*",
+    "@q-mino/ping_pong": "workspace:*",
+    "@q-mino/relay": "workspace:*",
+    "fake-indexeddb": "6.2.7",
+    "nostr-tools": "2.26.1",
+    "zod": "^4.6.7"
   }
 }

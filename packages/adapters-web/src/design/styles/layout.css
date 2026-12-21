@@ -1,0 +1,83 @@
+/*
+ * The layout (WEB-26, WEB-34): the grid of a screen, its areas the strip,
+ * the bar, the body, the floating gesture and the gestures (`Screen`,
+ * WEB-27). Grid for the structure, flex only for a row of things in line; a
+ * screen is a container, so that what it holds fits its width, a page's or
+ * a narrow slot's: what changes with the width asks the container
+ * (`@container screen`), never the window. One column up to a text's
+ * measure; from 30rem the gestures of its foot stand side by side.
+ * [Q, C, 24 Nov 2026; the bar and the floating gesture: Q, C, 13 Dec 2026]
+ */
+@layer layout {
+  .screen {
+    display: grid;
+    grid-template-areas:
+      'strip'
+      'bar'
+      'body'
+      'floating'
+      'gestures';
+    grid-template-rows: auto auto 1fr auto auto;
+    /* One column, the screen's width and never its content's (a line too long is cut, not the page widened). */
+    grid-template-columns: minmax(0, 1fr);
+    min-block-size: var(--screen-height);
+    /* As wide as where it is, up to a text's measure: a container's inline size is not its content's. */
+    inline-size: 100%;
+    max-inline-size: var(--measure);
+    margin-inline: auto;
+    container: screen / inline-size;
+  }
+
+  .screen > [data-part='strip'] {
+    grid-area: strip;
+  }
+
+  /* The bar, kept at the top while she scrolls (UX-R22). */
+  .screen > .bar {
+    grid-area: bar;
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 2;
+  }
+
+  .screen > [data-part='body'] {
+    grid-area: body;
+    display: grid;
+    align-content: start;
+    gap: var(--space-4);
+    padding: var(--space-2) var(--gutter) var(--space-5);
+  }
+
+  /*
+   * The floating gesture: the first gesture of a screen that is a list
+   * (the home), at the bottom end, where a thumb rests; it keeps its own
+   * row at the list's end, so that the last row is never under it.
+   */
+  .screen > [data-part='floating'] {
+    grid-area: floating;
+    position: sticky;
+    inset-block-end: calc(var(--space-4) + env(safe-area-inset-bottom));
+    z-index: 1;
+    justify-self: end;
+    margin: 0 var(--gutter) calc(var(--space-4) + env(safe-area-inset-bottom));
+  }
+
+  .screen > footer {
+    grid-area: gestures;
+    position: sticky;
+    inset-block-end: 0;
+    z-index: 1;
+    display: grid;
+    gap: var(--space-2);
+    padding: var(--space-3) var(--gutter) calc(var(--space-3) + env(safe-area-inset-bottom));
+    background: var(--paper);
+    border-block-start: 1px solid var(--roan-line);
+  }
+
+  @container screen (inline-size >= 30rem) {
+    .screen > footer {
+      grid-auto-flow: column;
+      justify-content: end;
+    }
+  }
+}
