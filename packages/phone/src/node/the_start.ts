@@ -284,7 +284,7 @@ export const the_start =
       elapsed: time.elapsed,
       randomness: browser.crypto,
     })
-    const transports = the_transports_by_relay({ of_cumino, of_nostr })
+    const transports = the_transports_by_relay({ of_cumino, of_nostr, elapsed: time.elapsed })
     const post = told_when_it_aborts(transports.mailbox)
     const world: PhoneWorld = {
       clock: time.clock,
